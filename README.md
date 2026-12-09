@@ -19,6 +19,51 @@ npm install @solvebeam/twinfield
 
 ESM only, TypeScript types included.
 
+## Try it
+
+Log in once from the command line. You need a Twinfield account, but no client ID of your own: the login goes
+through [twinfield-connect](https://connect.twinfield.solvebeam.com).
+
+```sh
+npx twf login
+```
+
+This opens the Twinfield login in your browser and stores the login in `~/.config/twinfield/credentials.json`.
+Then use it in a script:
+
+```ts
+import { Twinfield } from '@solvebeam/twinfield';
+import { defaultCredentials } from '@solvebeam/twinfield/node';
+
+const twinfield = new Twinfield({ tokens: await defaultCredentials() });
+
+for (const office of await twinfield.offices.list()) {
+	console.log(office.code, office.name);
+}
+```
+
+`defaultCredentials()` refreshes the access token when it expires and writes the new tokens back. It works like
+`gcloud auth application-default login` or `gh auth login`, and uses the same file as the PHP
+[twinfield-cli](https://github.com/solvebeam/twinfield-cli): a login from `vendor/bin/twf login` works here too,
+and the other way around.
+
+```sh
+npx twf status                   # show the logins
+npx twf office list              # list the offices; --json, --limit=10, or a pattern: '*Holding*'
+npx twf token                    # print a valid access token, e.g. for curl
+npx twf login --profile=acme     # a second organisation: defaultCredentials({ profile: 'acme' })
+npx twf login --manual           # paste the redirected URL yourself, e.g. over SSH
+npx twf logout
+```
+
+In CI, set `TWINFIELD_REFRESH_TOKEN`, `TWINFIELD_CONNECT_CLIENT_ID` and `TWINFIELD_CONNECT_CLIENT_SECRET` (the
+values are in `credentials.json`), or `TWINFIELD_CLIENT_ID` and `TWINFIELD_CLIENT_SECRET` for your own client.
+`defaultCredentials()` then uses those instead of the file.
+
+`@solvebeam/twinfield/node` uses `node:fs` and `node:http`, so it runs on Node.js, Bun and Deno, not on Cloudflare
+Workers. It is for scripts, tests and examples. In an application where users log in themselves, store each
+user's refresh token yourself, as described below.
+
 ## Supported runtimes
 
 | Runtime            | Version                                                     |
@@ -35,8 +80,8 @@ Twinfield uses OpenID Connect at Wolters Kluwer Identity. You can log in in two 
 
 - **With your own Twinfield client**: `new OAuthClient(…)`. You need a client ID and secret from Twinfield.
 - **Through [twinfield-connect](https://connect.twinfield.solvebeam.com)**: `OAuthClient.connect(…)`. This is the
-  OAuth proxy of SolveBeam for apps without their own Twinfield client. Register a client with
-  `POST https://connect.twinfield.solvebeam.com/register`. The proxy uses PKCE, which the SDK handles for you. API
+  OAuth proxy of SolveBeam for apps without their own Twinfield client. Register a client once with
+  `registerConnectClient({ clientName, redirectUris })`. The proxy uses PKCE, which the SDK handles for you. API
   calls go straight to Twinfield; the proxy only issues tokens.
 
 Both work the same from here on.
@@ -140,7 +185,7 @@ Every error extends `TwinfieldError`:
 
 - [`examples/cloudflare-worker`](examples/cloudflare-worker): log in, store the refresh token in KV, and list
   the offices.
-- [`examples/node`](examples/node): log in from the command line, then list the offices.
+- [`examples/node`](examples/node): `npx twf login`, then `npm run offices`.
 
 ## Development
 

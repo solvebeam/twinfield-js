@@ -6,7 +6,7 @@
 		"resolveJsonModule": true,
 		"rootDir": ".",
 		"noEmit": true,
-		"types": ["vite/client"]
+		"types": ["vite/client", "node"]
 	},
 	"include": ["src", "tests", "vitest.config.ts"]
 }

@@ -16,6 +16,11 @@ the names and the checks, but uses idiomatic JS:
 | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | `OAuth2\Provider\Twinfield` (league/oauth2-client)                             | `OAuthClient`                                                                                     | `createAuthorizationUrl`, `exchangeCode`, `refresh`, `validateAccessToken`                   |
 | twinfield-connect-php provider                                                 | `OAuthClient.connect()`                                                                           | Same client, Connect endpoints, PKCE S256                                                    |
+| twinfield-connect-php `Registration`, `ConnectClient`                          | `registerConnectClient()`, `ConnectClient` (interface)                                            | Errors are `OAuthError`                                                                      |
+| twinfield-cli `twf login`, `status`, `token`, `logout`, `office list`          | `npx twf …` (`@solvebeam/twinfield/node`)                                                         | Same `credentials.json` format, so PHP and JS share logins                                   |
+| twinfield-cli `Credentials::default()`                                         | `defaultCredentials()`                                                                            | Async; options object with `profile`, `store`, `env`, `fetch`                                |
+| twinfield-cli `CredentialStore`, `Profile`, `ProfileAccessTokenProvider`       | `CredentialStore`, `Profile` (interface), `ProfileTokenProvider`                                  | A lock file instead of `flock()`; see below                                                  |
+| twinfield-cli `LoopbackLogin`, `CredentialsException`                          | `loopbackLogin()`, `CredentialsError`                                                             |                                                                                              |
 | `OAuth2\AccessTokenValidation`                                                 | `AccessTokenValidation` (interface)                                                               | `exp` → `expiresAt` in ms; `organisation: { id, code }`                                      |
 | `OAuth2\Scope`                                                                 | `Scope`, `IDENTITY_SCOPES`                                                                        |                                                                                              |
 | `IdentityProviderException`                                                    | `OAuthError`                                                                                      | `error`, `errorDescription`, `status`                                                        |
@@ -42,6 +47,17 @@ the names and the checks, but uses idiomatic JS:
 | `Office\OfficeSummary`                                                         | `OfficeSummary`, `officeSummaryFromFinderRow()`                                                   |                                                                                              |
 | `Organisation\Organisation`, `CompanyReference`                                | `Organisation`, `CompanyReference` (interfaces)                                                   |                                                                                              |
 | `UnexpectedResponseException`                                                  | `UnexpectedResponseError`                                                                         |                                                                                              |
+
+## Node.js helpers
+
+`@solvebeam/twinfield/node` is the only part that uses Node.js APIs; the main entry point stays web standards only.
+
+Node.js has no `flock()`, so `CredentialStore` locks with a `credentials.json.lock` file next to it. That protects
+Node.js processes from each other, but not from a PHP process that refreshes the same profile at the same moment.
+twinfield-connect hands out a new refresh token on every refresh, but the old one keeps working, so the worst case
+is one lost write of an access token.
+
+The not-yet-ported commands of the PHP CLI are `process-xml` and `deleted-transaction list`.
 
 ## Still to port
 

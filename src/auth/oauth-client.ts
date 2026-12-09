@@ -197,8 +197,8 @@ export class OAuthClient {
 	}
 }
 
-/** Reads a JSON body; throws {@link OAuthError} for an error status. */
-async function readJson(response: Response): Promise<unknown> {
+/** Reads a JSON body; throws {@link OAuthError} for an error status. @internal */
+export async function readJson(response: Response): Promise<unknown> {
 	const text = await response.text();
 	let body: unknown;
 

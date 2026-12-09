@@ -19,6 +19,11 @@ export {
 	type RefreshTokenProviderOptions,
 	type TokenCache,
 } from './auth/refresh-token-provider.js';
+export {
+	type ConnectClient,
+	type ConnectClientRegistrationOptions,
+	registerConnectClient,
+} from './auth/registration.js';
 export { IDENTITY_SCOPES, Scope } from './auth/scopes.js';
 export { StaticAccessTokenProvider } from './auth/static-access-token-provider.js';
 export type { TokenSet } from './auth/token-set.js';

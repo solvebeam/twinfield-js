@@ -27,10 +27,18 @@
 			"types": "./dist/index.d.ts",
 			"default": "./dist/index.js"
 		},
+		"./node": {
+			"types": "./dist/node/index.d.ts",
+			"default": "./dist/node/index.js"
+		},
 		"./package.json": "./package.json"
 	},
 	"main": "./dist/index.js",
 	"types": "./dist/index.d.ts",
+	"bin": {
+		"twf": "dist/node/cli.js",
+		"twinfield": "dist/node/cli.js"
+	},
 	"files": [
 		"dist",
 		"src",
@@ -56,6 +64,7 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.10",
+		"@types/node": "^22.20.7",
 		"typescript": "^7.0.2",
 		"vitest": "^5.1.2"
 	}

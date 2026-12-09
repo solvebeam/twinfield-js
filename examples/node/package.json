@@ -6,8 +6,8 @@
 		"node": ">=22.18"
 	},
 	"scripts": {
-		"login": "node --env-file-if-exists=.env login.ts",
-		"offices": "node --env-file-if-exists=.env list-offices.ts"
+		"login": "twf login",
+		"offices": "node list-offices.ts"
 	},
 	"dependencies": {
 		"@solvebeam/twinfield": "file:../.."

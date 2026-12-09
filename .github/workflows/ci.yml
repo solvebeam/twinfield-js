@@ -22,8 +22,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
-      - name: No Node.js APIs in src
-        run: "! grep -rnE \"from 'node:|\\bBuffer\\b|\\bprocess\\.\" src"
+      - name: No Node.js APIs in src, except in src/node
+        run: "! grep -rnE --exclude-dir=node \"from 'node:|\\bBuffer\\b|\\bprocess\\.|types=\\\"node\" src"
       - uses: actions/upload-artifact@v4
         with:
           name: dist
