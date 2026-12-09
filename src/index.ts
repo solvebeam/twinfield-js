@@ -53,6 +53,29 @@ export {
 export { BudgetNotFoundError } from './budget/budget-not-found-error.js';
 export { BudgetResource } from './budget/budget-resource.js';
 export {
+	type AnnualBudget,
+	AnnualBudgetSearch,
+	type Budget,
+	type BudgetAccount,
+	type BudgetChanges,
+	type BudgetImportResult,
+	type BudgetInput,
+	type BudgetLine,
+	type BudgetLineKey,
+	BudgetLineSearch,
+	type BudgetLineType,
+	type BudgetPeriod,
+	BudgetSearch,
+	type SpreadFor,
+	type UnitOfMeasure,
+} from './budget/budget-rest.js';
+export {
+	type PeriodWeight,
+	type SpreadingTemplate,
+	SpreadingTemplateResource,
+	SpreadingTemplateSearch,
+} from './budget/spreading-template.js';
+export {
 	type CashBook,
 	type CashBookChanges,
 	type CashBookInput,
@@ -113,6 +136,7 @@ export {
 	type FinderMessageType,
 } from './finder/finder-error.js';
 export { FinderType } from './finder/finder-type.js';
+export { EMPTY_GUID, isGuid, toGuid } from './guid.js';
 export {
 	type CreditManagement,
 	type DebitCredit,
@@ -163,6 +187,12 @@ export {
 } from './process-xml/process-xml.js';
 export type { XmlChild, XmlNode } from './process-xml/xml-node.js';
 export { XmlReader } from './process-xml/xml-reader.js';
+export { type JsonBody, type JsonBodyValue, JsonNumber, jsonNumber } from './rest/json-body.js';
+export { JsonReader } from './rest/json-reader.js';
+export { RestResponse } from './rest/rest-client.js';
+export { NotFoundError, RestError, ValidationError, VersionConflictError } from './rest/rest-errors.js';
+export type { FileType, RestFile } from './rest/rest-file.js';
+export { type RestItemMapper, type RestPage, type RestQueryValue, RestSearch } from './rest/rest-search.js';
 export { element, elementWithAttributes, type XmlContent, type XmlFragment } from './soap/envelope.js';
 export { ErrorCode } from './soap/error-codes.js';
 export {

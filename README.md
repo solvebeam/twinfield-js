@@ -9,7 +9,7 @@ are parsed with [fast-xml-parser](https://github.com/NaturalIntelligence/fast-xm
 dependency.
 
 > **Status: early.** This version covers authentication, offices, periods, bank and cash books, budget totals,
-> electronic bank statements, deleted transactions, blocked values, the company context, the Finder, the XML web services (ProcessXml) and the
+> budget lines (REST), electronic bank statements, deleted transactions, blocked values, the REST API, the company context, the Finder, the XML web services (ProcessXml) and the
 > Command & Query web services. See [PORTING.md](PORTING.md) for what is ported and what is still to come.
 
 ## Install
@@ -247,6 +247,31 @@ for (const { period, generalLedgerAccount, dimension2, budget, actual } of total
 
 Amounts are exact decimal strings, e.g. `-15000.0000`.
 
+On the REST API budgets have a GUID and lines, which you can write, copy, spread, import and export:
+
+```ts
+const budget = await budgets.create({ code: '2027', name: 'Budget 2027' });
+const key = { period: '2027/01', unitOfMeasure: 'monetary', generalLedgerAccountId } as const;
+
+await budgets.createLine(budget.id, key, '1000.00');
+await budgets.copyLines(budget.id, 2026, 2027, '1.03'); // 3% more
+for await (const line of budgets.lines(budget.id, 2027).type('monetary')) console.log(line.period, line.debit);
+```
+
+`twinfield.company('1000').spreadingTemplates` manages the templates `spread()` uses.
+
+## REST API
+
+For REST endpoints without a resource, `rest()` sends a request. `{organisationId}` and `{companyId}` become the
+GUIDs of the client; decimals in a body go as `jsonNumber('…')`, so no float is sent:
+
+```ts
+const response = await company.rest('GET', '/organisations/{organisationId}/companies/{companyId}/budgeting/budgets', {
+	query: { searchPattern: '20*' },
+});
+for (const item of response.json().list('items')) console.log(item.string('code'));
+```
+
 ## Electronic bank statements
 
 ```ts
@@ -301,7 +326,7 @@ Every error extends `TwinfieldError`:
 | Error                        | When                                                                                                     |
 | ---------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `OAuthError`                 | The identity provider refused a request. `error === 'invalid_grant'` means the user has to log in again. |
-| `AccessDeniedError`          | HTTP 401 or 403 from a web service, e.g. an invalid token. `wwwAuthenticate` holds the challenge.        |
+| `AccessDeniedError`          | HTTP 401 or 403, e.g. an invalid token or a missing REST scope. `wwwAuthenticate` holds the challenge.   |
 | `RateLimitExceededError`     | HTTP 429. Has `retryAfterSeconds`, `rateLimit` and `concurrencyLimitExceeded`.                           |
 | `SoapFaultError`             | A SOAP fault.                                                                                            |
 | `ClassicServiceFaultError`   | A SOAP fault with `errorCode` (see `ErrorCode`), `errorMessage` and `source`.                            |
@@ -312,6 +337,11 @@ Every error extends `TwinfieldError`:
 | `PeriodNotFoundError`        | The year does not exist, or has no period with this number.                                              |
 | `BankBookNotFoundError`      | The bank book does not exist. `CashBookNotFoundError` for cash books.                                    |
 | `BankBookAlreadyExistsError` | `create()` with a code that is in use. `CashBookAlreadyExistsError` for cash books.                      |
+| `BudgetNotFoundError`        | `totals()` for a budget code that does not exist.                                                        |
+| `RestError`                  | The REST API refused a request; `status` and `body` say why. Subclasses below.                           |
+| `NotFoundError`              | HTTP 404 from the REST API: the budget, line or template does not exist.                                 |
+| `ValidationError`            | HTTP 400 or 422 from the REST API: invalid parameters or data.                                           |
+| `VersionConflictError`       | HTTP 412 from the REST API: the resource changed since you read it.                                      |
 | `CompanyError`               | The client has no company where one is needed, or the company is of another organisation.                |
 | `UnexpectedResponseError`    | Twinfield sent something the SDK cannot read.                                                            |
 

@@ -75,11 +75,16 @@ export class AccessDeniedError extends TwinfieldError {
 	/** The `WWW-Authenticate` challenge, e.g. `Bearer error="invalid_token"`. */
 	readonly wwwAuthenticate: string | undefined;
 
-	constructor(status: number, statusText: string, wwwAuthenticate: string | undefined) {
+	/** @param hint What to check, added to the message, e.g. the scope of a REST operation. */
+	constructor(status: number, statusText: string, wwwAuthenticate: string | undefined, hint?: string) {
 		let message = `Twinfield denied access (HTTP ${`${status} ${statusText}`.trim()}).`;
 
 		if (wwwAuthenticate) {
 			message += ` ${wwwAuthenticate}`;
+		}
+
+		if (hint !== undefined) {
+			message += ` ${hint}`;
 		}
 
 		super(message);

@@ -215,3 +215,41 @@ await company.electronicBankStatements.createMany([a, b]); // ElectronicBankStat
   inside that statement; `create()` throws `ProcessXmlError` like other ProcessXml calls.
 - **`elementWithAttributes()`** builds ProcessXml requests with attributes, next to `element()`.
 - **Amounts with leading zeros** (`-025.1800`, seen in bank statements) are normalised to `-25.18`.
+
+# API design: phase 6 (REST client, budgets on the REST API)
+
+## API
+
+```ts
+const company = twinfield.company('1000');
+
+await company.rest('GET', '/organisations/{organisationId}/companies/{companyId}/budgeting/budgets', {
+	query: { searchPattern: '20*' },
+}); // RestResponse: json(), jsonList(), text(), bytes()
+
+for await (const budget of company.budgets.list('20*')) console.log(budget.id);
+await company.budgets.createLine(
+	id,
+	{ period: '2027/01', unitOfMeasure: 'monetary', generalLedgerAccountId },
+	'1000.00',
+);
+await company.budgets.import(csv); // FormData upload
+await company.spreadingTemplates.create('SEASON', 'Season', [{ period: 1, weight: 2 }]);
+```
+
+## Decisions
+
+- **One `fetch`, one rate-limit record.** The REST client shares the injected `fetch` and `lastRateLimit` with the
+  SOAP client, and throws the same `AccessDeniedError` (with a hint about scopes) and `RateLimitExceededError`.
+- **No floats in request bodies.** A plain number must be a safe integer; decimals go as `jsonNumber('1000.10')`
+  and are written with exactly their digits. Reading, `JsonReader.decimal()` gives the shortest string of the
+  double, which is exact for the up to 15 digits Twinfield sends.
+- **Uploads use the standard `FormData`**, which `fetch` turns into multipart with its own boundary, on every
+  runtime; files come back as `Uint8Array`.
+- **REST searches subclass `RestSearch`** with the filters of their endpoint and stay immutable: `with()` builds a
+  new instance of the same subclass. Like `CodeNameSearch`: `get()`, `all()`, `toArray()` and `for await`.
+- **Budget lines take one key object** (`{ period, unitOfMeasure, generalLedgerAccountId, costCenterId?,
+  projectId? }`) instead of a `BudgetLineKey` class; the same checks (GUIDs, a project needs a cost center).
+- **`budgets.update()` reads first**: the REST API replaces name, description and system periods together, so
+  what you leave out is kept, as with bank books.
+- **Timestamps are ISO strings in UTC**; a missing `Z` (the REST API is not consistent) is added.

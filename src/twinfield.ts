@@ -1,6 +1,7 @@
 import type { AccessTokenProvider, Session } from './auth/access-token-provider.js';
 import { BankBookResource } from './bank-book/bank-book-resource.js';
 import { BudgetResource } from './budget/budget-resource.js';
+import { SpreadingTemplateResource } from './budget/spreading-template.js';
 import { CashBookResource } from './cash-book/cash-book-resource.js';
 import { buildCommandQueryEnvelope, type CommandQuery, commandQueryAction } from './command-query/command-query.js';
 import { ResultReader } from './command-query/result-reader.js';
@@ -14,6 +15,9 @@ import { OfficeResource } from './office/office-resource.js';
 import { type CompanyReference, type Organisation, sameOrganisation } from './organisation.js';
 import { PeriodResource } from './period/period-resource.js';
 import { normalizeProcessXmlRequest, ProcessXmlResult } from './process-xml/process-xml.js';
+import { encodeJsonBody, type JsonBody } from './rest/json-body.js';
+import { RestClient, type RestResponse } from './rest/rest-client.js';
+import type { RestQueryValue } from './rest/rest-search.js';
 import { element, type XmlFragment } from './soap/envelope.js';
 import type { RateLimit } from './soap/rate-limit.js';
 import { SoapClient, type SoapPayload } from './soap/soap-client.js';
@@ -31,6 +35,7 @@ export interface TwinfieldOptions {
 interface SharedState {
 	readonly tokens: AccessTokenProvider;
 	readonly soap: SoapClient;
+	readonly rest: RestClient;
 	/** Company GUIDs by company code, so they are looked up at most once. */
 	readonly companyIds: Map<string, string>;
 	/** A running lookup of the company GUIDs, shared by concurrent callers. */
@@ -66,6 +71,8 @@ export class Twinfield {
 	readonly cashBooks: CashBookResource;
 	/** Budgets of the company: search, and budgeted versus actual amounts. */
 	readonly budgets: BudgetResource;
+	/** Spreading templates of budgets (REST API). */
+	readonly spreadingTemplates: SpreadingTemplateResource;
 	/** Electronic bank statements: import them, and read them with their allocations. */
 	readonly electronicBankStatements: ElectronicBankStatementResource;
 	/** Transactions deleted in the company, to keep a copy in sync. */
@@ -78,14 +85,13 @@ export class Twinfield {
 	#companyOrganisation: Organisation | undefined;
 
 	constructor(options: TwinfieldOptions) {
+		const onRateLimit = (rateLimit: RateLimit): void => {
+			shared.lastRateLimit = rateLimit;
+		};
 		const shared: SharedState = {
 			tokens: options.tokens,
-			soap: new SoapClient({
-				fetch: options.fetch,
-				onRateLimit: (rateLimit) => {
-					shared.lastRateLimit = rateLimit;
-				},
-			}),
+			soap: new SoapClient({ fetch: options.fetch, onRateLimit }),
+			rest: new RestClient({ fetch: options.fetch, onRateLimit }),
 			companyIds: new Map(),
 			companyIdsLookup: undefined,
 			lastRateLimit: undefined,
@@ -97,6 +103,7 @@ export class Twinfield {
 		this.bankBooks = new BankBookResource(this);
 		this.cashBooks = new CashBookResource(this);
 		this.budgets = new BudgetResource(this);
+		this.spreadingTemplates = new SpreadingTemplateResource(this);
 		this.electronicBankStatements = new ElectronicBankStatementResource(this);
 		this.deletedTransactions = new DeletedTransactionResource(this);
 		this.transactionBlockedValues = new TransactionBlockedValueResource(this);
@@ -309,6 +316,60 @@ export class Twinfield {
 		});
 	}
 
+	/**
+	 * A request to the REST API (`{cluster}/Api/…`); prefer the resources. `{organisationId}` and `{companyId}` in
+	 * the path become the GUIDs of the organisation and company of the client.
+	 *
+	 * ```ts
+	 * const response = await twinfield.company('1000').rest('GET', '/organisations/{organisationId}/companies/{companyId}/budgeting/budgets', {
+	 *   query: { searchPattern: '20*', limit: 10 },
+	 * });
+	 * for (const budget of response.json().list('items')) console.log(budget.string('code'));
+	 * ```
+	 *
+	 * @param options.body A JSON body (decimals as `jsonNumber('…')`) or `FormData`, e.g. a file upload.
+	 * @throws NotFoundError, ValidationError, VersionConflictError, RestError, AccessDeniedError,
+	 *   RateLimitExceededError
+	 */
+	async rest(
+		method: string,
+		path: string,
+		options: {
+			readonly query?: Readonly<Record<string, RestQueryValue>> | undefined;
+			readonly body?: JsonBody | FormData | undefined;
+			readonly headers?: Readonly<Record<string, string>> | undefined;
+			readonly signal?: AbortSignal | undefined;
+		} = {},
+	): Promise<RestResponse> {
+		const { signal } = options;
+		const session = await this.#session(signal);
+		let resolved = path.replaceAll('{organisationId}', session.organisation.id);
+
+		if (resolved.includes('{companyId}')) {
+			resolved = resolved.replaceAll('{companyId}', await this.companyId(signal));
+		}
+
+		const unknown = /\{[^}]*\}/.exec(resolved);
+
+		if (unknown !== null) {
+			throw new TypeError(`Path ${path} has an unknown placeholder ${unknown[0]}.`);
+		}
+
+		const query = queryString(options.query ?? {});
+		const url = `${session.clusterUrl.replace(/\/+$/, '')}/Api${resolved}`;
+		const body = options.body;
+
+		return this.#shared.rest.send({
+			method,
+			url: query === '' ? url : `${url}${url.includes('?') ? '&' : '?'}${query}`,
+			accessToken: session.accessToken,
+			headers: options.headers,
+			body: body === undefined || body instanceof FormData ? body : encodeJsonBody(body),
+			path: path.replace(/^\/organisations\/\{organisationId\}\/companies\/\{companyId\}/, ''),
+			signal,
+		});
+	}
+
 	async #commandQuery(
 		service: string,
 		kind: 'Query' | 'Command',
@@ -366,4 +427,21 @@ export class Twinfield {
 
 		return client;
 	}
+}
+
+function queryString(query: Readonly<Record<string, RestQueryValue>>): string {
+	const parameters = new URLSearchParams();
+
+	for (const [name, value] of Object.entries(query)) {
+		const values: readonly (string | number | boolean | null | undefined)[] = Array.isArray(value) ? value : [value];
+
+		for (const item of values) {
+			if (item !== null && item !== undefined) {
+				parameters.append(name, String(item));
+			}
+		}
+	}
+
+	// URLSearchParams writes a space as `+`; Twinfield expects `%20`.
+	return parameters.toString().replaceAll('+', '%20');
 }
