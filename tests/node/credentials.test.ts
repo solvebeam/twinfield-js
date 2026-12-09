@@ -37,7 +37,7 @@ async function writeCredentials(data: unknown): Promise<void> {
 }
 
 async function readCredentials(): Promise<Record<string, Record<string, Record<string, unknown>>>> {
-	return JSON.parse(await readFile(store.path, 'utf8'));
+	return JSON.parse(await readFile(store.path, 'utf8')) as Record<string, Record<string, Record<string, unknown>>>;
 }
 
 beforeEach(async () => {

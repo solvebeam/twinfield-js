@@ -191,10 +191,12 @@ Every error extends `TwinfieldError`:
 
 ```sh
 npm install
-npm run lint        # Biome
+npm run lint            # Biome: formatting and lint rules, some type-aware
 npm run typecheck
-npm test            # Vitest, with a mocked fetch and XML fixtures
+npm test                # Vitest, with a mocked fetch and XML fixtures
+npm run test:coverage   # the same, fails below the coverage thresholds in vitest.config.ts
 npm run build
+npm run check:package   # publint and attw: are the exports and types right for users of the package?
 npm run smoke       # runs the build; also: bun scripts/smoke.mjs, deno run scripts/smoke.mjs
 ```
 

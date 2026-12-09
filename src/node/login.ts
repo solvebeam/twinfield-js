@@ -118,7 +118,7 @@ async function listenForRedirect(
 		received = resolve;
 	});
 
-	const handle = (request: IncomingMessage, response: ServerResponse) => {
+	const handle = (request: IncomingMessage, response: ServerResponse): void => {
 		const url = new URL(request.url ?? '/', redirectUri);
 
 		if (url.pathname !== target.pathname) {
@@ -135,7 +135,7 @@ async function listenForRedirect(
 	};
 
 	// Browsers may resolve "localhost" to IPv4 or IPv6, so listen on both.
-	let lastError: Error | undefined;
+	let lastError: unknown;
 
 	for (const host of ['127.0.0.1', '::1']) {
 		const server = createServer(handle);
@@ -146,13 +146,14 @@ async function listenForRedirect(
 			});
 			servers.push(server);
 		} catch (error) {
-			lastError = error as Error;
+			lastError = error;
 		}
 	}
 
 	if (servers.length === 0) {
 		throw new CredentialsError(
-			`Cannot listen on port ${port} (${lastError?.message ?? 'unknown'}). Try: npx twf login --manual`,
+			`Cannot listen on port ${port} (${lastError instanceof Error ? lastError.message : 'unknown'}). Try: npx twf login --manual`,
+			{ cause: lastError },
 		);
 	}
 

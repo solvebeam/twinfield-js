@@ -1,6 +1,6 @@
 /// <reference types="node" />
 import type { AccessTokenProvider, Session } from '../auth/access-token-provider.js';
-import { TWINFIELD_CONNECT_URL } from '../auth/oauth-client.js';
+import { type OAuthClient, TWINFIELD_CONNECT_URL } from '../auth/oauth-client.js';
 import { RefreshTokenProvider } from '../auth/refresh-token-provider.js';
 import { CredentialStore, type Env, envValue } from './credential-store.js';
 import { CredentialsError } from './errors.js';
@@ -53,7 +53,7 @@ export async function defaultCredentials(options: DefaultCredentialsOptions = {}
 	return new ProfileTokenProvider(store, profile, options.fetch);
 }
 
-function environmentClient(env: Env, fetch: typeof globalThis.fetch | undefined) {
+function environmentClient(env: Env, fetch: typeof globalThis.fetch | undefined): OAuthClient {
 	const redirectUri = envValue(env, 'TWINFIELD_REDIRECT_URI') ?? REDIRECT_URI;
 	const clientId = envValue(env, 'TWINFIELD_CLIENT_ID');
 	const clientSecret = envValue(env, 'TWINFIELD_CLIENT_SECRET');

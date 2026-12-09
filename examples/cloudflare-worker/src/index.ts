@@ -154,9 +154,23 @@ function readLoginCookie(request: Request): { state: string; codeVerifier: strin
 		return undefined;
 	}
 
+	let value: unknown;
+
 	try {
-		return JSON.parse(decodeURIComponent(cookie.slice(LOGIN_COOKIE.length + 1)));
+		value = JSON.parse(decodeURIComponent(cookie.slice(LOGIN_COOKIE.length + 1)));
 	} catch {
 		return undefined;
 	}
+
+	if (typeof value !== 'object' || value === null || !('state' in value) || typeof value.state !== 'string') {
+		return undefined;
+	}
+
+	const codeVerifier = 'codeVerifier' in value ? value.codeVerifier : undefined;
+
+	if (codeVerifier !== undefined && typeof codeVerifier !== 'string') {
+		return undefined;
+	}
+
+	return { state: value.state, codeVerifier };
 }

@@ -17,7 +17,44 @@
 	"linter": {
 		"enabled": true,
 		"rules": {
-			"preset": "recommended"
+			"preset": "recommended",
+			"correctness": {
+				"noUnusedImports": "error",
+				"noUnusedVariables": "error",
+				"noUnusedFunctionParameters": "error",
+				"noUnusedPrivateClassMembers": "error",
+				"noUndeclaredDependencies": "error"
+			},
+			"suspicious": {
+				"noExplicitAny": "error",
+				"noTsIgnore": "error",
+				"noImportCycles": "error",
+				"noEvolvingTypes": "error"
+			},
+			"style": {
+				"noNonNullAssertion": "error",
+				"useImportType": "error",
+				"useExportType": "error",
+				"useThrowOnlyError": "error",
+				"useThrowNewError": "error",
+				"noParameterAssign": "error",
+				"useConst": "error",
+				"useBlockStatements": "error",
+				"noUselessElse": "error"
+			},
+			"nursery": {
+				"noFloatingPromises": "error",
+				"noMisusedPromises": "error",
+				"useAwaitThenable": "error",
+				"useExhaustiveSwitchCases": "error",
+				"noUselessTypeAssertion": "error",
+				"noUnsafeReturn": "error",
+				"noUnsafePlusOperands": "error",
+				"noRedundantTypeConstituents": "error",
+				"usePromiseRejectErrors": "error",
+				"noUselessAwait": "error",
+				"noMisusedSpread": "error"
+			}
 		}
 	},
 	"javascript": {
@@ -32,5 +69,33 @@
 				"organizeImports": "on"
 			}
 		}
-	}
+	},
+	"overrides": [
+		{
+			"includes": ["src/**"],
+			"linter": {
+				"rules": {
+					"nursery": {
+						"useExplicitReturnType": {
+							"level": "error",
+							"options": {
+								"allowExpressions": true
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["src/**", "!src/node/**"],
+			"linter": {
+				"rules": {
+					"correctness": {
+						"noNodejsModules": "error",
+						"noProcessGlobal": "error"
+					}
+				}
+			}
+		}
+	]
 }
