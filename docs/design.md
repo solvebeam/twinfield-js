@@ -407,3 +407,41 @@ await company.classicFixedAssets.update('60010', { residualValue: '1000.00', fre
   instead, which needs the locked fields left out; sending only the changes makes that unnecessary.
 - **A locked change throws `ClassicFixedAssetLockedError`** (a `TwinfieldError`) before anything is sent.
 - **Saving an asset method reads it back**, as in PHP: the save response has no `inuse`.
+
+# API design: phase 12 (journal, sales and purchase transactions)
+
+## API
+
+```ts
+const sales = twinfield.company('1000').salesTransactions;
+
+const invoice = await sales.create({
+	dayBook: 'VRK',
+	customer: '1000',
+	invoiceNumber: '2026-0042',
+	date: '2026-11-09',
+	dueDate: '2026-12-09',
+	lines: [{ dim1: '8000', value: '100.00', vatCode: 'VH', vatValue: '21.00' }],
+});
+await sales.update('VRK', invoice.number, { paymentReference: '2026-0042' });
+const result = await sales.saveMany([input1, input2]); // result.saved, result.failed
+```
+
+## Decisions
+
+- **Inputs are plain objects** instead of PHP's immutable builders. `revenue()`, `expense()`, `debit()` and
+  `credit()` become lines: a sales or purchase line without `debitCredit` takes the side of an invoice line, a
+  journal line needs it. The builder helpers `customer()`, `costCenter()` and `project()` are `dim2` and `dim3`.
+- **The SDK calculates the total line** of a sales or purchase transaction from the lines (with the VAT amounts of
+  the detail lines, or the VAT lines when there are any), as PHP does, and checks that a journal balances.
+- **`update(dayBook, number, changes)`** reads first and merges, like the other resources; `lines` and `vatLines`
+  replace all lines. `journalTransactionToInput()` and friends are PHP's `edit()`, for `save()`.
+- **Read models are flat**: the header values are on the transaction (`transaction.number`), with PHP's shortcuts as
+  values (`debit`, `credit`, `value`, `creditNote`, `paid`, `customer`, `supplier`).
+- **Amounts are strings**, summed in cents with `bigint`; no `Amount` class.
+- **Negative line amounts are sent as they are**: PHP refuses them except for lines read back, because imported
+  invoices have negative discount lines. A plain object cannot tell those apart, so the SDK accepts them.
+- **No `VatCode` object for lines**: PHP calculates the VAT amount from a `VatCode` read model, which the SDK does not
+  have yet; give `vatValue`.
+- **`DebitCreditSide`**, because `DebitCredit` is already the pair of accounts of an office.
+- **Cash, bank, reversal and spread transactions** (and the `TransactionReference` types) follow in phase 13.

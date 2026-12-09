@@ -285,6 +285,14 @@ export {
 export { GeneralLedgerAccountResource } from './general-ledger-account/general-ledger-account-resource.js';
 export { EMPTY_GUID, isGuid, toGuid } from './guid.js';
 export {
+	type JournalLineInput,
+	type JournalTransaction,
+	type JournalTransactionChanges,
+	type JournalTransactionInput,
+	journalTransactionToInput,
+} from './journal-transaction/journal-transaction.js';
+export { JournalTransactionResource } from './journal-transaction/journal-transaction-resource.js';
+export {
 	type CreditManagement,
 	type DebitCredit,
 	type DimensionReference,
@@ -341,6 +349,13 @@ export {
 	ProjectResource,
 	type ProjectSummary,
 } from './project/project-resource.js';
+export {
+	type PurchaseTransaction,
+	type PurchaseTransactionChanges,
+	type PurchaseTransactionInput,
+	purchaseTransactionToInput,
+} from './purchase-transaction/purchase-transaction.js';
+export { PurchaseTransactionResource } from './purchase-transaction/purchase-transaction-resource.js';
 export type { Address, AddressInput, AddressType } from './relation/address.js';
 export type { Bank, BankInput, PayAddress, WayOfPayment } from './relation/bank.js';
 export type { PostingRule, PostingRuleInput, PostingRuleLine, PostingRuleLineInput } from './relation/posting-rule.js';
@@ -363,6 +378,13 @@ export { RestResponse } from './rest/rest-client.js';
 export { NotFoundError, RestError, ValidationError, VersionConflictError } from './rest/rest-errors.js';
 export type { FileType, RestFile } from './rest/rest-file.js';
 export { type RestItemMapper, type RestPage, type RestQueryValue, RestSearch } from './rest/rest-search.js';
+export {
+	type SalesTransaction,
+	type SalesTransactionChanges,
+	type SalesTransactionInput,
+	salesTransactionToInput,
+} from './sales-transaction/sales-transaction.js';
+export { SalesTransactionResource } from './sales-transaction/sales-transaction-resource.js';
 export { element, elementWithAttributes, type XmlContent, type XmlFragment } from './soap/envelope.js';
 export { ErrorCode } from './soap/error-codes.js';
 export {
@@ -384,6 +406,36 @@ export type {
 	SupplierMeansOfPayment,
 } from './supplier/supplier.js';
 export { SupplierResource, type SupplierSummary } from './supplier/supplier-resource.js';
+export type { InvoiceTransactionBase, InvoiceTransactionInputBase } from './transaction/invoice-transaction.js';
+export { type OpenInvoice, OpenInvoiceSearch } from './transaction/open-invoice.js';
+export type {
+	DebitCreditSide,
+	DetailLine,
+	InvoiceTotalLine,
+	MatchLine,
+	MatchSet,
+	MatchStatus,
+	Performance,
+	PerformanceType,
+	TransactionBase,
+	TransactionStatus,
+	VatLine,
+} from './transaction/transaction.js';
+export type {
+	FailedTransaction,
+	SavedTransaction,
+	SaveManyResult,
+} from './transaction/transaction-client.js';
+export { TransactionNotFoundError } from './transaction/transaction-errors.js';
+export type {
+	DetailLineInput,
+	MatchLineInput,
+	MatchSetInput,
+	PerformanceInput,
+	TransactionInputBase,
+	VatLineInput,
+} from './transaction/transaction-input.js';
+export { TransactionResource } from './transaction/transaction-resource.js';
 export {
 	TransactionBlockedValueResource,
 	TransactionBlockedValueServiceFaultCode,

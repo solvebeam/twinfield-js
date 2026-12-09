@@ -416,6 +416,46 @@ for (const { bankBook, number, lines } of await statements.list('2026-11-01', '2
 
 `createMany()` imports several statements in one request and gives a result per statement, `created` or `failed`.
 
+## Transactions
+
+Journal, sales and purchase transactions are plain objects. The SDK checks them before anything is sent, and
+calculates the total line of a sales or purchase invoice from its lines, so the transaction always balances.
+
+```ts
+const company = twinfield.company('1000');
+
+const memo = await company.journalTransactions.create({
+	dayBook: 'MEMO',
+	date: '2026-11-30',
+	lines: [
+		{ debitCredit: 'debit', dim1: '4008', value: '435.55' },
+		{ debitCredit: 'credit', dim1: '1300', dim2: '1000', value: '435.55', invoiceNumber: '11001770' },
+	],
+});
+await company.journalTransactions.update('MEMO', memo.number, { freeText1: 'Correction' });
+await company.journalTransactions.post('MEMO', memo.number);
+
+const invoice = await company.salesTransactions.create({
+	dayBook: 'VRK',
+	customer: '1000',
+	invoiceNumber: '2026-0042',
+	date: '2026-11-09',
+	dueDate: '2026-12-09',
+	lines: [{ dim1: '8000', value: '100.00', vatCode: 'VH', vatValue: '21.00' }], // revenue: credit
+});
+console.log(invoice.value, invoice.total.openBaseValue); // '121.00' '121.00'
+
+for await (const open of company.purchaseTransactions.openInvoices().supplier('2000')) {
+	console.log(open.invoiceNumber, open.amount);
+}
+```
+
+A sales or purchase line without `debitCredit` takes the side of an invoice line (credit for sales, debit for
+purchase), and the other side with `creditNote: true`. New transactions are provisional unless you set `final: true`.
+`update()` reads the transaction first and keeps what you leave out; `saveMany()` saves several in one request and
+gives a result per transaction, `saved` or `failed`. A transaction that does not exist, or was deleted, throws
+`TransactionNotFoundError`.
+
 ## Deleted transactions and blocked values
 
 ```ts
@@ -465,6 +505,7 @@ Every error extends `TwinfieldError`:
 | `DimensionTypeNotFoundError`       | The dimension type does not exist.                                                                                                             |
 | `DimensionGroupNotFoundError`      | The dimension group does not exist or is deleted.                                                                                              |
 | `DimensionGroupAlreadyExistsError` | `create()` of a dimension group with a code that is in use.                                                                                    |
+| `TransactionNotFoundError`         | The transaction does not exist, its day book does not exist, or it was deleted (`deleted`).                                                    |
 | `RestError`                        | The REST API refused a request; `status` and `body` say why. Subclasses below.                                                                 |
 | `NotFoundError`                    | HTTP 404 from the REST API: the budget, line or template does not exist.                                                                       |
 | `ValidationError`                  | HTTP 400 or 422 from the REST API: invalid parameters or data.                                                                                 |

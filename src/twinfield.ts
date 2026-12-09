@@ -20,14 +20,17 @@ import { FinderQuery } from './finder/finder.js';
 import type { FinderType } from './finder/finder-type.js';
 import { FixedAssetResource } from './fixed-asset/fixed-asset-resource.js';
 import { GeneralLedgerAccountResource } from './general-ledger-account/general-ledger-account-resource.js';
+import { JournalTransactionResource } from './journal-transaction/journal-transaction-resource.js';
 import { OfficeResource } from './office/office-resource.js';
 import { type CompanyReference, type Organisation, sameOrganisation } from './organisation.js';
 import { PeriodResource } from './period/period-resource.js';
 import { normalizeProcessXmlRequest, ProcessXmlResult } from './process-xml/process-xml.js';
 import { ProjectResource } from './project/project-resource.js';
+import { PurchaseTransactionResource } from './purchase-transaction/purchase-transaction-resource.js';
 import { encodeJsonBody, type JsonBody } from './rest/json-body.js';
 import { RestClient, type RestResponse } from './rest/rest-client.js';
 import type { RestQueryValue } from './rest/rest-search.js';
+import { SalesTransactionResource } from './sales-transaction/sales-transaction-resource.js';
 import { element, type XmlFragment } from './soap/envelope.js';
 import type { RateLimit } from './soap/rate-limit.js';
 import { SoapClient, type SoapPayload } from './soap/soap-client.js';
@@ -110,6 +113,12 @@ export class Twinfield {
 	readonly spreadingTemplates: SpreadingTemplateResource;
 	/** Electronic bank statements: import them, and read them with their allocations. */
 	readonly electronicBankStatements: ElectronicBankStatementResource;
+	/** Journal (memorial) transactions of the company: read, create, change, post and delete. */
+	readonly journalTransactions: JournalTransactionResource;
+	/** Sales transactions (invoices and credit notes): read, create, change, post, delete and open invoices. */
+	readonly salesTransactions: SalesTransactionResource;
+	/** Purchase transactions (invoices and credit notes): read, create, change, post, delete and open invoices. */
+	readonly purchaseTransactions: PurchaseTransactionResource;
 	/** Transactions deleted in the company, to keep a copy in sync. */
 	readonly deletedTransactions: DeletedTransactionResource;
 	/** Register and unregister blocked values of transaction lines. */
@@ -152,6 +161,9 @@ export class Twinfield {
 		this.budgets = new BudgetResource(this);
 		this.spreadingTemplates = new SpreadingTemplateResource(this);
 		this.electronicBankStatements = new ElectronicBankStatementResource(this);
+		this.journalTransactions = new JournalTransactionResource(this);
+		this.salesTransactions = new SalesTransactionResource(this);
+		this.purchaseTransactions = new PurchaseTransactionResource(this);
 		this.deletedTransactions = new DeletedTransactionResource(this);
 		this.transactionBlockedValues = new TransactionBlockedValueResource(this);
 	}
