@@ -16,6 +16,7 @@ import { ElectronicBankStatementResource } from './electronic-bank-statement/ele
 import { UnexpectedResponseError } from './errors.js';
 import { FinderQuery } from './finder/finder.js';
 import type { FinderType } from './finder/finder-type.js';
+import { FixedAssetResource } from './fixed-asset/fixed-asset-resource.js';
 import { GeneralLedgerAccountResource } from './general-ledger-account/general-ledger-account-resource.js';
 import { OfficeResource } from './office/office-resource.js';
 import { type CompanyReference, type Organisation, sameOrganisation } from './organisation.js';
@@ -91,6 +92,8 @@ export class Twinfield {
 	readonly projects: ProjectResource;
 	/** Activities (`ACT`) of the company, with their time & expenses settings. */
 	readonly activities: ActivityResource;
+	/** Fixed assets of the new fixed assets module (REST API): assets, history, classes, groups and reports. */
+	readonly fixedAssets: FixedAssetResource;
 	/** Bank books of the company: search, read, create and change. */
 	readonly bankBooks: BankBookResource;
 	/** Cash books of the company: search, read, create and change. */
@@ -135,6 +138,7 @@ export class Twinfield {
 		this.costCenters = new CostCenterResource(this);
 		this.projects = new ProjectResource(this);
 		this.activities = new ActivityResource(this);
+		this.fixedAssets = new FixedAssetResource(this);
 		this.bankBooks = new BankBookResource(this);
 		this.cashBooks = new CashBookResource(this);
 		this.budgets = new BudgetResource(this);
@@ -374,6 +378,8 @@ export class Twinfield {
 			readonly body?: JsonBody | FormData | undefined;
 			readonly headers?: Readonly<Record<string, string>> | undefined;
 			readonly signal?: AbortSignal | undefined;
+			/** `manual` to get a redirect (3xx, or status 0 in a browser) instead of following it. */
+			readonly redirect?: RequestRedirect | undefined;
 		} = {},
 	): Promise<RestResponse> {
 		const { signal } = options;
@@ -402,6 +408,7 @@ export class Twinfield {
 			body: body === undefined || body instanceof FormData ? body : encodeJsonBody(body),
 			path: path.replace(/^\/organisations\/\{organisationId\}\/companies\/\{companyId\}/, ''),
 			signal,
+			redirect: options.redirect,
 		});
 	}
 

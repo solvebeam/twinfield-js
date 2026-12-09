@@ -207,6 +207,35 @@ export {
 	type FinderMessageType,
 } from './finder/finder-error.js';
 export { FinderType } from './finder/finder-type.js';
+export type {
+	ClassActivationStatus,
+	ClassDepreciationSetting,
+	DepreciationMethod,
+	DepreciationMethodSetting,
+	DepreciationSettings,
+	FixedAsset,
+	FixedAssetAccount,
+	FixedAssetAction,
+	FixedAssetActionType,
+	FixedAssetClass,
+	FixedAssetClassSummary,
+	FixedAssetGroup,
+	FixedAssetGroupSummary,
+	FixedAssetLink,
+	FixedAssetPartner,
+	FixedAssetPurchaseValue,
+	FixedAssetRegime,
+	FixedAssetRelation,
+	FixedAssetStatus,
+	FixedAssetSummary,
+	FixedAssetTransaction,
+	FixedAssetTypes,
+	LifetimeType,
+	TimeRelatedReference,
+	YearRelatedReference,
+} from './fixed-asset/fixed-asset.js';
+export { FixedAssetResource, type ReconciliationReportRequest } from './fixed-asset/fixed-asset-resource.js';
+export { FixedAssetClassSearch, FixedAssetGroupSearch, FixedAssetSearch } from './fixed-asset/fixed-asset-search.js';
 export {
 	type ChildValidation,
 	type ChildValidationType,

@@ -346,6 +346,29 @@ const response = await company.rest('GET', '/organisations/{organisationId}/comp
 for (const item of response.json().list('items')) console.log(item.string('code'));
 ```
 
+## Fixed assets
+
+The new fixed assets module is on the REST API (scope `readFixedAssets`) and read-only:
+
+```ts
+const fixedAssets = twinfield.company('1000').fixedAssets;
+
+for await (const asset of fixedAssets.search().status('active').regime('fiscal')) {
+	console.log(asset.code, asset.description, asset.netBookValue);
+}
+
+const asset = await fixedAssets.get(id); // depreciation per regime, classes, cost centers, …
+const history = await fixedAssets.actions(id); // created, depreciated, disposed, … with their transactions
+const classes = await fixedAssets.classes().toArray();
+
+const reportId = await fixedAssets.queueReconciliationReport({ period: '2026/12', regime: 'fiscal' });
+if (await fixedAssets.isReconciliationReportReady(reportId)) {
+	const report = await fixedAssets.downloadReconciliationReport(reportId);
+}
+```
+
+The classic fixed assets module (dimension type `AST`) shares no data with it and is not in the SDK yet.
+
 ## Electronic bank statements
 
 ```ts

@@ -47,6 +47,11 @@ export interface RestRequest {
 	/** The path for error messages, e.g. `/budgeting/budgets`. */
 	readonly path: string;
 	readonly signal?: AbortSignal | undefined;
+	/**
+	 * `manual` to get a redirect instead of following it. A browser then gives status 0 (an opaque redirect), other
+	 * runtimes the 3xx response.
+	 */
+	readonly redirect?: RequestRedirect | undefined;
 }
 
 export interface RestClientOptions {
@@ -90,6 +95,7 @@ export class RestClient {
 			headers: { ...headers, ...request.headers },
 			body: request.body ?? null,
 			signal: request.signal ?? null,
+			...(request.redirect === undefined ? {} : { redirect: request.redirect }),
 		});
 		const rateLimit = rateLimitFromHeaders(response.headers);
 

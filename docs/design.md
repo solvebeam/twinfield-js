@@ -355,3 +355,27 @@ await company.dimensionGroups.update('NL-CUSTOMERS', {
   type is recognised by its structure (one error on the root, financial level 0), not by the message.
 - **`delete()` empties a group first** and checks both responses, as in PHP: Twinfield keeps the code of a deleted
   group on its dimensions otherwise.
+
+# API design: phase 10 (fixed assets, REST API)
+
+## API
+
+```ts
+const fixedAssets = twinfield.company('1000').fixedAssets;
+
+const page = await fixedAssets.search('6*').status('active').asOf('2026/6').get();
+const asset = await fixedAssets.get(page.items[0].id);
+const fiscal = asset.depreciationSettings.find((settings) => settings.regime === 'fiscal');
+```
+
+## Decisions
+
+- **Only the new module in this phase**: it is read-only and on the REST API, like the budgets of phase 6. The
+  classic module (`AST`, XML web services, with asset methods) is a separate phase.
+- **`FixedAssetRegime`**, not `Regime`: the budgets of the SOAP API export a `Regime` with other (capitalised)
+  values.
+- **Values as plain data**: periods as `Period`, dates as `yyyy-mm-dd`, amounts and lifetimes as exact strings.
+  Free texts are a tuple of five; current period numbers and stop values are keyed by regime.
+- **Report status without following the redirect**: the status endpoint answers 303 when the report is ready.
+  `fetch` would follow it to the download, so the request uses `redirect: 'manual'`, which the REST client now
+  supports. A browser hides the redirect (status 0); both count as ready.
