@@ -4,13 +4,20 @@ import { AccessDeniedError, faultToError, RateLimitExceededError } from './error
 import { intHeader, isRateLimitKnown, type RateLimit, rateLimitFromHeaders } from './rate-limit.js';
 import { child, isElement, parseXml, type XmlValue } from './xml.js';
 
-/** One SOAP call: where to send it, its `SOAPAction` and its body element. */
-export interface SoapCall {
+/**
+ * One SOAP call: where to send it, its `SOAPAction`, and its body element with the Twinfield header, or a whole
+ * envelope (Command & Query web services have their own).
+ */
+export type SoapCall = {
 	url: string;
 	action: string;
-	body: XmlFragment;
-	header?: SoapHeader | undefined;
 	signal?: AbortSignal | undefined;
+} & ({ body: XmlFragment; header?: SoapHeader | undefined } | { envelope: string });
+
+/** A SOAP response without fault: its payload, if the body has one, and the XML as received. */
+export interface SoapExchange {
+	payload: SoapPayload | undefined;
+	xml: string;
 }
 
 /** The first element of `<soap:Body>` that is not a `<Fault>`, by local name. */
@@ -35,14 +42,26 @@ export class SoapClient {
 		this.#onRateLimit = options.onRateLimit;
 	}
 
+	/** Sends the call and returns the payload; throws when the body is empty. */
 	async send(call: SoapCall): Promise<SoapPayload> {
+		const { payload } = await this.exchange(call);
+
+		if (payload === undefined) {
+			throw new UnexpectedResponseError(`Expected a SOAP payload for ${call.action}, got an empty soap:Body.`);
+		}
+
+		return payload;
+	}
+
+	/** Sends the call; an empty body is fine, e.g. the answer to a Command & Query command. */
+	async exchange(call: SoapCall): Promise<SoapExchange> {
 		const response = await this.#fetch(call.url, {
 			method: 'POST',
 			headers: {
 				'Content-Type': 'text/xml; charset=utf-8',
 				SOAPAction: call.action,
 			},
-			body: buildEnvelope(call.body, call.header),
+			body: 'envelope' in call ? call.envelope : buildEnvelope(call.body, call.header),
 			signal: call.signal ?? null,
 		});
 
@@ -64,6 +83,11 @@ export class SoapClient {
 
 		const envelope = child(parseXml(body), 'Envelope');
 		const soapBody = child(envelope, 'Body');
+
+		// An empty <s:Body/>: a command that succeeded.
+		if (soapBody === '' && response.ok) {
+			return { payload: undefined, xml: body };
+		}
 
 		if (!isElement(soapBody)) {
 			if (response.status === 401 || response.status === 403) {
@@ -89,10 +113,10 @@ export class SoapClient {
 
 		for (const [name, value] of Object.entries(soapBody)) {
 			if (name !== '#text') {
-				return { name, value: Array.isArray(value) ? (value[0] ?? '') : value };
+				return { payload: { name, value: Array.isArray(value) ? (value[0] ?? '') : value }, xml: body };
 			}
 		}
 
-		throw new UnexpectedResponseError(`Expected a SOAP payload for ${call.action}, got an empty soap:Body.`);
+		return { payload: undefined, xml: body };
 	}
 }

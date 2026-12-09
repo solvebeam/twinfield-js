@@ -8,8 +8,8 @@ Deno. It has no SOAP library: envelopes are built by small typed functions and s
 are parsed with [fast-xml-parser](https://github.com/NaturalIntelligence/fast-xml-parser), the only runtime
 dependency.
 
-> **Status: early.** This version covers authentication, offices, the company context, the Finder and the XML web
-> services (ProcessXml). See [PORTING.md](PORTING.md) for what is ported and what is still to come.
+> **Status: early.** This version covers authentication, offices, periods, the company context, the Finder, the
+> XML web services (ProcessXml) and the Command & Query web services. See [PORTING.md](PORTING.md) for what is ported and what is still to come.
 
 ## Install
 
@@ -201,6 +201,33 @@ Cache keys are `twinfield.access_token.<SHA-256 of the refresh token>`.
 const tokens = StaticAccessTokenProvider.fromValidation(accessToken, await oauth.validateAccessToken(accessToken));
 ```
 
+## Periods
+
+```ts
+const periods = twinfield.company('1000').periods;
+
+await periods.years(); // [2024, 2025]
+for (const { period, name, endDate, open } of await periods.list(2025)) {
+	console.log(formatPeriod(period), name, endDate, open);
+}
+if (!(await periods.get('2025/01')).open) await periods.open('2025/01');
+```
+
+A period is plain data, `{ year, number }`. Build it with `periodOf(2025, 1)` or `parsePeriod('2025/01')`; the
+methods also take the string.
+
+## Command & Query web services
+
+For services that have no resource yet, `query()` and `process()` send a query or command. Give the fields in
+the order of the service's WSDL; `Nil` sends an explicitly empty field:
+
+```ts
+const result = await company.query('PeriodService', { type: 'GetYears' }, 'GetYearsResult');
+result.ints('Years');
+
+await company.process('PeriodService', { type: 'ClosePeriod', fields: { PeriodNumber: 1, Year: 2025 } });
+```
+
 ## Errors
 
 Every error extends `TwinfieldError`:
@@ -216,6 +243,7 @@ Every error extends `TwinfieldError`:
 | `FinderError`              | A Finder search returned error messages (`messages`, with a `code` from `FinderErrorCode`).              |
 | `ProcessXmlError`          | Twinfield did not process (all of) a ProcessXml request. `result` has the response and its messages.     |
 | `OfficeNotFoundError`      | The office does not exist, or the user has no access to it.                                              |
+| `PeriodNotFoundError`      | The year does not exist, or has no period with this number.                                              |
 | `CompanyError`             | The client has no company where one is needed, or the company is of another organisation.                |
 | `UnexpectedResponseError`  | Twinfield sent something the SDK cannot read.                                                            |
 

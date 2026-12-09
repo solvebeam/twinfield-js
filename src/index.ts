@@ -27,6 +27,13 @@ export {
 export { IDENTITY_SCOPES, Scope } from './auth/scopes.js';
 export { StaticAccessTokenProvider } from './auth/static-access-token-provider.js';
 export type { TokenSet } from './auth/token-set.js';
+export {
+	type CommandQuery,
+	type CommandQueryFields,
+	type CommandQueryValue,
+	Nil,
+} from './command-query/command-query.js';
+export { ResultReader } from './command-query/result-reader.js';
 export { CompanyError } from './company-error.js';
 export { TwinfieldError, UnexpectedResponseError } from './errors.js';
 export { CodeNameSearch, type CodeNameSearchResult, type RowMapper } from './finder/code-name-search.js';
@@ -67,6 +74,19 @@ export { OfficeNotFoundError } from './office/office-not-found-error.js';
 export { OfficeResource } from './office/office-resource.js';
 export { type OfficeSummary, officeReference, officeSummaryFromFinderRow } from './office/office-summary.js';
 export { type CompanyReference, type Organisation, sameOrganisation } from './organisation.js';
+export {
+	formatPeriod,
+	isPeriodBefore,
+	type Period,
+	type PeriodDetails,
+	type PeriodInput,
+	PeriodServiceFaultCode,
+	parsePeriod,
+	periodOf,
+	samePeriod,
+} from './period/period.js';
+export { PeriodNotFoundError } from './period/period-not-found-error.js';
+export { PeriodResource } from './period/period-resource.js';
 export {
 	ProcessXmlError,
 	type ProcessXmlMessage,

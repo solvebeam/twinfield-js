@@ -115,3 +115,34 @@ CodeNameSearch.forCompany(query, (row, index, company) => …).inAllCompanies().
 - **Errors**: invalid arguments are `TypeError` or `RangeError`; `CompanyError` replaces PHP's `LogicException`
   and `InvalidArgumentException` for a missing or wrong company.
 - **Numeric character references (`&#233;`) are decoded** in SOAP and ProcessXml responses.
+
+# API design: phase 3 (Command & Query web services, periods)
+
+## API
+
+```ts
+const result = await company.query('PeriodService', { type: 'GetPeriods', fields: { Year: 2025 } }, 'GetPeriodsResult');
+result.list('Periods', 'Period').map((period) => period.int('Number'));
+await company.process('PeriodService', { type: 'ClosePeriod', fields: { PeriodNumber: 1, Year: 2025 } });
+
+const periods = company.periods;
+await periods.years();
+await periods.list(2025); // PeriodDetails[]
+await periods.get('2025/01'); // or periodOf(2025, 1); PeriodNotFoundError
+await periods.close('2025/01');
+```
+
+## Decisions
+
+- **A query or command is a plain object** `{ type, fields }`. Object keys keep their insertion order (field
+  names are never integer-like), so the WSDL order the WCF services demand is the order you write.
+- **`Nil` is a symbol**; `undefined` and `null` leave a field out. Numbers must be safe integers: decimals and
+  amounts go as strings, so no float ever reaches Twinfield. Dates go as `yyyy-mm-ddThh:mm:ss` strings.
+- **The SOAP client sends a whole envelope when asked**, and `exchange()` accepts an empty `<s:Body/>` (the
+  answer to a command) and returns the XML as received. The SOAP parser drops attributes, so the query result
+  is parsed again into an `XmlNode` tree for `i:type` and `i:nil`.
+- **`i:type` and `i:nil` are read by namespace**, not by prefix: WCF chooses the prefixes.
+- **The `SOAPAction` of Command & Query is quoted**, as PHP and WCF send it.
+- **`Period` is plain data** `{ year, number }` with functions around it, like the other data objects. The
+  resource methods also take `'2025/01'`.
+- **Resource methods are `async`**, also those that only check their arguments, so every error is a rejection.

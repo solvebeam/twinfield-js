@@ -101,7 +101,7 @@ export class OfficeResource {
 	 *
 	 * @throws CompanyError When the client has no company.
 	 */
-	current(signal?: AbortSignal): Promise<Office> {
+	async current(signal?: AbortSignal): Promise<Office> {
 		const code = this.#twinfield.companyCode;
 
 		if (code === undefined) {

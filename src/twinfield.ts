@@ -1,10 +1,13 @@
 import type { AccessTokenProvider, Session } from './auth/access-token-provider.js';
+import { buildCommandQueryEnvelope, type CommandQuery, commandQueryAction } from './command-query/command-query.js';
+import { ResultReader } from './command-query/result-reader.js';
 import { CompanyError } from './company-error.js';
 import { UnexpectedResponseError } from './errors.js';
 import { FinderQuery } from './finder/finder.js';
 import type { FinderType } from './finder/finder-type.js';
 import { OfficeResource } from './office/office-resource.js';
 import { type CompanyReference, type Organisation, sameOrganisation } from './organisation.js';
+import { PeriodResource } from './period/period-resource.js';
 import { normalizeProcessXmlRequest, ProcessXmlResult } from './process-xml/process-xml.js';
 import { element, type XmlFragment } from './soap/envelope.js';
 import type { RateLimit } from './soap/rate-limit.js';
@@ -49,6 +52,8 @@ const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export class Twinfield {
 	/** Offices (companies) the user has access to: list, search and read their settings. */
 	readonly offices: OfficeResource;
+	/** Years and periods of the company: list, read, open, close and create. */
+	readonly periods: PeriodResource;
 	#shared: SharedState;
 	#companyCode: string | undefined;
 	/** The organisation of the office or company reference given to `company()`, checked on every call. */
@@ -70,6 +75,7 @@ export class Twinfield {
 
 		this.#shared = shared;
 		this.offices = new OfficeResource(this);
+		this.periods = new PeriodResource(this);
 	}
 
 	/**
@@ -228,6 +234,42 @@ export class Twinfield {
 	}
 
 	/**
+	 * A query on a Command & Query web service; prefer the resources.
+	 *
+	 * ```ts
+	 * const result = await twinfield.company('1000').query('PeriodService', { type: 'GetYears' }, 'GetYearsResult');
+	 * const years = result.ints('Years');
+	 * ```
+	 *
+	 * @param resultType The expected `i:type` of the result, e.g. `GetYearsResult`.
+	 * @throws CompanyError When the client has no company: these web services always work on one company.
+	 * @throws CommandQueryFaultError When the service refuses the query.
+	 * @see https://developers.twinfield.com/documentation/api/types/command-and-query-webservices
+	 */
+	async query(service: string, query: CommandQuery, resultType: string, signal?: AbortSignal): Promise<ResultReader> {
+		const { xml } = await this.#commandQuery(service, 'Query', query, signal);
+
+		return ResultReader.fromQueryResponse(xml, resultType);
+	}
+
+	/**
+	 * A command on a Command & Query web service; prefer the resources. Commands change data and return nothing.
+	 *
+	 * ```ts
+	 * await twinfield.company('1000').process('PeriodService', {
+	 *   type: 'ClosePeriod',
+	 *   fields: { PeriodNumber: 1, Year: 2021 },
+	 * });
+	 * ```
+	 *
+	 * @throws CompanyError When the client has no company.
+	 * @throws CommandQueryFaultError When the service refuses the command.
+	 */
+	async process(service: string, command: CommandQuery, signal?: AbortSignal): Promise<void> {
+		await this.#commandQuery(service, 'Command', command, signal);
+	}
+
+	/**
 	 * Calls a SOAP web service of the cluster, e.g. `call('finder', 'http://www.twinfield.com/Search', body)`, with
 	 * the company of the client in the header. Low level: prefer the resources.
 	 */
@@ -239,6 +281,32 @@ export class Twinfield {
 			action,
 			body,
 			header: { accessToken: session.accessToken, companyCode: this.#companyCode },
+			signal,
+		});
+	}
+
+	async #commandQuery(
+		service: string,
+		kind: 'Query' | 'Command',
+		message: CommandQuery,
+		signal: AbortSignal | undefined,
+	): Promise<{ xml: string }> {
+		const companyCode = this.#companyCode;
+
+		if (companyCode === undefined) {
+			throw new CompanyError("Command & Query web services need a company: use company('1000') first.");
+		}
+
+		const session = await this.#session(signal);
+		const envelope = buildCommandQueryEnvelope(service, kind, message, {
+			accessToken: session.accessToken,
+			companyCode,
+		});
+
+		return this.#shared.soap.exchange({
+			url: `${session.clusterUrl.replace(/\/+$/, '')}/webservices/${service}.svc`,
+			action: commandQueryAction(service, kind),
+			envelope,
 			signal,
 		});
 	}

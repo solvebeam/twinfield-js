@@ -1,3 +1,4 @@
+import { isValidDateTime } from '../dates.js';
 import { UnexpectedResponseError } from '../errors.js';
 import { childElements, localName, textContent, type XmlNode } from './xml-node.js';
 
@@ -253,19 +254,17 @@ function toIsoDateTime(value: string, length: 8 | 14): string | null {
 		return null;
 	}
 
-	const [year, month, day, hour = 0, minute = 0, second = 0] = [0, 4, 6, 8, 10, 12]
-		.filter((start) => start < length)
-		.map((start) => Number(value.slice(start, start === 0 ? 4 : start + 2)));
-	const date = new Date(Date.UTC(year ?? 0, (month ?? 0) - 1, day, hour, minute, second));
+	const part = (start: number, size: number): string => value.slice(start, start + size);
+	const fields = [part(0, 4), part(4, 2), part(6, 2), part(8, 2), part(10, 2), part(12, 2)];
+	const [year = '', month = '', day = '', hour = '00', minute = '00', second = '00'] = fields.map((field) =>
+		field === '' ? '00' : field,
+	);
 
-	// Date.UTC rolls over (month 13, 31 February, 25:00), so a valid value survives the round trip.
-	const roundTrip = date.toISOString().slice(0, 19).replaceAll(/[-T:]/g, '').slice(0, length);
-
-	if (roundTrip !== value || date.getUTCFullYear() < 1000) {
+	if (!isValidDateTime(Number(year), Number(month), Number(day), Number(hour), Number(minute), Number(second))) {
 		return null;
 	}
 
-	const iso = date.toISOString();
+	const date = `${year}-${month}-${day}`;
 
-	return length === 8 ? iso.slice(0, 10) : iso.slice(0, 19);
+	return length === 8 ? date : `${date}T${hour}:${minute}:${second}`;
 }
