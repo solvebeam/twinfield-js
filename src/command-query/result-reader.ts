@@ -199,7 +199,8 @@ export class ResultReader {
 			throw child.invalid('an amount with at most 2 decimals');
 		}
 
-		return `${whole}.${fraction.slice(0, 2).padEnd(2, '0')}`;
+		// Twinfield sometimes sends leading zeros, e.g. `-025.1800`.
+		return `${whole.replace(/^(-?)0+(?=\d)/, '$1')}.${fraction.slice(0, 2).padEnd(2, '0')}`;
 	}
 
 	nullableAmount(name: string): string | null {

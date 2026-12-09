@@ -41,6 +41,18 @@ export {
 export { BankBookAlreadyExistsError, BankBookNotFoundError } from './bank-book/bank-book-errors.js';
 export { BankBookResource } from './bank-book/bank-book-resource.js';
 export {
+	type BudgetAmounts,
+	BudgetServiceFaultCode,
+	type BudgetSummary,
+	type BudgetTotal,
+	type BudgetTotalsGrouping,
+	type BudgetTotalsOptions,
+	type CodeRange,
+	type Regime,
+} from './budget/budget.js';
+export { BudgetNotFoundError } from './budget/budget-not-found-error.js';
+export { BudgetResource } from './budget/budget-resource.js';
+export {
 	type CashBook,
 	type CashBookChanges,
 	type CashBookInput,
@@ -63,6 +75,33 @@ export {
 	DeletedTransactionsServiceFaultCode,
 } from './deleted-transaction/deleted-transaction.js';
 export { DeletedTransactionResource } from './deleted-transaction/deleted-transaction-resource.js';
+export {
+	type BankStatement,
+	type BankStatementAllocation,
+	type BankStatementAllocationMethod,
+	type BankStatementAllocationMethodType,
+	type BankStatementAllocationRecognition,
+	type BankStatementAllocationRuleStorageLevel,
+	type BankStatementAllocationType,
+	type BankStatementAmountOperator,
+	type BankStatementDebitCredit,
+	type BankStatementLine,
+	type BankStatementMatching,
+	BankStatementServiceFaultCode,
+	type BankStatementVatLine,
+} from './electronic-bank-statement/bank-statement.js';
+export type {
+	ElectronicBankStatement,
+	ElectronicBankStatementImport,
+	ElectronicBankStatementInput,
+	ElectronicBankStatementLine,
+	ElectronicBankStatementLineInput,
+} from './electronic-bank-statement/electronic-bank-statement.js';
+export {
+	type BankStatementListOptions,
+	type ElectronicBankStatementImportOptions,
+	ElectronicBankStatementResource,
+} from './electronic-bank-statement/electronic-bank-statement-resource.js';
 export { TwinfieldError, UnexpectedResponseError } from './errors.js';
 export { CodeNameSearch, type CodeNameSearchResult, type RowMapper } from './finder/code-name-search.js';
 export { type CodeNameSummary, codeNameSummaryMapper } from './finder/code-name-summary.js';
@@ -124,7 +163,7 @@ export {
 } from './process-xml/process-xml.js';
 export type { XmlChild, XmlNode } from './process-xml/xml-node.js';
 export { XmlReader } from './process-xml/xml-reader.js';
-export { element, type XmlContent, type XmlFragment } from './soap/envelope.js';
+export { element, elementWithAttributes, type XmlContent, type XmlFragment } from './soap/envelope.js';
 export { ErrorCode } from './soap/error-codes.js';
 export {
 	AccessDeniedError,

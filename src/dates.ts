@@ -32,3 +32,29 @@ export function parseIsoDate(value: string): { year: number; month: number; day:
 
 	return isValidDateTime(year, month, day) ? { year, month, day } : undefined;
 }
+
+/**
+ * `yyyy-mm-dd` or `yyyy-mm-ddThh:mm:ss` of an existing moment, as `yyyy-mm-ddThh:mm:ss` (a date at midnight).
+ *
+ * @throws TypeError For another format or a date that does not exist.
+ */
+export function toDateTime(value: string, what: string): string {
+	const match = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}):(\d{2}))?$/.exec(value);
+	const [year = 0, month = 0, day = 0, hour = 0, minute = 0, second = 0] =
+		match?.slice(1).map((field) => Number(field ?? 0)) ?? [];
+
+	if (match === null || !isValidDateTime(year, month, day, hour, minute, second)) {
+		throw new TypeError(`${what} must be yyyy-mm-dd or yyyy-mm-ddThh:mm:ss, "${value}" given.`);
+	}
+
+	return value.length === 10 ? `${value}T00:00:00` : value;
+}
+
+/** `yyyy-mm-dd` as Twinfield writes it in XML: `yyyymmdd`. @throws TypeError For another format. */
+export function toXmlDate(value: string, what: string): string {
+	if (parseIsoDate(value) === undefined) {
+		throw new TypeError(`${what} must be a date yyyy-mm-dd, "${value}" given.`);
+	}
+
+	return value.replaceAll('-', '');
+}

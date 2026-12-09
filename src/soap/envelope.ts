@@ -21,6 +21,24 @@ export function element(name: string, ...content: XmlContent[]): XmlFragment {
 	return { xml: inner === '' ? `<${name}/>` : `<${name}>${inner}</${name}>` };
 }
 
+/**
+ * Builds an element with attributes, e.g. `elementWithAttributes('statements', { importduplicate: '0' }, …)`. An
+ * attribute that is `undefined` or `null` is left out; values are escaped.
+ */
+export function elementWithAttributes(
+	name: string,
+	attributes: Readonly<Record<string, string | null | undefined>>,
+	...content: XmlContent[]
+): XmlFragment {
+	const attributesXml = Object.entries(attributes)
+		.filter((entry): entry is [string, string] => entry[1] !== undefined && entry[1] !== null)
+		.map(([attribute, value]) => ` ${attribute}="${escapeXml(value)}"`)
+		.join('');
+	const inner = serialize(content);
+
+	return { xml: inner === '' ? `<${name}${attributesXml}/>` : `<${name}${attributesXml}>${inner}</${name}>` };
+}
+
 /** Like {@link element}, but returns `undefined` for an `undefined` or `null` value, so the element is left out. */
 export function optionalElement(name: string, value: XmlContent): XmlFragment | undefined {
 	return value === undefined || value === null ? undefined : element(name, value);

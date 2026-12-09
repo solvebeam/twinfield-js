@@ -181,3 +181,37 @@ await company.transactionBlockedValues.register('INK', 202600021, 1, '2000.00');
   no summary type of their own.
 - **Deleted transactions take `yyyy-mm-dd` dates**, sent at midnight: Twinfield ignores the time. The company
   code goes in the request (Twinfield reads it there), so `CompanyError` is thrown before sending without one.
+
+# API design: phase 5 (budgets, electronic bank statements)
+
+## API
+
+```ts
+const company = twinfield.company('1000');
+
+await company.budgets.search().get(); // BudgetSummary
+await company.budgets.totals('001', 2025, { by: 'project', periods: { from: 1, to: 6 }, transactions: 'final' });
+
+await company.electronicBankStatements.list('2026-11-01', '2026-11-30'); // BankStatement[]
+await company.electronicBankStatements.listByCreationDate({ from: '2026-11-08T06:00:00' });
+await company.electronicBankStatements.create({ iban: 'NL…', lines: [{ debitCredit: 'credit', value: '10.00' }] });
+await company.electronicBankStatements.createMany([a, b]); // ElectronicBankStatementImport[]
+```
+
+## Decisions
+
+- **Options objects instead of immutable query builders.** PHP's `BudgetTotalsQuery` (`periods()`,
+  `generalLedgerAccounts()`, `finalOnly()`, …, `byProfitAndLoss()`) becomes one options object with `by`; a range
+  is `{ from, to }` or one code. The result is a plain `BudgetTotal[]` instead of `BudgetTotals` with filter
+  methods: `Array.prototype.filter` does that.
+- **Budget amounts stay exact decimal strings** (`-15000.0000`): budgets can have more than two decimals.
+- **Only the Command & Query part of budgets.** Budget lines, copying, spreading, import and export are REST only
+  and wait for the REST client.
+- **A statement input is a plain object** with exactly one of `iban`, `account` and `bankBook`, instead of
+  `forIban()`/`forAccount()`/`forBankBook()`; lines say `debitCredit: 'credit' | 'debit'` instead of
+  `receive()`/`pay()`, the same words the response uses. The checks are the same as in PHP: value more than zero,
+  text lengths, contra IBAN or account, and with both balances the lines must add up (in cents, as `bigint`).
+- **`createMany()` gives a discriminated union** per input (`status: 'created' | 'failed'`), with the messages
+  inside that statement; `create()` throws `ProcessXmlError` like other ProcessXml calls.
+- **`elementWithAttributes()`** builds ProcessXml requests with attributes, next to `element()`.
+- **Amounts with leading zeros** (`-025.1800`, seen in bank statements) are normalised to `-25.18`.

@@ -98,7 +98,7 @@ export class XmlReader {
 
 		const [, sign = '', whole = '', decimals = ''] = match;
 
-		return `${sign}${whole}.${decimals.padEnd(2, '0')}`;
+		return `${sign}${whole.replace(/^0+(?=\d)/, '')}.${decimals.padEnd(2, '0')}`;
 	}
 
 	/** A date `yyyymmdd`, as `yyyy-mm-dd`, or `null` for an empty element. */

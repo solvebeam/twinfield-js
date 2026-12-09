@@ -8,8 +8,8 @@ Deno. It has no SOAP library: envelopes are built by small typed functions and s
 are parsed with [fast-xml-parser](https://github.com/NaturalIntelligence/fast-xml-parser), the only runtime
 dependency.
 
-> **Status: early.** This version covers authentication, offices, periods, bank and cash books, deleted
-> transactions, blocked values, the company context, the Finder, the XML web services (ProcessXml) and the
+> **Status: early.** This version covers authentication, offices, periods, bank and cash books, budget totals,
+> electronic bank statements, deleted transactions, blocked values, the company context, the Finder, the XML web services (ProcessXml) and the
 > Command & Query web services. See [PORTING.md](PORTING.md) for what is ported and what is still to come.
 
 ## Install
@@ -231,6 +231,43 @@ await bankBooks.update('ING', { shortName: null, bankAccount: { bic: 'INGBNL2A' 
 
 `update()` reads the book first and sends a command only for what changed: leave a field out to keep it, `null`
 removes it. `twinfield.company('1000').cashBooks` works the same, without the bank account.
+
+## Budgets
+
+```ts
+const budgets = twinfield.company('1000').budgets;
+
+for await (const { code, name } of budgets.search()) console.log(code, name);
+
+const totals = await budgets.totals('001', 2025, { by: 'costCenter', periods: { from: 1, to: 6 } });
+for (const { period, generalLedgerAccount, dimension2, budget, actual } of totals) {
+	console.log(period, generalLedgerAccount, dimension2, budget.total, actual.total);
+}
+```
+
+Amounts are exact decimal strings, e.g. `-15000.0000`.
+
+## Electronic bank statements
+
+```ts
+const statements = twinfield.company('1000').electronicBankStatements;
+
+const statement = await statements.create({
+	iban: 'NL91ABNA0417164300',
+	date: '2026-11-09',
+	lines: [
+		{ debitCredit: 'credit', value: '151.00', description: 'Invoice 2026-0042' },
+		{ debitCredit: 'debit', value: '7.50', description: 'Bank costs' },
+	],
+});
+console.log(statement.lines[0]?.dimensions[2]?.code); // the customer Twinfield allocated it to
+
+for (const { bankBook, number, lines } of await statements.list('2026-11-01', '2026-11-30')) {
+	console.log(bankBook, number, lines.length);
+}
+```
+
+`createMany()` imports several statements in one request and gives a result per statement, `created` or `failed`.
 
 ## Deleted transactions and blocked values
 

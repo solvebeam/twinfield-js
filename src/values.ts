@@ -50,3 +50,18 @@ export function isValidIban(iban: string): boolean {
 export function emptyToNull(value: string | null | undefined): string | null {
 	return value === undefined || value === '' ? null : value;
 }
+
+/** An amount string with two decimals (see {@link toAmount}) in cents, to add amounts without floats. */
+export function amountToCents(amount: string): bigint {
+	const normalized = toAmount(amount);
+
+	return BigInt(normalized.replace('.', ''));
+}
+
+/** Cents as an amount string with two decimals, e.g. `-750n` → `'-7.50'`. */
+export function centsToAmount(cents: bigint): string {
+	const sign = cents < 0n ? '-' : '';
+	const digits = (cents < 0n ? -cents : cents).toString().padStart(3, '0');
+
+	return `${sign}${digits.slice(0, -2)}.${digits.slice(-2)}`;
+}

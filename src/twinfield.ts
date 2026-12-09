@@ -1,10 +1,12 @@
 import type { AccessTokenProvider, Session } from './auth/access-token-provider.js';
 import { BankBookResource } from './bank-book/bank-book-resource.js';
+import { BudgetResource } from './budget/budget-resource.js';
 import { CashBookResource } from './cash-book/cash-book-resource.js';
 import { buildCommandQueryEnvelope, type CommandQuery, commandQueryAction } from './command-query/command-query.js';
 import { ResultReader } from './command-query/result-reader.js';
 import { CompanyError } from './company-error.js';
 import { DeletedTransactionResource } from './deleted-transaction/deleted-transaction-resource.js';
+import { ElectronicBankStatementResource } from './electronic-bank-statement/electronic-bank-statement-resource.js';
 import { UnexpectedResponseError } from './errors.js';
 import { FinderQuery } from './finder/finder.js';
 import type { FinderType } from './finder/finder-type.js';
@@ -62,6 +64,10 @@ export class Twinfield {
 	readonly bankBooks: BankBookResource;
 	/** Cash books of the company: search, read, create and change. */
 	readonly cashBooks: CashBookResource;
+	/** Budgets of the company: search, and budgeted versus actual amounts. */
+	readonly budgets: BudgetResource;
+	/** Electronic bank statements: import them, and read them with their allocations. */
+	readonly electronicBankStatements: ElectronicBankStatementResource;
 	/** Transactions deleted in the company, to keep a copy in sync. */
 	readonly deletedTransactions: DeletedTransactionResource;
 	/** Register and unregister blocked values of transaction lines. */
@@ -90,6 +96,8 @@ export class Twinfield {
 		this.periods = new PeriodResource(this);
 		this.bankBooks = new BankBookResource(this);
 		this.cashBooks = new CashBookResource(this);
+		this.budgets = new BudgetResource(this);
+		this.electronicBankStatements = new ElectronicBankStatementResource(this);
 		this.deletedTransactions = new DeletedTransactionResource(this);
 		this.transactionBlockedValues = new TransactionBlockedValueResource(this);
 	}
