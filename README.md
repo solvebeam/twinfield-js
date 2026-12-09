@@ -3,7 +3,7 @@
 Modern JavaScript SDK for the Twinfield API, built on web standards.
 
 A port of [solvebeam/twinfield-php](https://github.com/solvebeam/twinfield-php) to TypeScript. It needs only
-`fetch`, `URL`, `TextEncoder` and Web Crypto, so the same code runs on Cloudflare Workers, Node.js 20+, Bun and
+`fetch`, `URL`, `TextEncoder` and Web Crypto, so the same code runs on Cloudflare Workers, Node.js 22+, Bun and
 Deno. It has no SOAP library: envelopes are built by small typed functions and sent with `fetch`, and responses
 are parsed with [fast-xml-parser](https://github.com/NaturalIntelligence/fast-xml-parser), the only runtime
 dependency.
