@@ -1,0 +1,52 @@
+/**
+ * A code of at most 16 characters: A-Z, 0-9, `_`, `-` and `+`, e.g. of a bank book or day book.
+ *
+ * @throws TypeError For anything else.
+ */
+export function checkCode(code: string): string {
+	if (!/^[A-Z0-9_+-]{1,16}$/.test(code)) {
+		throw new TypeError(`"${code}" is not a code: 1-16 times A-Z, 0-9, _, - or +.`);
+	}
+
+	return code;
+}
+
+/**
+ * An amount as a string with two decimals: `'121'` → `'121.00'`, `'-12.1'` → `'-12.10'`. Amounts are strings,
+ * so no float ever reaches Twinfield.
+ *
+ * @throws TypeError For anything else, such as `'1,50'`, `'1e3'` or `'0.125'`.
+ */
+export function toAmount(amount: string): string {
+	const match = /^(-?)(\d+)(?:\.(\d{1,2}))?$/.exec(amount);
+
+	if (match === null) {
+		throw new TypeError(`"${amount}" is not an amount: use a string with at most 2 decimals, e.g. "121.00".`);
+	}
+
+	const [, sign = '', whole = '', decimals = ''] = match;
+
+	return `${sign}${whole.replace(/^0+(?=\d)/, '')}.${decimals.padEnd(2, '0')}`;
+}
+
+/** ISO 13616: 2 letters, 2 check digits, up to 30 letters and digits; mod 97 of the rearranged number is 1. */
+export function isValidIban(iban: string): boolean {
+	if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(iban)) {
+		return false;
+	}
+
+	// Letters become 10-35; the pattern above allows only A-Z and 0-9.
+	const digits = `${iban.slice(4)}${iban.slice(0, 4)}`.replace(/[A-Z]/g, (letter) => String(letter.charCodeAt(0) - 55));
+	let remainder = 0;
+
+	for (let index = 0; index < digits.length; index += 7) {
+		remainder = Number(`${remainder}${digits.slice(index, index + 7)}`) % 97;
+	}
+
+	return remainder === 1;
+}
+
+/** `undefined` and `''` become `null`: the value to leave out of a command, or to send as nil. */
+export function emptyToNull(value: string | null | undefined): string | null {
+	return value === undefined || value === '' ? null : value;
+}

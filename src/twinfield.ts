@@ -1,7 +1,10 @@
 import type { AccessTokenProvider, Session } from './auth/access-token-provider.js';
+import { BankBookResource } from './bank-book/bank-book-resource.js';
+import { CashBookResource } from './cash-book/cash-book-resource.js';
 import { buildCommandQueryEnvelope, type CommandQuery, commandQueryAction } from './command-query/command-query.js';
 import { ResultReader } from './command-query/result-reader.js';
 import { CompanyError } from './company-error.js';
+import { DeletedTransactionResource } from './deleted-transaction/deleted-transaction-resource.js';
 import { UnexpectedResponseError } from './errors.js';
 import { FinderQuery } from './finder/finder.js';
 import type { FinderType } from './finder/finder-type.js';
@@ -13,6 +16,7 @@ import { element, type XmlFragment } from './soap/envelope.js';
 import type { RateLimit } from './soap/rate-limit.js';
 import { SoapClient, type SoapPayload } from './soap/soap-client.js';
 import { child, text } from './soap/xml.js';
+import { TransactionBlockedValueResource } from './transaction-blocked-value/transaction-blocked-value-resource.js';
 
 export interface TwinfieldOptions {
 	/** Where access tokens come from, e.g. a {@link RefreshTokenProvider}. */
@@ -54,6 +58,14 @@ export class Twinfield {
 	readonly offices: OfficeResource;
 	/** Years and periods of the company: list, read, open, close and create. */
 	readonly periods: PeriodResource;
+	/** Bank books of the company: search, read, create and change. */
+	readonly bankBooks: BankBookResource;
+	/** Cash books of the company: search, read, create and change. */
+	readonly cashBooks: CashBookResource;
+	/** Transactions deleted in the company, to keep a copy in sync. */
+	readonly deletedTransactions: DeletedTransactionResource;
+	/** Register and unregister blocked values of transaction lines. */
+	readonly transactionBlockedValues: TransactionBlockedValueResource;
 	#shared: SharedState;
 	#companyCode: string | undefined;
 	/** The organisation of the office or company reference given to `company()`, checked on every call. */
@@ -76,6 +88,10 @@ export class Twinfield {
 		this.#shared = shared;
 		this.offices = new OfficeResource(this);
 		this.periods = new PeriodResource(this);
+		this.bankBooks = new BankBookResource(this);
+		this.cashBooks = new CashBookResource(this);
+		this.deletedTransactions = new DeletedTransactionResource(this);
+		this.transactionBlockedValues = new TransactionBlockedValueResource(this);
 	}
 
 	/**

@@ -28,6 +28,28 @@ export { IDENTITY_SCOPES, Scope } from './auth/scopes.js';
 export { StaticAccessTokenProvider } from './auth/static-access-token-provider.js';
 export type { TokenSet } from './auth/token-set.js';
 export {
+	type AutomaticBankProcessing,
+	type AutomaticBankProcessingSignUpState,
+	type BankAccount,
+	type BankAccountInput,
+	type BankBook,
+	type BankBookChanges,
+	type BankBookInput,
+	BankBookServiceFaultCode,
+	type BankBookSummary,
+} from './bank-book/bank-book.js';
+export { BankBookAlreadyExistsError, BankBookNotFoundError } from './bank-book/bank-book-errors.js';
+export { BankBookResource } from './bank-book/bank-book-resource.js';
+export {
+	type CashBook,
+	type CashBookChanges,
+	type CashBookInput,
+	CashBookServiceFaultCode,
+	type CashBookSummary,
+} from './cash-book/cash-book.js';
+export { CashBookAlreadyExistsError, CashBookNotFoundError } from './cash-book/cash-book-errors.js';
+export { CashBookResource } from './cash-book/cash-book-resource.js';
+export {
 	type CommandQuery,
 	type CommandQueryFields,
 	type CommandQueryValue,
@@ -35,8 +57,15 @@ export {
 } from './command-query/command-query.js';
 export { ResultReader } from './command-query/result-reader.js';
 export { CompanyError } from './company-error.js';
+export {
+	type DeletedTransaction,
+	type DeletedTransactionFilter,
+	DeletedTransactionsServiceFaultCode,
+} from './deleted-transaction/deleted-transaction.js';
+export { DeletedTransactionResource } from './deleted-transaction/deleted-transaction-resource.js';
 export { TwinfieldError, UnexpectedResponseError } from './errors.js';
 export { CodeNameSearch, type CodeNameSearchResult, type RowMapper } from './finder/code-name-search.js';
+export { type CodeNameSummary, codeNameSummaryMapper } from './finder/code-name-summary.js';
 export { FinderQuery, type FinderResult } from './finder/finder.js';
 export {
 	FinderError,
@@ -107,4 +136,8 @@ export {
 export type { RateLimit } from './soap/rate-limit.js';
 export type { SoapPayload } from './soap/soap-client.js';
 export type { XmlElement, XmlValue } from './soap/xml.js';
+export {
+	TransactionBlockedValueResource,
+	TransactionBlockedValueServiceFaultCode,
+} from './transaction-blocked-value/transaction-blocked-value-resource.js';
 export { Twinfield, type TwinfieldOptions } from './twinfield.js';

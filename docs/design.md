@@ -146,3 +146,38 @@ await periods.close('2025/01');
 - **`Period` is plain data** `{ year, number }` with functions around it, like the other data objects. The
   resource methods also take `'2025/01'`.
 - **Resource methods are `async`**, also those that only check their arguments, so every error is a rejection.
+
+# API design: phase 4 (bank books, cash books, deleted transactions, blocked values)
+
+## API
+
+```ts
+const company = twinfield.company('1000');
+
+await company.bankBooks.search('ING*').get(); // BankBookSummary: { company, code, name }
+await company.bankBooks.get('ING'); // BankBook; BankBookNotFoundError
+await company.bankBooks.create({ code: 'ABN', name: 'ABN AMRO', bankAccount: { iban: 'NL…' } });
+await company.bankBooks.update('ING', { name: 'ING zakelijk', shortName: null });
+await company.cashBooks.update('KAS', { generalLedgerAccount: '1000' });
+
+await company.deletedTransactions.list({ dayBook: 'BNK', from: '2026-11-01', to: '2026-11-30' });
+await company.transactionBlockedValues.register('INK', 202600021, 1, '2000.00');
+```
+
+## Decisions
+
+- **Input is a plain object, not an immutable builder.** PHP has `BankBookInput::edit()` with `with…()`
+  methods; in JS a partial object says the same: `update(code, changes)` keeps what is left out (`undefined`)
+  and removes what is `null`. `''` counts as `null`, as Twinfield stores no empty strings.
+- **`update()` reads first and sends only the commands for changed values**, as in PHP, so an unchanged ledger
+  account or account number never triggers a "may not be changed" fault. A bank account change merges with the
+  current account; `changeBankAccount()` replaces it.
+- **Checks run where a value is sent**: the code (`[A-Z0-9_+-]{1,16}`), the IBAN check digit, BIC and country,
+  amounts with at most two decimals. IBAN, BIC and country are stored in capitals, the IBAN without spaces. The
+  checks are internal functions, not value classes.
+- **Only not-found and already-exists get their own error**, and only for a fault of the right service type;
+  other faults stay `CommandQueryFaultError` with an `as const` fault code object per service.
+- **Search results share `CodeNameSummary`** `{ company, code, name }`, so the coming code-name resources need
+  no summary type of their own.
+- **Deleted transactions take `yyyy-mm-dd` dates**, sent at midnight: Twinfield ignores the time. The company
+  code goes in the request (Twinfield reads it there), so `CompanyError` is thrown before sending without one.

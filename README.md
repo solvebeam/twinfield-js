@@ -8,8 +8,9 @@ Deno. It has no SOAP library: envelopes are built by small typed functions and s
 are parsed with [fast-xml-parser](https://github.com/NaturalIntelligence/fast-xml-parser), the only runtime
 dependency.
 
-> **Status: early.** This version covers authentication, offices, periods, the company context, the Finder, the
-> XML web services (ProcessXml) and the Command & Query web services. See [PORTING.md](PORTING.md) for what is ported and what is still to come.
+> **Status: early.** This version covers authentication, offices, periods, bank and cash books, deleted
+> transactions, blocked values, the company context, the Finder, the XML web services (ProcessXml) and the
+> Command & Query web services. See [PORTING.md](PORTING.md) for what is ported and what is still to come.
 
 ## Install
 
@@ -216,6 +217,34 @@ if (!(await periods.get('2025/01')).open) await periods.open('2025/01');
 A period is plain data, `{ year, number }`. Build it with `periodOf(2025, 1)` or `parsePeriod('2025/01')`; the
 methods also take the string.
 
+## Bank books and cash books
+
+```ts
+const bankBooks = twinfield.company('1000').bankBooks;
+
+for await (const { code, name } of bankBooks.search('*')) console.log(code, name);
+
+const ing = await bankBooks.get('ING'); // BankBookNotFoundError when it does not exist
+await bankBooks.create({ code: 'ABN', name: 'ABN AMRO', generalLedgerAccount: '1120' });
+await bankBooks.update('ING', { shortName: null, bankAccount: { bic: 'INGBNL2A' } });
+```
+
+`update()` reads the book first and sends a command only for what changed: leave a field out to keep it, `null`
+removes it. `twinfield.company('1000').cashBooks` works the same, without the bank account.
+
+## Deleted transactions and blocked values
+
+```ts
+const company = twinfield.company('1000');
+
+for (const { dayBook, number, reason } of await company.deletedTransactions.list({ from: '2026-11-01' })) {
+	console.log(dayBook, number, reason);
+}
+
+await company.transactionBlockedValues.register('INK', 202600021, 1, '2000.00');
+await company.transactionBlockedValues.unregister('INK', 202600021, 1);
+```
+
 ## Command & Query web services
 
 For services that have no resource yet, `query()` and `process()` send a query or command. Give the fields in
@@ -232,20 +261,22 @@ await company.process('PeriodService', { type: 'ClosePeriod', fields: { PeriodNu
 
 Every error extends `TwinfieldError`:
 
-| Error                      | When                                                                                                     |
-| -------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `OAuthError`               | The identity provider refused a request. `error === 'invalid_grant'` means the user has to log in again. |
-| `AccessDeniedError`        | HTTP 401 or 403 from a web service, e.g. an invalid token. `wwwAuthenticate` holds the challenge.        |
-| `RateLimitExceededError`   | HTTP 429. Has `retryAfterSeconds`, `rateLimit` and `concurrencyLimitExceeded`.                           |
-| `SoapFaultError`           | A SOAP fault.                                                                                            |
-| `ClassicServiceFaultError` | A SOAP fault with `errorCode` (see `ErrorCode`), `errorMessage` and `source`.                            |
-| `CommandQueryFaultError`   | A SOAP fault with `type`, `errorCode` and `errorMessage`.                                                |
-| `FinderError`              | A Finder search returned error messages (`messages`, with a `code` from `FinderErrorCode`).              |
-| `ProcessXmlError`          | Twinfield did not process (all of) a ProcessXml request. `result` has the response and its messages.     |
-| `OfficeNotFoundError`      | The office does not exist, or the user has no access to it.                                              |
-| `PeriodNotFoundError`      | The year does not exist, or has no period with this number.                                              |
-| `CompanyError`             | The client has no company where one is needed, or the company is of another organisation.                |
-| `UnexpectedResponseError`  | Twinfield sent something the SDK cannot read.                                                            |
+| Error                        | When                                                                                                     |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `OAuthError`                 | The identity provider refused a request. `error === 'invalid_grant'` means the user has to log in again. |
+| `AccessDeniedError`          | HTTP 401 or 403 from a web service, e.g. an invalid token. `wwwAuthenticate` holds the challenge.        |
+| `RateLimitExceededError`     | HTTP 429. Has `retryAfterSeconds`, `rateLimit` and `concurrencyLimitExceeded`.                           |
+| `SoapFaultError`             | A SOAP fault.                                                                                            |
+| `ClassicServiceFaultError`   | A SOAP fault with `errorCode` (see `ErrorCode`), `errorMessage` and `source`.                            |
+| `CommandQueryFaultError`     | A SOAP fault with `type`, `errorCode` and `errorMessage`.                                                |
+| `FinderError`                | A Finder search returned error messages (`messages`, with a `code` from `FinderErrorCode`).              |
+| `ProcessXmlError`            | Twinfield did not process (all of) a ProcessXml request. `result` has the response and its messages.     |
+| `OfficeNotFoundError`        | The office does not exist, or the user has no access to it.                                              |
+| `PeriodNotFoundError`        | The year does not exist, or has no period with this number.                                              |
+| `BankBookNotFoundError`      | The bank book does not exist. `CashBookNotFoundError` for cash books.                                    |
+| `BankBookAlreadyExistsError` | `create()` with a code that is in use. `CashBookAlreadyExistsError` for cash books.                      |
+| `CompanyError`               | The client has no company where one is needed, or the company is of another organisation.                |
+| `UnexpectedResponseError`    | Twinfield sent something the SDK cannot read.                                                            |
 
 `twinfield.lastRateLimit` holds the `X-RateLimit-*` headers of the last response.
 
