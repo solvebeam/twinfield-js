@@ -324,3 +324,34 @@ for await (const change of company.customers.changes(new Date(Date.now() - 3_600
   checked as one address: Twinfield keeps several there, separated by a comma.
 - **The REST changes take a moment with a time zone** (a `Date` or an ISO string with `Z` or an offset), so the
   same call gives the same result on every machine.
+
+# API design: phase 9 (dimension types and dimension groups)
+
+## API
+
+```ts
+const company = twinfield.company('1000');
+
+const type = await company.dimensionTypes.get('DEB');
+matchesCodeMask(type.mask, '1010');
+await company.dimensionTypes.update('DEB', { mask: '1[0-9][0-9][0-9][0-9]', addressLabels: { field6: 'IBAN' } });
+
+await company.dimensionGroups.update('NL-CUSTOMERS', {
+	add: [{ type: 'DEB', code: '1003' }],
+	remove: [{ type: 'DEB', code: '1000' }],
+});
+```
+
+## Decisions
+
+- **`update(code, changes)` instead of `edit()`**: as for the other dimensions, `update()` reads first and sends
+  every current value with the changes. Address labels merge per field; `null` or `''` removes a label.
+- **Groups change with `add`, `remove` or `dimensions`**: `dimensions` replaces the list, then `remove` and `add`
+  apply, so the common case (add or remove a few) needs no copy of the current list.
+- **The code mask is a string** with two functions, `matchesCodeMask()` and `codeMaskRegExp()`, instead of a class:
+  the read model stays plain data that `toEqual()` and `JSON.stringify()` handle.
+- **Finder check before every group request** but `save()`: Twinfield creates a group for an unknown code, even in
+  a read or a delete. A dimension type read cannot create one, so `get()` there is a single request, and an unknown
+  type is recognised by its structure (one error on the root, financial level 0), not by the message.
+- **`delete()` empties a group first** and checks both responses, as in PHP: Twinfield keeps the code of a deleted
+  group on its dimensions otherwise.

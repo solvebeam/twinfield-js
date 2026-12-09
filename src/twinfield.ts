@@ -10,6 +10,8 @@ import { CompanyError } from './company-error.js';
 import { CostCenterResource } from './cost-center/cost-center-resource.js';
 import { CustomerResource } from './customer/customer-resource.js';
 import { DeletedTransactionResource } from './deleted-transaction/deleted-transaction-resource.js';
+import { DimensionGroupResource } from './dimension-group/dimension-group-resource.js';
+import { DimensionTypeResource } from './dimension-type/dimension-type-resource.js';
 import { ElectronicBankStatementResource } from './electronic-bank-statement/electronic-bank-statement-resource.js';
 import { UnexpectedResponseError } from './errors.js';
 import { FinderQuery } from './finder/finder.js';
@@ -75,6 +77,10 @@ export class Twinfield {
 	readonly balanceSheetAccounts: GeneralLedgerAccountResource;
 	/** Profit and loss accounts (`PNL`) of the company: search, read, create, change and delete. */
 	readonly profitAndLossAccounts: GeneralLedgerAccountResource;
+	/** Dimension types of the company (`BAS`, `DEB`, `KPL`, …): search, read and change their name, mask and labels. */
+	readonly dimensionTypes: DimensionTypeResource;
+	/** Dimension groups of the company: search, read, create, change and delete. */
+	readonly dimensionGroups: DimensionGroupResource;
 	/** Customers (`DEB`) of the company, with their addresses, bank accounts and credit management. */
 	readonly customers: CustomerResource;
 	/** Suppliers (`CRD`) of the company, with their addresses and bank accounts. */
@@ -122,6 +128,8 @@ export class Twinfield {
 		this.periods = new PeriodResource(this);
 		this.balanceSheetAccounts = new GeneralLedgerAccountResource(this, 'BAS');
 		this.profitAndLossAccounts = new GeneralLedgerAccountResource(this, 'PNL');
+		this.dimensionTypes = new DimensionTypeResource(this);
+		this.dimensionGroups = new DimensionGroupResource(this);
 		this.customers = new CustomerResource(this);
 		this.suppliers = new SupplierResource(this);
 		this.costCenters = new CostCenterResource(this);

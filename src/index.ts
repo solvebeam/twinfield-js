@@ -143,6 +143,32 @@ export type {
 	TimeAndExpensesSettings,
 } from './dimension/time-and-expenses.js';
 export { TimeAndExpensesDimensionResource } from './dimension/time-and-expenses-resource.js';
+export type {
+	DimensionGroup,
+	DimensionGroupChanges,
+	DimensionGroupDimension,
+	DimensionGroupDimensionInput,
+	DimensionGroupInput,
+	DimensionGroupStatus,
+	DimensionGroupSummary,
+} from './dimension-group/dimension-group.js';
+export {
+	DimensionGroupAlreadyExistsError,
+	DimensionGroupNotFoundError,
+} from './dimension-group/dimension-group-errors.js';
+export { DimensionGroupResource } from './dimension-group/dimension-group-resource.js';
+export { codeMaskRegExp, matchesCodeMask } from './dimension-type/code-mask.js';
+export type {
+	AddressLabels,
+	DimensionType,
+	DimensionTypeChanges,
+	DimensionTypeCode,
+	DimensionTypeLevels,
+	DimensionTypeSummary,
+	StandardDimensionType,
+} from './dimension-type/dimension-type.js';
+export { DimensionTypeNotFoundError } from './dimension-type/dimension-type-not-found-error.js';
+export { DimensionTypeResource } from './dimension-type/dimension-type-resource.js';
 export {
 	type BankStatement,
 	type BankStatementAllocation,
