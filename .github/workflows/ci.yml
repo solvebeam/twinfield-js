@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: No Node.js APIs in src
+        run: "! grep -rnE \"from 'node:|\\bBuffer\\b|\\bprocess\\.\" src"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+  node:
+    needs: check
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [20, 22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - run: npm ci --omit=dev
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - run: node scripts/smoke.mjs
+
+  bun:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --production
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - run: bun scripts/smoke.mjs
+
+  deno:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: deno install
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - run: deno run --allow-read scripts/smoke.mjs
+
+  cloudflare-worker:
+    needs: check
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/cloudflare-worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --prefix ../.. && npm run build --prefix ../..
+      - run: npm install
+      - run: npm run check
+      - run: npx wrangler deploy --dry-run --outdir dist

@@ -1,0 +1,8 @@
+{
+	"exp": "1794165191",
+	"scope": ["openid", "twf.user", "twf.organisationUser", "twf.organisation", "offline_access"],
+	"twf.organisationUserCode": "JDOE",
+	"twf.organisationId": "0b6a5f6e-1111-2222-3333-444455556666",
+	"twf.organisationCode": "EXAMPLE",
+	"twf.clusterUrl": "https://api.accounting.twinfield.com/"
+}

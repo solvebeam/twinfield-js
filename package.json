@@ -1,0 +1,62 @@
+{
+	"name": "@solvebeam/twinfield",
+	"version": "0.1.0",
+	"description": "Modern JavaScript SDK for the Twinfield API, built on web standards.",
+	"keywords": [
+		"twinfield",
+		"wolters-kluwer",
+		"accounting",
+		"soap",
+		"oauth2",
+		"cloudflare-workers",
+		"deno",
+		"bun"
+	],
+	"homepage": "https://github.com/solvebeam/twinfield-js#readme",
+	"bugs": "https://github.com/solvebeam/twinfield-js/issues",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/solvebeam/twinfield-js.git"
+	},
+	"license": "MIT",
+	"author": "SolveBeam",
+	"type": "module",
+	"sideEffects": false,
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		},
+		"./package.json": "./package.json"
+	},
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"files": [
+		"dist",
+		"src",
+		"README.md",
+		"PORTING.md",
+		"LICENSE"
+	],
+	"engines": {
+		"node": ">=20"
+	},
+	"scripts": {
+		"build": "rm -rf dist && tsc -p tsconfig.build.json",
+		"typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json",
+		"lint": "biome check .",
+		"format": "biome check --write .",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"smoke": "node scripts/smoke.mjs",
+		"prepublishOnly": "npm run lint && npm run typecheck && npm test && npm run build"
+	},
+	"dependencies": {
+		"fast-xml-parser": "^5.12.1"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.6.10",
+		"typescript": "^7.0.2",
+		"vitest": "^5.1.2"
+	}
+}

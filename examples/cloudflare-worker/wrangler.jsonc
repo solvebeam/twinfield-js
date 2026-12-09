@@ -1,0 +1,14 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "twinfield-example",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-01",
+	// Sessions and refresh tokens. Create it with `npx wrangler kv namespace create TWINFIELD`.
+	"kv_namespaces": [{ "binding": "TWINFIELD", "id": "<your KV namespace id>" }],
+	"vars": {
+		// "connect" logs in through twinfield-connect, "twinfield" with your own Twinfield client.
+		"TWINFIELD_LOGIN": "connect"
+	}
+	// Secrets: `npx wrangler secret put TWINFIELD_CLIENT_ID` and `TWINFIELD_CLIENT_SECRET`
+	// (in .dev.vars for `wrangler dev`).
+}
