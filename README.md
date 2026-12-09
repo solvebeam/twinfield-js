@@ -8,8 +8,8 @@ Deno. It has no SOAP library: envelopes are built by small typed functions and s
 are parsed with [fast-xml-parser](https://github.com/NaturalIntelligence/fast-xml-parser), the only runtime
 dependency.
 
-> **Status: early.** This first version covers authentication and listing offices. See [PORTING.md](PORTING.md)
-> for what is ported and what is still to come.
+> **Status: early.** This version covers authentication, offices, the company context, the Finder and the XML web
+> services (ProcessXml). See [PORTING.md](PORTING.md) for what is ported and what is still to come.
 
 ## Install
 
@@ -134,7 +134,48 @@ const page = await twinfield.offices.search('10*').inCode().limit(25).get(); // 
 for await (const office of twinfield.offices.search('*Holding*').inName()) {
 	console.log(office.code);
 }
+
+// An office with all its settings:
+const office = await twinfield.offices.get('1000');
+console.log(office.general.baseCurrency.code, office.vatManagement.taxGroup?.code);
 ```
+
+## Companies
+
+Most web services work on one company (office, administration). `company()` returns a client for it; the
+client itself stays as it is. It takes a code, an office or a company reference:
+
+```ts
+const company = twinfield.company('1000'); // or twinfield.company(office)
+
+const office = await company.offices.current();
+const companyId = await company.companyId(); // the GUID the REST API needs, looked up once
+```
+
+All clients from one `new Twinfield()` share the token provider, the company GUIDs and `lastRateLimit`.
+
+## XML web services
+
+`processXml()` sends a request to the XML web services and throws a `ProcessXmlError` when Twinfield did not
+process it. Read the response with a strict reader, which puts the path in every error:
+
+```ts
+const result = await twinfield
+	.company('1000')
+	.processXml('<read><type>dimensions</type><office>1000</office><dimtype>DEB</dimtype><code>1000</code></read>');
+const customer = result.reader();
+console.log(customer.string('name'), customer.child('financials').int('duedays'));
+
+for (const warning of result.warnings()) {
+	console.log(warning.path, warning.text); // e.g. transactions/transaction[2]/header/date
+}
+```
+
+Build requests with `element()`, which escapes text, or pass any XML string. Comments and whitespace between
+elements are removed before sending.
+
+Dates are ISO 8601 strings without time zone (`2026-01-31`, `2026-01-31T09:30:00`), in the local time of
+Twinfield, and amounts are strings with two decimals (`'12.50'`), so no precision is lost.
 
 ### Token cache
 
@@ -172,7 +213,10 @@ Every error extends `TwinfieldError`:
 | `SoapFaultError`           | A SOAP fault.                                                                                            |
 | `ClassicServiceFaultError` | A SOAP fault with `errorCode` (see `ErrorCode`), `errorMessage` and `source`.                            |
 | `CommandQueryFaultError`   | A SOAP fault with `type`, `errorCode` and `errorMessage`.                                                |
-| `FinderError`              | A Finder search returned error messages (`messages`).                                                    |
+| `FinderError`              | A Finder search returned error messages (`messages`, with a `code` from `FinderErrorCode`).              |
+| `ProcessXmlError`          | Twinfield did not process (all of) a ProcessXml request. `result` has the response and its messages.     |
+| `OfficeNotFoundError`      | The office does not exist, or the user has no access to it.                                              |
+| `CompanyError`             | The client has no company where one is needed, or the company is of another organisation.                |
 | `UnexpectedResponseError`  | Twinfield sent something the SDK cannot read.                                                            |
 
 `twinfield.lastRateLimit` holds the `X-RateLimit-*` headers of the last response.

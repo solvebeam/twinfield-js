@@ -1,0 +1,133 @@
+import { describe, expect, it } from 'vitest';
+import { CompanyError, StaticAccessTokenProvider, Twinfield } from '../src/index.js';
+import page1 from './fixtures/soap/finder-offices-with-id-page-1.xml?raw';
+import page2 from './fixtures/soap/finder-offices-with-id-page-2.xml?raw';
+import officeRead from './fixtures/soap/office-read.xml?raw';
+import { mockFetch, organisation, staticTokens, xmlResponse } from './helpers.js';
+
+function client(...responses: Response[]) {
+	const { fetch, requests } = mockFetch(...responses);
+
+	return { twinfield: new Twinfield({ tokens: staticTokens(), fetch }), requests };
+}
+
+function companyHeader(body: string | undefined): string | undefined {
+	return /<CompanyCode>(.*?)<\/CompanyCode>/.exec(body ?? '')?.[1];
+}
+
+describe('company context', () => {
+	it('sends the company code of the client, and none without company', async () => {
+		const { twinfield, requests } = client(xmlResponse(page2), xmlResponse(page2), xmlResponse(page2));
+		const company = twinfield.company('1000');
+
+		await company.offices.search().get();
+		await company.withoutCompany().offices.search().get();
+		await twinfield.offices.search().get();
+
+		expect(requests.map((request) => companyHeader(request.body))).toEqual(['1000', undefined, undefined]);
+		expect(company.companyCode).toBe('1000');
+		expect(company.withoutCompany().companyCode).toBeUndefined();
+		expect(twinfield.companyCode).toBeUndefined();
+	});
+
+	it('takes an office or company reference', async () => {
+		const { twinfield } = client(xmlResponse(page1));
+		const [summary] = await twinfield.offices
+			.search()
+			.get()
+			.then((page) => page.items);
+
+		if (summary === undefined) {
+			throw new Error('No office');
+		}
+
+		const company = twinfield.company(summary);
+
+		expect(company.companyCode).toBe('1000');
+		// The summary brings the GUID along: no lookup.
+		expect(await company.companyId()).toBe('0f8fad5b-d9cb-469f-a165-70867728950e');
+		expect(await twinfield.company({ organisation, code: '1001' }).companyReference()).toEqual({
+			organisation,
+			code: '1001',
+		});
+	});
+
+	it('refuses an office of another organisation on the first call', async () => {
+		const { twinfield, requests } = client();
+		const company = twinfield.company({ organisation: { id: 'other', code: 'OTHER' }, code: '1000' });
+
+		await expect(company.offices.search().get()).rejects.toThrow(
+			new CompanyError('Company 1000 belongs to organisation OTHER, but the access token to organisation EXAMPLE.'),
+		);
+		expect(requests).toHaveLength(0);
+	});
+
+	it('refuses an empty code and a company ID that is not a GUID', () => {
+		const { twinfield } = client();
+
+		expect(() => twinfield.company('')).toThrow(new TypeError('Company code must not be empty.'));
+		expect(() => twinfield.company('1000', '1000')).toThrow(/^Company ID "1000" is not a GUID/);
+	});
+
+	it('looks up the company GUID once, also for concurrent callers', async () => {
+		const { twinfield, requests } = client(xmlResponse(page1), xmlResponse(page2));
+		const company = twinfield.company('1002');
+
+		const ids = await Promise.all([company.companyId(), company.companyId(), twinfield.company('1001').companyId()]);
+
+		expect(ids).toEqual([
+			'f47ac10b-58cc-4372-a567-0e02b2c3d479',
+			'f47ac10b-58cc-4372-a567-0e02b2c3d479',
+			'7c9e6679-7425-40de-944b-e07fc1f90ae7',
+		]);
+		expect(requests).toHaveLength(2);
+		// The lookup lists the offices without company.
+		expect(companyHeader(requests[0]?.body)).toBeUndefined();
+		expect(await twinfield.company('1000').companyId()).toBe('0f8fad5b-d9cb-469f-a165-70867728950e');
+	});
+
+	it('remembers a company GUID given to company()', async () => {
+		const { twinfield, requests } = client();
+
+		twinfield.company('1000', 'FFE2C8B3-E7F0-4793-A059-FFBFE3C154A9');
+
+		expect(await twinfield.company('1000').companyId()).toBe('ffe2c8b3-e7f0-4793-a059-ffbfe3c154a9');
+		expect(requests).toHaveLength(0);
+	});
+
+	it('throws CompanyError without company, or for a company the user has no access to', async () => {
+		const { twinfield } = client(xmlResponse(page1), xmlResponse(page2));
+
+		await expect(twinfield.companyId()).rejects.toThrow(CompanyError);
+		await expect(twinfield.companyReference()).rejects.toThrow("The client has no company: use company('1000') first.");
+		await expect(twinfield.company('9999').companyId()).rejects.toThrow(
+			'Company 9999 is not in the offices of the user, so its GUID is unknown.',
+		);
+	});
+
+	it('shares lastRateLimit with the clients of company()', async () => {
+		const { twinfield } = client(
+			xmlResponse(officeRead, {
+				headers: { 'X-RateLimit-Limit': '100', 'X-RateLimit-Remaining': '42', 'X-RateLimit-Reset': '30' },
+			}),
+		);
+
+		await twinfield.company('1000').offices.current();
+
+		expect(twinfield.lastRateLimit?.remaining).toBe(42);
+	});
+
+	it('gives the organisation and user code of the access token', async () => {
+		const tokens = new StaticAccessTokenProvider({
+			accessToken: 'token',
+			expiresAt: Date.now() + 60_000,
+			clusterUrl: 'https://example.test',
+			userCode: 'JDOE',
+			organisation,
+		});
+		const twinfield = new Twinfield({ tokens });
+
+		expect(await twinfield.organisation()).toEqual(organisation);
+		expect(await twinfield.userCode()).toBe('JDOE');
+	});
+});

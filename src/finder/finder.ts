@@ -1,17 +1,11 @@
-import type { Session } from '../auth/access-token-provider.js';
+import { CompanyError } from '../company-error.js';
 import { UnexpectedResponseError } from '../errors.js';
-import type { Organisation } from '../organisation.js';
+import type { CompanyReference, Organisation } from '../organisation.js';
 import { arrayOfString, element, type XmlFragment } from '../soap/envelope.js';
-import type { SoapPayload } from '../soap/soap-client.js';
 import { child, children, text, type XmlValue } from '../soap/xml.js';
+import type { Twinfield } from '../twinfield.js';
 import { FinderError, type FinderMessage, type FinderMessageType } from './finder-error.js';
 import type { FinderType } from './finder-type.js';
-
-/** What a Finder query needs from the client: SOAP calls and the session (for the organisation). */
-export interface FinderTransport {
-	call(service: string, action: string, body: XmlFragment, signal?: AbortSignal): Promise<SoapPayload>;
-	session(signal?: AbortSignal): Promise<Session>;
-}
 
 export interface FinderResult {
 	totalRows: number;
@@ -34,13 +28,21 @@ const SEARCH_ACTION = 'http://www.twinfield.com/Search';
 /**
  * A search with the Finder web service (`finder.asmx`). Immutable: every method returns a new query.
  * `offset` is 0-based; Twinfield's `firstRow` is `offset + 1`.
+ *
+ * ```ts
+ * const page = await twinfield.company('1000').finder(FinderType.Dimensions)
+ *   .pattern('13*')
+ *   .option('dimtype', 'DEB')
+ *   .limit(10)
+ *   .get();
+ * ```
  */
 export class FinderQuery {
-	readonly #transport: FinderTransport;
+	readonly #twinfield: Twinfield;
 	readonly #state: FinderQueryState;
 
-	constructor(transport: FinderTransport, type: FinderType, state: Partial<Omit<FinderQueryState, 'type'>> = {}) {
-		this.#transport = transport;
+	constructor(twinfield: Twinfield, type: FinderType, state: Partial<Omit<FinderQueryState, 'type'>> = {}) {
+		this.#twinfield = twinfield;
 		this.#state = { pattern: '*', field: 0, offset: 0, limit: 100, options: {}, ...state, type };
 	}
 
@@ -48,10 +50,12 @@ export class FinderQuery {
 		return this.#state.type;
 	}
 
+	/** `*` matches anything, `?` one character. Default `*`. */
 	pattern(pattern: string): FinderQuery {
 		return this.#with({ pattern });
 	}
 
+	/** The field to search in: 0 is code and name (the default); other values depend on the type. */
 	field(field: number): FinderQuery {
 		return this.#with({ field });
 	}
@@ -72,6 +76,43 @@ export class FinderQuery {
 		return this.#with({ offset });
 	}
 
+	/**
+	 * Search in this company (Finder option `company`) instead of the company of the client.
+	 *
+	 * @throws TypeError When the code is empty.
+	 */
+	company(code: string): FinderQuery {
+		if (code === '') {
+			throw new TypeError('Company code must not be empty.');
+		}
+
+		return this.option('company', code);
+	}
+
+	/**
+	 * Search in all companies the user has access to (Finder option `company=*`). The rows then end with two extra
+	 * columns: the company code and the company ID. Twinfield documents this for `BNK`, `CUR`, `DIM`, `PAY`, `TRS`,
+	 * `VAT`, `VATN` and `VGM`; live, `DMT` supports it too. Other types ignore it.
+	 */
+	allCompanies(): FinderQuery {
+		return this.option('company', '*');
+	}
+
+	/** Whether the query searches in all companies (`company=*`). */
+	get isAllCompanies(): boolean {
+		return (this.#state.options.company ?? this.#state.options.office) === '*';
+	}
+
+	/** The search field, see {@link field}. */
+	get searchField(): number {
+		return this.#state.field;
+	}
+
+	/**
+	 * An extra Finder option, e.g. `option('dimtype', 'DEB')`. Setting a name again replaces it.
+	 *
+	 * @throws TypeError For `company` together with the deprecated `office`; Twinfield refuses them together.
+	 */
 	option(name: string, value: string): FinderQuery {
 		const other = name === 'company' ? 'office' : name === 'office' ? 'company' : undefined;
 
@@ -82,14 +123,42 @@ export class FinderQuery {
 		return this.#with({ options: { ...this.#state.options, [name]: value } });
 	}
 
-	/** The organisation of the session, e.g. to map rows. */
-	async organisation(signal?: AbortSignal): Promise<Organisation> {
-		return (await this.#transport.session(signal)).organisation;
+	/** The organisation of the access token, e.g. to map rows. */
+	organisation(signal?: AbortSignal): Promise<Organisation> {
+		return this.#twinfield.organisation(signal);
 	}
 
-	/** One page of results. */
+	/**
+	 * The company the Finder searches in: the `company` option (or the deprecated `office` option) when set,
+	 * otherwise the company of the client.
+	 *
+	 * @throws CompanyError When there is neither, or when the query searches in all companies.
+	 */
+	async companyReference(signal?: AbortSignal): Promise<CompanyReference> {
+		if (this.isAllCompanies) {
+			throw new CompanyError(
+				`Finder search ${this.#state.type} is in all companies (company=*): each row has its own company.`,
+			);
+		}
+
+		const code = this.#state.options.company ?? this.#state.options.office ?? this.#twinfield.companyCode;
+
+		if (code === undefined) {
+			throw new CompanyError(
+				`Finder search ${this.#state.type} needs a company: use company() first, or the company option.`,
+			);
+		}
+
+		return { organisation: await this.organisation(signal), code };
+	}
+
+	/**
+	 * One page of results.
+	 *
+	 * @throws FinderError When Twinfield refuses the search, e.g. an option the type does not support.
+	 */
 	async get(signal?: AbortSignal): Promise<FinderResult> {
-		const payload = await this.#transport.call('finder', SEARCH_ACTION, this.toSearch(), signal);
+		const payload = await this.#twinfield.call('finder', SEARCH_ACTION, this.toSearch(), signal);
 
 		if (payload.name !== 'SearchResponse') {
 			throw new UnexpectedResponseError(`Expected <SearchResponse>, got <${payload.name}>.`);
@@ -136,7 +205,7 @@ export class FinderQuery {
 	#with(changes: Partial<FinderQueryState>): FinderQuery {
 		const { type, ...state } = { ...this.#state, ...changes };
 
-		return new FinderQuery(this.#transport, type, state);
+		return new FinderQuery(this.#twinfield, type, state);
 	}
 }
 

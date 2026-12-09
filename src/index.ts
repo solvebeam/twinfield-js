@@ -27,14 +27,54 @@ export {
 export { IDENTITY_SCOPES, Scope } from './auth/scopes.js';
 export { StaticAccessTokenProvider } from './auth/static-access-token-provider.js';
 export type { TokenSet } from './auth/token-set.js';
+export { CompanyError } from './company-error.js';
 export { TwinfieldError, UnexpectedResponseError } from './errors.js';
 export { CodeNameSearch, type CodeNameSearchResult, type RowMapper } from './finder/code-name-search.js';
-export { FinderQuery, type FinderResult, type FinderTransport } from './finder/finder.js';
-export { FinderError, type FinderMessage, type FinderMessageType } from './finder/finder-error.js';
+export { FinderQuery, type FinderResult } from './finder/finder.js';
+export {
+	FinderError,
+	FinderErrorCode,
+	type FinderMessage,
+	type FinderMessageType,
+} from './finder/finder-error.js';
 export { FinderType } from './finder/finder-type.js';
+export {
+	type CreditManagement,
+	type DebitCredit,
+	type DimensionReference,
+	type FixedAssetSettings,
+	type Intercompany,
+	type IntercompanyRelation,
+	type IntercompanyStatus,
+	type NamedReference,
+	type Office,
+	type OfficeAddress,
+	OfficeField,
+	type OfficeGeneral,
+	type OfficeStatus,
+	type OfficeType,
+	type PaymentDiscount,
+	type RegionalSettings,
+	type SortField,
+	type SortOrder,
+	type SystemDimension,
+	type SystemDimensions,
+	type SystemDimensionTypes,
+	type VatContact,
+	type VatManagement,
+} from './office/office.js';
+export { OfficeNotFoundError } from './office/office-not-found-error.js';
 export { OfficeResource } from './office/office-resource.js';
 export { type OfficeSummary, officeReference, officeSummaryFromFinderRow } from './office/office-summary.js';
 export { type CompanyReference, type Organisation, sameOrganisation } from './organisation.js';
+export {
+	ProcessXmlError,
+	type ProcessXmlMessage,
+	type ProcessXmlMessageType,
+	ProcessXmlResult,
+} from './process-xml/process-xml.js';
+export type { XmlChild, XmlNode } from './process-xml/xml-node.js';
+export { XmlReader } from './process-xml/xml-reader.js';
 export { element, type XmlContent, type XmlFragment } from './soap/envelope.js';
 export { ErrorCode } from './soap/error-codes.js';
 export {

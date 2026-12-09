@@ -71,3 +71,47 @@ twinfield.lastRateLimit;
 - **An injectable `fetch` everywhere.** The default is `globalThis.fetch`.
 - **Built with `tsc`, not a bundler.** The output is plain ESM next to `.d.ts` files, with one dependency
   (`fast-xml-parser`).
+
+# API design: phase 2 (company context, ProcessXml, offices, Finder)
+
+## API
+
+```ts
+const company = twinfield.company('1000'); // or an office, or { organisation, code }
+company.companyCode; // '1000'
+await company.companyId(); // GUID, from the office list, looked up once
+await company.companyReference(); // { organisation, code }
+twinfield.withoutCompany();
+
+const result = await company.processXml('<read><type>office</type><code>1000</code></read>');
+result.reader().string('name'); // strict, with paths in errors
+result.messages(); // [{ type: 'error' | 'warning', text, path, node }]
+
+await twinfield.offices.get('1000'); // Office, or OfficeNotFoundError
+await twinfield.offices.find('1000'); // Office | undefined
+await company.offices.current();
+
+CodeNameSearch.forCompany(query, (row, index, company) => …).inAllCompanies().modifiedSince('2026-01-01');
+```
+
+## Decisions
+
+- **`company()` is synchronous and returns a new client.** The organisation of an office passed to it is checked
+  against the access token on the first call, because the session is only available asynchronously.
+- **Clients from one `new Twinfield()` share state**: the token provider, the HTTP client, the company GUIDs and
+  `lastRateLimit`. A GUID lookup is shared by concurrent callers, as the token refresh is.
+- **Resources and the Finder get the `Twinfield` client**, as in PHP, through `import type`, so there is no import
+  cycle at runtime. `FinderTransport` is gone.
+- **ProcessXml responses are parsed into an `XmlNode` tree** (fast-xml-parser with `preserveOrder`), because
+  Workers have no DOM and messages need attributes and element order. `XmlReader` is the strict reader of PHP's
+  `XmlElement`, and public, because JS users have no XPath to fall back on.
+- **Dates are ISO 8601 strings without time zone** (`2026-01-31T09:30:00`). Twinfield sends local times without a
+  zone; a `Date` would invent one. `modifiedSince()` takes the same format.
+- **Amounts are strings with two decimals** (`'12.50'`) until an `Amount` type comes with the transactions.
+- **Settings that are not set are `null`** in the data objects, as in PHP, so they keep their key in JSON. Methods
+  that may find nothing return `undefined` (`find()`).
+- **Enums are string unions** (`OfficeType`) or `as const` objects when callers need the names (`OfficeField`,
+  `FinderErrorCode`). Unknown values are refused, as in PHP, so a change at Twinfield shows up as an error.
+- **Errors**: invalid arguments are `TypeError` or `RangeError`; `CompanyError` replaces PHP's `LogicException`
+  and `InvalidArgumentException` for a missing or wrong company.
+- **Numeric character references (`&#233;`) are decoded** in SOAP and ProcessXml responses.

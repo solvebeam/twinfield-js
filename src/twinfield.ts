@@ -1,10 +1,15 @@
 import type { AccessTokenProvider, Session } from './auth/access-token-provider.js';
-import { FinderQuery, type FinderTransport } from './finder/finder.js';
+import { CompanyError } from './company-error.js';
+import { UnexpectedResponseError } from './errors.js';
+import { FinderQuery } from './finder/finder.js';
 import type { FinderType } from './finder/finder-type.js';
 import { OfficeResource } from './office/office-resource.js';
-import type { XmlFragment } from './soap/envelope.js';
+import { type CompanyReference, type Organisation, sameOrganisation } from './organisation.js';
+import { normalizeProcessXmlRequest, ProcessXmlResult } from './process-xml/process-xml.js';
+import { element, type XmlFragment } from './soap/envelope.js';
 import type { RateLimit } from './soap/rate-limit.js';
 import { SoapClient, type SoapPayload } from './soap/soap-client.js';
+import { child, text } from './soap/xml.js';
 
 export interface TwinfieldOptions {
 	/** Where access tokens come from, e.g. a {@link RefreshTokenProvider}. */
@@ -13,6 +18,19 @@ export interface TwinfieldOptions {
 	fetch?: typeof fetch | undefined;
 }
 
+/** Shared by a client and all clients that come from it with `company()` and `withoutCompany()`. */
+interface SharedState {
+	readonly tokens: AccessTokenProvider;
+	readonly soap: SoapClient;
+	/** Company GUIDs by company code, so they are looked up at most once. */
+	readonly companyIds: Map<string, string>;
+	/** A running lookup of the company GUIDs, shared by concurrent callers. */
+	companyIdsLookup: Promise<void> | undefined;
+	lastRateLimit: RateLimit | undefined;
+}
+
+const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 /**
  * The Twinfield client. Every call asks the token provider for a session, so a long-lived client keeps working
  * when tokens are refreshed.
@@ -20,58 +38,240 @@ export interface TwinfieldOptions {
  * ```ts
  * const twinfield = new Twinfield({ tokens: new RefreshTokenProvider({ oauth, refreshToken }) });
  * const offices = await twinfield.offices.list();
+ *
+ * const company = twinfield.company('1000'); // a client for one office
+ * const office = await company.offices.current();
  * ```
+ *
+ * A client is immutable: `company()` returns a new client, which shares the token provider, the HTTP client and
+ * {@link lastRateLimit} with this one.
  */
 export class Twinfield {
+	/** Offices (companies) the user has access to: list, search and read their settings. */
 	readonly offices: OfficeResource;
-	readonly #tokens: AccessTokenProvider;
-	readonly #soap: SoapClient;
-	readonly #transport: FinderTransport;
-	#lastRateLimit: RateLimit | undefined;
+	#shared: SharedState;
+	#companyCode: string | undefined;
+	/** The organisation of the office or company reference given to `company()`, checked on every call. */
+	#companyOrganisation: Organisation | undefined;
 
 	constructor(options: TwinfieldOptions) {
-		this.#tokens = options.tokens;
-		this.#soap = new SoapClient({
-			fetch: options.fetch,
-			onRateLimit: (rateLimit) => {
-				this.#lastRateLimit = rateLimit;
-			},
-		});
-		this.#transport = {
-			call: (service, action, body, signal) => this.call(service, action, body, signal),
-			session: (signal) => this.#tokens.getSession(signal),
+		const shared: SharedState = {
+			tokens: options.tokens,
+			soap: new SoapClient({
+				fetch: options.fetch,
+				onRateLimit: (rateLimit) => {
+					shared.lastRateLimit = rateLimit;
+				},
+			}),
+			companyIds: new Map(),
+			companyIdsLookup: undefined,
+			lastRateLimit: undefined,
 		};
-		this.offices = new OfficeResource(this.#transport);
+
+		this.#shared = shared;
+		this.offices = new OfficeResource(this);
 	}
 
-	/** The rate-limit headers of the last response that had them. */
+	/**
+	 * The rate-limit headers of the last response that had them. Shared by all clients that come from one
+	 * `new Twinfield()`, so a request through `company('1000')` shows up here too.
+	 */
 	get lastRateLimit(): RateLimit | undefined {
-		return this.#lastRateLimit;
+		return this.#shared.lastRateLimit;
+	}
+
+	/** The code of the company (office) of this client, e.g. `1000`; `undefined` without company. */
+	get companyCode(): string | undefined {
+		return this.#companyCode;
+	}
+
+	/**
+	 * A client for a company (office): `company('1000')`, an office from `offices.list()` or `offices.get()`, or a
+	 * company reference.
+	 *
+	 * The REST API needs the GUID of the company. An office from `offices.list()` brings it along; otherwise the
+	 * SDK looks it up once with the Finder, unless you pass it, e.g. from your own database:
+	 * `company('1000', 'ffe2c8b3-e7f0-4793-a059-ffbfe3c154a9')`.
+	 *
+	 * An office or company reference must belong to the organisation of the access token; that is checked on the
+	 * first call, which then throws a {@link CompanyError}.
+	 *
+	 * @throws TypeError When the code is empty or the company ID is not a GUID.
+	 */
+	company(company: string | CompanyReference, companyId?: string): Twinfield {
+		const code = typeof company === 'string' ? company : company.code;
+
+		if (code === '') {
+			throw new TypeError('Company code must not be empty.');
+		}
+
+		const id = companyId ?? (typeof company === 'object' && 'companyId' in company ? company.companyId : undefined);
+
+		if (id !== undefined) {
+			if (typeof id !== 'string' || !GUID.test(id)) {
+				throw new TypeError(`Company ID "${String(id)}" is not a GUID, e.g. "ffe2c8b3-e7f0-4793-a059-ffbfe3c154a9".`);
+			}
+
+			this.#shared.companyIds.set(code, id.toLowerCase());
+		}
+
+		return this.#with(code, typeof company === 'string' ? undefined : company.organisation);
+	}
+
+	/** A client without company, e.g. to list all offices. */
+	withoutCompany(): Twinfield {
+		return this.#with(undefined, undefined);
 	}
 
 	/** The current session: access token, cluster URL, user code and organisation. */
 	session(signal?: AbortSignal): Promise<Session> {
-		return this.#tokens.getSession(signal);
+		return this.#shared.tokens.getSession(signal);
+	}
+
+	/**
+	 * The organisation of the access token. Company and user codes are only unique within an organisation; every
+	 * object the SDK reads carries it.
+	 */
+	async organisation(signal?: AbortSignal): Promise<Organisation> {
+		return (await this.#session(signal)).organisation;
+	}
+
+	/** The code of the Twinfield user of the access token, e.g. `JDOE`. */
+	async userCode(signal?: AbortSignal): Promise<string> {
+		return (await this.#session(signal)).userCode;
+	}
+
+	/**
+	 * The company of this client, with its organisation.
+	 *
+	 * @throws CompanyError When the client has no company.
+	 */
+	async companyReference(signal?: AbortSignal): Promise<CompanyReference> {
+		const code = this.#requireCompany();
+
+		return { organisation: await this.organisation(signal), code };
+	}
+
+	/**
+	 * The GUID of the company, e.g. `ffe2c8b3-e7f0-4793-a059-ffbfe3c154a9`: the REST API identifies a company by
+	 * this GUID, not by its code. Twinfield only returns it with the Finder, so without a GUID from `company()` the
+	 * SDK lists the offices once and remembers the GUIDs of all companies.
+	 *
+	 * @throws CompanyError When the client has no company, or the user has no access to it.
+	 */
+	async companyId(signal?: AbortSignal): Promise<string> {
+		const code = this.#requireCompany();
+		const shared = this.#shared;
+		let id = shared.companyIds.get(code);
+
+		if (id !== undefined) {
+			return id;
+		}
+
+		shared.companyIdsLookup ??= this.withoutCompany()
+			.offices.list(signal)
+			.then((offices) => {
+				for (const office of offices) {
+					shared.companyIds.set(office.code, office.companyId);
+				}
+			})
+			.finally(() => {
+				shared.companyIdsLookup = undefined;
+			});
+
+		await shared.companyIdsLookup;
+		id = shared.companyIds.get(code);
+
+		if (id === undefined) {
+			throw new CompanyError(`Company ${code} is not in the offices of the user, so its GUID is unknown.`);
+		}
+
+		return id;
 	}
 
 	/** A Finder search of any type, for what has no resource yet. */
 	finder(type: FinderType): FinderQuery {
-		return new FinderQuery(this.#transport, type);
+		return new FinderQuery(this, type);
 	}
 
 	/**
-	 * Calls a SOAP web service of the cluster, e.g. `call('finder', 'http://www.twinfield.com/Search', body)`.
-	 * Low level: prefer the resources.
+	 * A request on the XML web services (`ProcessXmlString` on `processxml.asmx`).
+	 *
+	 * ```ts
+	 * const result = await twinfield.company('1000').processXml(
+	 *   '<read><type>dimensions</type><office>1000</office><dimtype>DEB</dimtype><code>1000</code></read>',
+	 * );
+	 * const name = result.reader().string('name');
+	 * ```
+	 *
+	 * Comments and whitespace between elements are removed before sending.
+	 *
+	 * @throws TypeError When the request is not well-formed XML.
+	 * @throws ProcessXmlError When Twinfield did not process (all of) the request (`result="0"`).
+	 * @see https://developers.twinfield.com/documentation/api/types/xml-web-services/
+	 */
+	async processXml(request: string | XmlFragment, signal?: AbortSignal): Promise<ProcessXmlResult> {
+		const body = element('ProcessXmlString', element('xmlRequest', normalizeProcessXmlRequest(request)));
+		const payload = await this.call('processxml', 'http://www.twinfield.com/ProcessXmlString', body, signal);
+
+		if (payload.name !== 'ProcessXmlStringResponse') {
+			throw new UnexpectedResponseError(`Expected <ProcessXmlStringResponse>, got <${payload.name}>.`);
+		}
+
+		const result = child(payload.value, 'ProcessXmlStringResult');
+
+		if (result === undefined) {
+			throw new UnexpectedResponseError('ProcessXmlStringResponse/ProcessXmlStringResult is missing.');
+		}
+
+		return ProcessXmlResult.fromXml(text(result)).throwIfFailed();
+	}
+
+	/**
+	 * Calls a SOAP web service of the cluster, e.g. `call('finder', 'http://www.twinfield.com/Search', body)`, with
+	 * the company of the client in the header. Low level: prefer the resources.
 	 */
 	async call(service: string, action: string, body: XmlFragment, signal?: AbortSignal): Promise<SoapPayload> {
-		const session = await this.#tokens.getSession(signal);
+		const session = await this.#session(signal);
 
-		return this.#soap.send({
-			url: `${session.clusterUrl}/webservices/${service}.asmx`,
+		return this.#shared.soap.send({
+			url: `${session.clusterUrl.replace(/\/+$/, '')}/webservices/${service}.asmx`,
 			action,
 			body,
-			header: { accessToken: session.accessToken },
+			header: { accessToken: session.accessToken, companyCode: this.#companyCode },
 			signal,
 		});
+	}
+
+	/** The session, after checking that the company of the client belongs to its organisation. */
+	async #session(signal: AbortSignal | undefined): Promise<Session> {
+		const session = await this.#shared.tokens.getSession(signal);
+		const expected = this.#companyOrganisation;
+
+		if (expected !== undefined && !sameOrganisation(expected, session.organisation)) {
+			throw new CompanyError(
+				`Company ${this.#companyCode ?? ''} belongs to organisation ${expected.code}, but the access token ` +
+					`to organisation ${session.organisation.code}.`,
+			);
+		}
+
+		return session;
+	}
+
+	#requireCompany(): string {
+		if (this.#companyCode === undefined) {
+			throw new CompanyError("The client has no company: use company('1000') first.");
+		}
+
+		return this.#companyCode;
+	}
+
+	#with(companyCode: string | undefined, companyOrganisation: Organisation | undefined): Twinfield {
+		const client = new Twinfield({ tokens: this.#shared.tokens });
+		client.#shared = this.#shared;
+		client.#companyCode = companyCode;
+		client.#companyOrganisation = companyOrganisation;
+
+		return client;
 	}
 }

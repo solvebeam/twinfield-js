@@ -2,11 +2,47 @@ import { TwinfieldError } from '../errors.js';
 
 export type FinderMessageType = 'Error' | 'Warning' | 'Informational';
 
+/**
+ * Codes of the messages in a Finder response (`ErrorCodes` in the WSDL of `finder.asmx`). Seen live:
+ * `OptionNotAllowed` (unknown option), `OptionMandatory` (e.g. `article` for `SAR`), `ParameterOutOfRange` (search
+ * field outside 0–4) and `OptionCompanyAndOptionOfficeCannotBeBothProvided`.
+ *
+ * ```ts
+ * if (error.messages.some((message) => message.code === FinderErrorCode.NoAccessToOffice)) { … }
+ * ```
+ */
+export const FinderErrorCode = {
+	NoAccessToOffice: 'NoAccessToOffice',
+	OptionNotAllowed: 'OptionNotAllowed',
+	InvalidBooleanOptionValue: 'InvalidBooleanOptionValue',
+	InvalidIntegerOptionValue: 'InvalidIntegerOptionValue',
+	InvalidDecimalOptionValue: 'InvalidDecimalOptionValue',
+	InvalidEnumerationOptionValue: 'InvalidEnumerationOptionValue',
+	OptionValueOutOfRange: 'OptionValueOutOfRange',
+	ParameterOutOfRange: 'ParameterOutOfRange',
+	InvalidFinderType: 'InvalidFinderType',
+	ParameterTooSmall: 'ParameterTooSmall',
+	OptionLevelMandatoryForSectionTeq: 'OptionLevelMandatoryForSectionTeq',
+	OptionIcIncompatibleWithOptionHidden: 'OptionIcIncompatibleWithOptionHidden',
+	InvalidDateTimeOptionLength: 'InvalidDateTimeOptionLength',
+	InvalidDateTimeOptionValue: 'InvalidDateTimeOptionValue',
+	InvalidDateTimeOptionOutOfRange: 'InvalidDateTimeOptionOutOfRange',
+	OptionMandatory: 'OptionMandatory',
+	AccessDenied: 'AccessDenied',
+	DisableAccessRulesNotAllowed: 'DisableAccessRulesNotAllowed',
+	Option1MandatoryIfOption2IsUsed: 'Option1MandatoryIfOption2IsUsed',
+	OptionAvailableForAbnAmroSignUpOnlyIsIncompatibleWithOfficeWildCard:
+		'OptionAvailableForAbnAmroSignUpOnlyIsIncompatibleWithOfficeWildCard',
+	OptionCompanyAndOptionOfficeCannotBeBothProvided: 'OptionCompanyAndOptionOfficeCannotBeBothProvided',
+} as const;
+
+export type FinderErrorCode = (typeof FinderErrorCode)[keyof typeof FinderErrorCode];
+
 /** A `<MessageOfErrorCodes>` of a Finder response. */
 export interface FinderMessage {
 	type: FinderMessageType;
-	/** E.g. `OptionNotAllowed`, `NoAccessToOffice`, `InvalidFinderType`. */
-	code: string;
+	/** One of {@link FinderErrorCode}, or a code Twinfield added later. */
+	code: FinderErrorCode | (string & {});
 	text: string;
 	parameters: string[];
 }

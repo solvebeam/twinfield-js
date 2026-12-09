@@ -20,7 +20,8 @@ const parser = new XMLParser({
 	parseTagValue: false,
 	trimValues: true,
 	processEntities: true,
-	htmlEntities: false,
+	// Also decodes numeric character references such as `&#233;`.
+	htmlEntities: true,
 	isArray: (name) => ARRAY_ELEMENTS.has(name),
 });
 

@@ -49,7 +49,8 @@ export function officeSummaryFromFinderRow(row: string[], index: number, organis
 	};
 }
 
-export function officeReference(office: OfficeSummary): CompanyReference {
+/** The organisation and code of an office (summary). */
+export function officeReference(office: CompanyReference): CompanyReference {
 	return { organisation: office.organisation, code: office.code };
 }
 
