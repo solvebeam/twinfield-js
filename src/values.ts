@@ -65,3 +65,29 @@ export function centsToAmount(cents: bigint): string {
 
 	return `${sign}${digits.slice(0, -2)}.${digits.slice(-2)}`;
 }
+
+/**
+ * A VAT code: a code (see {@link checkCode}), or `#`, the VAT code "no VAT" (Geen btw) of Twinfield.
+ *
+ * @throws TypeError For anything else.
+ */
+export function checkVatCode(vatCode: string): string {
+	return vatCode === '#' ? vatCode : checkCode(vatCode);
+}
+
+/**
+ * A text of at most `max` characters (code points, as Twinfield counts them), e.g. `string(80)` in the
+ * documentation. `what` names the field in the error, e.g. `Cost center name`.
+ *
+ * @throws TypeError When the text is longer.
+ */
+export function checkMaxLength(what: string, value: string, max: number): string {
+	// A surrogate pair is one character.
+	const length = value.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, '_').length;
+
+	if (length > max) {
+		throw new TypeError(`${what} must be at most ${max} characters, ${length} given: "${value}".`);
+	}
+
+	return value;
+}

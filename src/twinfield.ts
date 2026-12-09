@@ -1,3 +1,4 @@
+import { ActivityResource } from './activity/activity-resource.js';
 import type { AccessTokenProvider, Session } from './auth/access-token-provider.js';
 import { BankBookResource } from './bank-book/bank-book-resource.js';
 import { BudgetResource } from './budget/budget-resource.js';
@@ -6,15 +7,18 @@ import { CashBookResource } from './cash-book/cash-book-resource.js';
 import { buildCommandQueryEnvelope, type CommandQuery, commandQueryAction } from './command-query/command-query.js';
 import { ResultReader } from './command-query/result-reader.js';
 import { CompanyError } from './company-error.js';
+import { CostCenterResource } from './cost-center/cost-center-resource.js';
 import { DeletedTransactionResource } from './deleted-transaction/deleted-transaction-resource.js';
 import { ElectronicBankStatementResource } from './electronic-bank-statement/electronic-bank-statement-resource.js';
 import { UnexpectedResponseError } from './errors.js';
 import { FinderQuery } from './finder/finder.js';
 import type { FinderType } from './finder/finder-type.js';
+import { GeneralLedgerAccountResource } from './general-ledger-account/general-ledger-account-resource.js';
 import { OfficeResource } from './office/office-resource.js';
 import { type CompanyReference, type Organisation, sameOrganisation } from './organisation.js';
 import { PeriodResource } from './period/period-resource.js';
 import { normalizeProcessXmlRequest, ProcessXmlResult } from './process-xml/process-xml.js';
+import { ProjectResource } from './project/project-resource.js';
 import { encodeJsonBody, type JsonBody } from './rest/json-body.js';
 import { RestClient, type RestResponse } from './rest/rest-client.js';
 import type { RestQueryValue } from './rest/rest-search.js';
@@ -65,6 +69,16 @@ export class Twinfield {
 	readonly offices: OfficeResource;
 	/** Years and periods of the company: list, read, open, close and create. */
 	readonly periods: PeriodResource;
+	/** Balance sheet accounts (`BAS`) of the company: search, read, create, change and delete. */
+	readonly balanceSheetAccounts: GeneralLedgerAccountResource;
+	/** Profit and loss accounts (`PNL`) of the company: search, read, create, change and delete. */
+	readonly profitAndLossAccounts: GeneralLedgerAccountResource;
+	/** Cost centers (`KPL`) of the company: search, read, create, change and delete. */
+	readonly costCenters: CostCenterResource;
+	/** Projects (`PRJ`) of the company, with their time & expenses settings. */
+	readonly projects: ProjectResource;
+	/** Activities (`ACT`) of the company, with their time & expenses settings. */
+	readonly activities: ActivityResource;
 	/** Bank books of the company: search, read, create and change. */
 	readonly bankBooks: BankBookResource;
 	/** Cash books of the company: search, read, create and change. */
@@ -100,6 +114,11 @@ export class Twinfield {
 		this.#shared = shared;
 		this.offices = new OfficeResource(this);
 		this.periods = new PeriodResource(this);
+		this.balanceSheetAccounts = new GeneralLedgerAccountResource(this, 'BAS');
+		this.profitAndLossAccounts = new GeneralLedgerAccountResource(this, 'PNL');
+		this.costCenters = new CostCenterResource(this);
+		this.projects = new ProjectResource(this);
+		this.activities = new ActivityResource(this);
 		this.bankBooks = new BankBookResource(this);
 		this.cashBooks = new CashBookResource(this);
 		this.budgets = new BudgetResource(this);

@@ -253,3 +253,38 @@ await company.spreadingTemplates.create('SEASON', 'Season', [{ period: 1, weight
 - **`budgets.update()` reads first**: the REST API replaces name, description and system periods together, so
   what you leave out is kept, as with bank books.
 - **Timestamps are ISO strings in UTC**; a missing `Z` (the REST API is not consistent) is added.
+
+# API design: phase 7 (dimensions: accounts, cost centers, projects and activities)
+
+## API
+
+```ts
+const company = twinfield.company('1000');
+
+await company.profitAndLossAccounts.create({
+	code: '8010',
+	name: 'Revenue',
+	childValidations: [dimensionTypeValidation('KPL')],
+});
+await company.balanceSheetAccounts.update('1300', { matchable: true });
+await company.costCenters.create({ code: '200', name: 'Marketing' });
+await company.projects.update('P0001', { validTill: '2026-12-31', customer: { code: '1010', change: 'disallow' } });
+await company.activities.delete('A002'); // 'deleted' | 'hidden'
+```
+
+## Decisions
+
+- **One `DimensionRequests` for every type**, as in PHP: read, save, delete (status `deleted`) and activate
+  (status `active`). Later dimension types (customers, suppliers, fixed assets) build on it.
+- **Not found is decided by structure**: one error on `dimension/code` and no `uid`, never by the message, which
+  is in the language of the user. A code outside the code format is also "not found".
+- **`create()` reads first** and throws `DimensionAlreadyExistsError`, so it never overwrites; `save()` is the
+  single request that creates or replaces.
+- **`update(code, changes)` reads first**, as with bank books, and sends every current value with the changes, like
+  `edit()` in PHP. General ledger accounts only send what is set on create; child validations and groups are sent
+  as a whole once set, and left out when they are empty (Twinfield omits them then).
+- **Time & expenses settings are flat** on `Project` and `Activity` (`project.customer`), instead of in a
+  `projects` object named after the XML element. A setting takes `'1010'`, `{ code, change }` or `null` for
+  inherit; the complete `<projects>` element is always sent, so settings that are not set are inherited.
+- **Status `hide` reads as `'hidden'`**, the same word as the delete result.
+- **Projects and activities share one resource class**; they differ only in type and name length (80 and 40).

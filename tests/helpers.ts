@@ -56,3 +56,12 @@ export function staticTokens(): StaticAccessTokenProvider {
 		organisation,
 	});
 }
+
+/** The ProcessXml request in a recorded SOAP body, unescaped once. */
+export function processXmlRequest(body: string | undefined): string {
+	return (/<xmlRequest>(.*)<\/xmlRequest>/.exec(body ?? '')?.[1] ?? '')
+		.replaceAll('&lt;', '<')
+		.replaceAll('&gt;', '>')
+		.replaceAll('&quot;', '"')
+		.replaceAll('&amp;', '&');
+}

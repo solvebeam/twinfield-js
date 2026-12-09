@@ -1,3 +1,10 @@
+export {
+	type Activity,
+	type ActivityChanges,
+	type ActivityInput,
+	ActivityResource,
+	type ActivitySummary,
+} from './activity/activity-resource.js';
 export type { AccessTokenProvider, Session } from './auth/access-token-provider.js';
 export type { AccessTokenValidation } from './auth/access-token-validation.js';
 export {
@@ -92,12 +99,36 @@ export {
 } from './command-query/command-query.js';
 export { ResultReader } from './command-query/result-reader.js';
 export { CompanyError } from './company-error.js';
+export type {
+	CostCenter,
+	CostCenterChanges,
+	CostCenterInput,
+	CostCenterSummary,
+} from './cost-center/cost-center.js';
+export { CostCenterResource } from './cost-center/cost-center-resource.js';
 export {
 	type DeletedTransaction,
 	type DeletedTransactionFilter,
 	DeletedTransactionsServiceFaultCode,
 } from './deleted-transaction/deleted-transaction.js';
 export { DeletedTransactionResource } from './deleted-transaction/deleted-transaction-resource.js';
+export type { DeleteResult, DimensionBase, DimensionBehaviour, DimensionStatus } from './dimension/dimension.js';
+export { DimensionAlreadyExistsError, DimensionNotFoundError } from './dimension/dimension-errors.js';
+export type {
+	BillableSetting,
+	BillableSettingInput,
+	ChangeMode,
+	CodeSetting,
+	CodeSettingInput,
+	Quantity,
+	QuantityInput,
+	TimeAndExpensesDimension,
+	TimeAndExpensesDimensionChanges,
+	TimeAndExpensesDimensionInput,
+	TimeAndExpensesInput,
+	TimeAndExpensesSettings,
+} from './dimension/time-and-expenses.js';
+export { TimeAndExpensesDimensionResource } from './dimension/time-and-expenses-resource.js';
 export {
 	type BankStatement,
 	type BankStatementAllocation,
@@ -136,6 +167,20 @@ export {
 	type FinderMessageType,
 } from './finder/finder-error.js';
 export { FinderType } from './finder/finder-type.js';
+export {
+	type ChildValidation,
+	type ChildValidationType,
+	dimensionGroupValidation,
+	dimensionTypeValidation,
+	dimensionValidation,
+	type GeneralLedgerAccount,
+	type GeneralLedgerAccountChanges,
+	type GeneralLedgerAccountInput,
+	type GeneralLedgerAccountSummary,
+	type GeneralLedgerAccountType,
+	type SubAnalysis,
+} from './general-ledger-account/general-ledger-account.js';
+export { GeneralLedgerAccountResource } from './general-ledger-account/general-ledger-account-resource.js';
 export { EMPTY_GUID, isGuid, toGuid } from './guid.js';
 export {
 	type CreditManagement,
@@ -187,6 +232,13 @@ export {
 } from './process-xml/process-xml.js';
 export type { XmlChild, XmlNode } from './process-xml/xml-node.js';
 export { XmlReader } from './process-xml/xml-reader.js';
+export {
+	type Project,
+	type ProjectChanges,
+	type ProjectInput,
+	ProjectResource,
+	type ProjectSummary,
+} from './project/project-resource.js';
 export { type JsonBody, type JsonBodyValue, JsonNumber, jsonNumber } from './rest/json-body.js';
 export { JsonReader } from './rest/json-reader.js';
 export { RestResponse } from './rest/rest-client.js';
@@ -210,3 +262,4 @@ export {
 	TransactionBlockedValueServiceFaultCode,
 } from './transaction-blocked-value/transaction-blocked-value-resource.js';
 export { Twinfield, type TwinfieldOptions } from './twinfield.js';
+export type { VatCodeReference, VatCodeType } from './vat-code/vat-code-reference.js';

@@ -217,6 +217,30 @@ if (!(await periods.get('2025/01')).open) await periods.open('2025/01');
 A period is plain data, `{ year, number }`. Build it with `periodOf(2025, 1)` or `parsePeriod('2025/01')`; the
 methods also take the string.
 
+## Dimensions: accounts, cost centers, projects and activities
+
+```ts
+const company = twinfield.company('1000');
+
+for await (const { code, name } of company.profitAndLossAccounts.search('8*').inCode()) console.log(code, name);
+
+const account = await company.profitAndLossAccounts.get('8000'); // DimensionNotFoundError when it does not exist
+await company.profitAndLossAccounts.create({
+	code: '8010',
+	name: 'Revenue services',
+	vatCode: 'VH',
+	subAnalysis: 'required',
+	childValidations: [dimensionTypeValidation('KPL')],
+});
+await company.costCenters.update('100', { name: 'Sales & marketing' });
+await company.projects.create({ code: 'P0100', name: 'Website', customer: '1010', rate: 'T001', billable: true });
+await company.activities.delete('A002'); // 'deleted', or 'hidden' when it is in use
+```
+
+`balanceSheetAccounts`, `profitAndLossAccounts`, `costCenters`, `projects` and `activities` all have `search()`,
+`get()`, `find()`, `create()` (refuses a code in use), `update()`, `save()`, `delete()` and `activate()`. `update()`
+reads first: leave a field out to keep it, `null` clears it.
+
 ## Bank books and cash books
 
 ```ts
@@ -323,27 +347,29 @@ await company.process('PeriodService', { type: 'ClosePeriod', fields: { PeriodNu
 
 Every error extends `TwinfieldError`:
 
-| Error                        | When                                                                                                     |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `OAuthError`                 | The identity provider refused a request. `error === 'invalid_grant'` means the user has to log in again. |
-| `AccessDeniedError`          | HTTP 401 or 403, e.g. an invalid token or a missing REST scope. `wwwAuthenticate` holds the challenge.   |
-| `RateLimitExceededError`     | HTTP 429. Has `retryAfterSeconds`, `rateLimit` and `concurrencyLimitExceeded`.                           |
-| `SoapFaultError`             | A SOAP fault.                                                                                            |
-| `ClassicServiceFaultError`   | A SOAP fault with `errorCode` (see `ErrorCode`), `errorMessage` and `source`.                            |
-| `CommandQueryFaultError`     | A SOAP fault with `type`, `errorCode` and `errorMessage`.                                                |
-| `FinderError`                | A Finder search returned error messages (`messages`, with a `code` from `FinderErrorCode`).              |
-| `ProcessXmlError`            | Twinfield did not process (all of) a ProcessXml request. `result` has the response and its messages.     |
-| `OfficeNotFoundError`        | The office does not exist, or the user has no access to it.                                              |
-| `PeriodNotFoundError`        | The year does not exist, or has no period with this number.                                              |
-| `BankBookNotFoundError`      | The bank book does not exist. `CashBookNotFoundError` for cash books.                                    |
-| `BankBookAlreadyExistsError` | `create()` with a code that is in use. `CashBookAlreadyExistsError` for cash books.                      |
-| `BudgetNotFoundError`        | `totals()` for a budget code that does not exist.                                                        |
-| `RestError`                  | The REST API refused a request; `status` and `body` say why. Subclasses below.                           |
-| `NotFoundError`              | HTTP 404 from the REST API: the budget, line or template does not exist.                                 |
-| `ValidationError`            | HTTP 400 or 422 from the REST API: invalid parameters or data.                                           |
-| `VersionConflictError`       | HTTP 412 from the REST API: the resource changed since you read it.                                      |
-| `CompanyError`               | The client has no company where one is needed, or the company is of another organisation.                |
-| `UnexpectedResponseError`    | Twinfield sent something the SDK cannot read.                                                            |
+| Error                         | When                                                                                                     |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `OAuthError`                  | The identity provider refused a request. `error === 'invalid_grant'` means the user has to log in again. |
+| `AccessDeniedError`           | HTTP 401 or 403, e.g. an invalid token or a missing REST scope. `wwwAuthenticate` holds the challenge.   |
+| `RateLimitExceededError`      | HTTP 429. Has `retryAfterSeconds`, `rateLimit` and `concurrencyLimitExceeded`.                           |
+| `SoapFaultError`              | A SOAP fault.                                                                                            |
+| `ClassicServiceFaultError`    | A SOAP fault with `errorCode` (see `ErrorCode`), `errorMessage` and `source`.                            |
+| `CommandQueryFaultError`      | A SOAP fault with `type`, `errorCode` and `errorMessage`.                                                |
+| `FinderError`                 | A Finder search returned error messages (`messages`, with a `code` from `FinderErrorCode`).              |
+| `ProcessXmlError`             | Twinfield did not process (all of) a ProcessXml request. `result` has the response and its messages.     |
+| `OfficeNotFoundError`         | The office does not exist, or the user has no access to it.                                              |
+| `PeriodNotFoundError`         | The year does not exist, or has no period with this number.                                              |
+| `BankBookNotFoundError`       | The bank book does not exist. `CashBookNotFoundError` for cash books.                                    |
+| `BankBookAlreadyExistsError`  | `create()` with a code that is in use. `CashBookAlreadyExistsError` for cash books.                      |
+| `BudgetNotFoundError`         | `totals()` for a budget code that does not exist.                                                        |
+| `DimensionNotFoundError`      | The account, cost center, project or activity does not exist, or its code is outside the code format.    |
+| `DimensionAlreadyExistsError` | `create()` of a dimension with a code that is in use.                                                    |
+| `RestError`                   | The REST API refused a request; `status` and `body` say why. Subclasses below.                           |
+| `NotFoundError`               | HTTP 404 from the REST API: the budget, line or template does not exist.                                 |
+| `ValidationError`             | HTTP 400 or 422 from the REST API: invalid parameters or data.                                           |
+| `VersionConflictError`        | HTTP 412 from the REST API: the resource changed since you read it.                                      |
+| `CompanyError`                | The client has no company where one is needed, or the company is of another organisation.                |
+| `UnexpectedResponseError`     | Twinfield sent something the SDK cannot read.                                                            |
 
 `twinfield.lastRateLimit` holds the `X-RateLimit-*` headers of the last response.
 
