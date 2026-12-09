@@ -379,3 +379,31 @@ const fiscal = asset.depreciationSettings.find((settings) => settings.regime ===
 - **Report status without following the redirect**: the status endpoint answers 303 when the report is ready.
   `fetch` would follow it to the download, so the request uses `redirect: 'manual'`, which the REST client now
   supports. A browser hides the redirect (status 0); both count as ready.
+
+# API design: phase 11 (classic fixed assets and asset methods)
+
+## API
+
+```ts
+const company = twinfield.company('1000');
+
+await company.classicAssetMethods.update('MACHINE', {
+	calculation: { method: 'reducingBalance', percentage: '25' },
+	profitLossAccounts: { depreciation: '4730' },
+});
+await company.classicFixedAssets.update('60010', { residualValue: '1000.00', freeTexts: { 2: 'Blue' } });
+```
+
+## Decisions
+
+- **`classic…` names**, as in PHP: `twinfield.fixedAssets` is the new module, and the two share no data.
+- **The calculation of an asset method is one discriminated union**: `{ method: 'linear', periods }` or
+  `{ method: 'reducingBalance', percentage }`, so a linear method without periods cannot be written. The read model
+  keeps the three fields Twinfield returns.
+- **Asset method input mirrors the read model** (`balanceAccounts`, `profitLossAccounts`, `freeTexts` by id);
+  `update()` merges per account and per field, and sends every value, as Twinfield clears unsent accounts.
+- **`update()` of a fixed asset sends only the changes**, as Twinfield keeps the elements it does not get; it reads
+  first to check the asset exists and that no change touches a locked setting. PHP's `edit()` resends every value
+  instead, which needs the locked fields left out; sending only the changes makes that unnecessary.
+- **A locked change throws `ClassicFixedAssetLockedError`** (a `TwinfieldError`) before anything is sent.
+- **Saving an asset method reads it back**, as in PHP: the save response has no `inuse`.

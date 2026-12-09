@@ -57,7 +57,7 @@ export interface ReconciliationReportRequest {
  * ```
  *
  * Twinfield has two fixed assets modules that share no data. This is the new one; the classic module (dimension
- * type `AST`, XML web services) is not in the SDK yet.
+ * type `AST`, XML web services) is `twinfield.classicFixedAssets`.
  *
  * @see https://api.accounting.twinfield.com/Api/swagger/ui/index#!/Fixed32Assets32Assets
  */

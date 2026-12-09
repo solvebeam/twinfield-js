@@ -4,6 +4,8 @@ import { BankBookResource } from './bank-book/bank-book-resource.js';
 import { BudgetResource } from './budget/budget-resource.js';
 import { SpreadingTemplateResource } from './budget/spreading-template.js';
 import { CashBookResource } from './cash-book/cash-book-resource.js';
+import { AssetMethodResource } from './classic-fixed-asset/asset-method-resource.js';
+import { ClassicFixedAssetResource } from './classic-fixed-asset/classic-fixed-asset-resource.js';
 import { buildCommandQueryEnvelope, type CommandQuery, commandQueryAction } from './command-query/command-query.js';
 import { ResultReader } from './command-query/result-reader.js';
 import { CompanyError } from './company-error.js';
@@ -94,6 +96,10 @@ export class Twinfield {
 	readonly activities: ActivityResource;
 	/** Fixed assets of the new fixed assets module (REST API): assets, history, classes, groups and reports. */
 	readonly fixedAssets: FixedAssetResource;
+	/** Fixed assets of the classic module (`AST`): search, read, create, change and delete. */
+	readonly classicFixedAssets: ClassicFixedAssetResource;
+	/** Asset methods of the classic fixed assets module: search, read, create, change and delete. */
+	readonly classicAssetMethods: AssetMethodResource;
 	/** Bank books of the company: search, read, create and change. */
 	readonly bankBooks: BankBookResource;
 	/** Cash books of the company: search, read, create and change. */
@@ -139,6 +145,8 @@ export class Twinfield {
 		this.projects = new ProjectResource(this);
 		this.activities = new ActivityResource(this);
 		this.fixedAssets = new FixedAssetResource(this);
+		this.classicFixedAssets = new ClassicFixedAssetResource(this);
+		this.classicAssetMethods = new AssetMethodResource(this);
 		this.bankBooks = new BankBookResource(this);
 		this.cashBooks = new CashBookResource(this);
 		this.budgets = new BudgetResource(this);

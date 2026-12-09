@@ -91,6 +91,39 @@ export {
 } from './cash-book/cash-book.js';
 export { CashBookAlreadyExistsError, CashBookNotFoundError } from './cash-book/cash-book-errors.js';
 export { CashBookResource } from './cash-book/cash-book-resource.js';
+export type {
+	AssetMethod,
+	AssetMethodAccount,
+	AssetMethodBalanceAccounts,
+	AssetMethodBalanceAccountsInput,
+	AssetMethodCalculation,
+	AssetMethodChanges,
+	AssetMethodInput,
+	AssetMethodProfitLossAccounts,
+	AssetMethodProfitLossAccountsInput,
+	AssetMethodStatus,
+	AssetMethodSummary,
+	CalculationMethod,
+	DepreciationStart,
+	FreeTextField,
+	FreeTextFieldInput,
+	FreeTextId,
+	FreeTextType,
+} from './classic-fixed-asset/asset-method.js';
+export { AssetMethodAlreadyExistsError, AssetMethodNotFoundError } from './classic-fixed-asset/asset-method-errors.js';
+export { AssetMethodResource } from './classic-fixed-asset/asset-method-resource.js';
+export {
+	type AssetMethodReference,
+	type ClassicFixedAsset,
+	type ClassicFixedAssetChanges,
+	type ClassicFixedAssetField,
+	type ClassicFixedAssetInput,
+	ClassicFixedAssetLockedError,
+	type ClassicFixedAssetStatus,
+	type ClassicFixedAssetSummary,
+	type ClassicFixedAssetTransactionLine,
+} from './classic-fixed-asset/classic-fixed-asset.js';
+export { ClassicFixedAssetResource } from './classic-fixed-asset/classic-fixed-asset-resource.js';
 export {
 	type CommandQuery,
 	type CommandQueryFields,
