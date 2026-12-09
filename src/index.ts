@@ -106,6 +106,20 @@ export type {
 	CostCenterSummary,
 } from './cost-center/cost-center.js';
 export { CostCenterResource } from './cost-center/cost-center-resource.js';
+export type {
+	CollectionSchema,
+	CollectMandate,
+	Customer,
+	CustomerChanges,
+	CustomerCreditManagement,
+	CustomerCreditManagementInput,
+	CustomerFinancials,
+	CustomerFinancialsInput,
+	CustomerInput,
+	CustomerMeansOfPayment,
+	SendReminder,
+} from './customer/customer.js';
+export { CustomerResource, type CustomerSummary } from './customer/customer-resource.js';
 export {
 	type DeletedTransaction,
 	type DeletedTransactionFilter,
@@ -239,6 +253,22 @@ export {
 	ProjectResource,
 	type ProjectSummary,
 } from './project/project-resource.js';
+export type { Address, AddressInput, AddressType } from './relation/address.js';
+export type { Bank, BankInput, PayAddress, WayOfPayment } from './relation/bank.js';
+export type { PostingRule, PostingRuleInput, PostingRuleLine, PostingRuleLineInput } from './relation/posting-rule.js';
+export {
+	type DimensionChange,
+	DimensionChangeSearch,
+	type DimensionChangeStatus,
+	defaultAddress,
+	defaultBank,
+	type PaymentCondition,
+	type Relation,
+	type RelationInput,
+	type RemittanceAdvice,
+	type RemittanceAdviceSendType,
+} from './relation/relation.js';
+export { RelationResource } from './relation/relation-resource.js';
 export { type JsonBody, type JsonBodyValue, JsonNumber, jsonNumber } from './rest/json-body.js';
 export { JsonReader } from './rest/json-reader.js';
 export { RestResponse } from './rest/rest-client.js';
@@ -257,9 +287,19 @@ export {
 export type { RateLimit } from './soap/rate-limit.js';
 export type { SoapPayload } from './soap/soap-client.js';
 export type { XmlElement, XmlValue } from './soap/xml.js';
+export type {
+	Supplier,
+	SupplierChanges,
+	SupplierFinancials,
+	SupplierFinancialsInput,
+	SupplierInput,
+	SupplierMeansOfPayment,
+} from './supplier/supplier.js';
+export { SupplierResource, type SupplierSummary } from './supplier/supplier-resource.js';
 export {
 	TransactionBlockedValueResource,
 	TransactionBlockedValueServiceFaultCode,
 } from './transaction-blocked-value/transaction-blocked-value-resource.js';
 export { Twinfield, type TwinfieldOptions } from './twinfield.js';
+export { isValidEmailAddress } from './values.js';
 export type { VatCodeReference, VatCodeType } from './vat-code/vat-code-reference.js';

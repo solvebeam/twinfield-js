@@ -1,8 +1,14 @@
-import { clearable, type DimensionBase, dimensionBaseFromXml } from '../dimension/dimension.js';
+import {
+	clearable,
+	type DimensionBase,
+	dimensionBaseFromXml,
+	periodFromXml,
+	periodXml,
+} from '../dimension/dimension.js';
 import { UnexpectedResponseError } from '../errors.js';
 import type { RowMapper } from '../finder/code-name-search.js';
 import type { CompanyReference, Organisation } from '../organisation.js';
-import { type Period, type PeriodInput, periodOf, toPeriod } from '../period/period.js';
+import type { Period, PeriodInput } from '../period/period.js';
 import type { XmlReader } from '../process-xml/xml-reader.js';
 import { element, elementWithAttributes, type XmlFragment } from '../soap/envelope.js';
 import { checkCode, checkMaxLength, checkVatCode, emptyToNull } from '../values.js';
@@ -221,24 +227,6 @@ export function generalLedgerAccountFromXml(
 	};
 }
 
-/** A period from a year and period element; Twinfield uses year 0 for "no limit". */
-function periodFromXml(dimension: XmlReader, yearElement: string, periodElement: string): Period | null {
-	const year = dimension.int(yearElement);
-
-	if (year === 0) {
-		return null;
-	}
-
-	try {
-		return periodOf(year, dimension.int(periodElement));
-	} catch (error) {
-		throw new UnexpectedResponseError(
-			`${dimension.path}/${yearElement} and ${periodElement} are no period: ${error instanceof Error ? error.message : String(error)}`,
-			{ cause: error },
-		);
-	}
-}
-
 function matchableFromXml(financials: XmlReader): boolean {
 	return financials.enum('matchtype', ['matchable', 'notmatchable']) === 'matchable';
 }
@@ -390,17 +378,6 @@ export function generalLedgerAccountXml(
 					groups.map((group) => element('group', group)),
 				),
 	);
-}
-
-/** `beginperiod` and `beginyear` (or `end…`); 0 for no limit. */
-function periodXml(prefix: 'begin' | 'end', period: PeriodInput | null | undefined): XmlFragment[] | undefined {
-	if (period === undefined) {
-		return undefined;
-	}
-
-	const { year, number } = period === null ? { year: 0, number: 0 } : toPeriod(period);
-
-	return [element(`${prefix}period`, String(number)), element(`${prefix}year`, String(year))];
 }
 
 function childValidationsXml(validations: readonly ChildValidation[]): XmlFragment {

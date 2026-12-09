@@ -3,6 +3,7 @@ import { UnexpectedResponseError } from '../errors.js';
 import { CodeNameSearch, type RowMapper } from '../finder/code-name-search.js';
 import { FinderType } from '../finder/finder-type.js';
 import type { CompanyReference, Organisation } from '../organisation.js';
+import { type Period, type PeriodInput, periodOf, toPeriod } from '../period/period.js';
 import { ProcessXmlError } from '../process-xml/process-xml.js';
 import type { XmlReader } from '../process-xml/xml-reader.js';
 import { element, elementWithAttributes, type XmlFragment } from '../soap/envelope.js';
@@ -219,4 +220,41 @@ export class DimensionRequests {
  */
 export function clearable(name: string, value: string | null | undefined): XmlFragment | undefined {
 	return value === undefined ? undefined : element(name, value ?? '');
+}
+
+/**
+ * A period from a year and period element; Twinfield uses year 0 for "no limit".
+ *
+ * @internal
+ */
+export function periodFromXml(dimension: XmlReader, yearElement: string, periodElement: string): Period | null {
+	const year = dimension.int(yearElement);
+
+	if (year === 0) {
+		return null;
+	}
+
+	try {
+		return periodOf(year, dimension.int(periodElement));
+	} catch (error) {
+		throw new UnexpectedResponseError(
+			`${dimension.path}/${yearElement} and ${periodElement} are no period: ${error instanceof Error ? error.message : String(error)}`,
+			{ cause: error },
+		);
+	}
+}
+
+/**
+ * `beginperiod` and `beginyear` (or `end…`); 0 for no limit.
+ *
+ * @internal
+ */
+export function periodXml(prefix: 'begin' | 'end', period: PeriodInput | null | undefined): XmlFragment[] | undefined {
+	if (period === undefined) {
+		return undefined;
+	}
+
+	const { year, number } = period === null ? { year: 0, number: 0 } : toPeriod(period);
+
+	return [element(`${prefix}period`, String(number)), element(`${prefix}year`, String(year))];
 }

@@ -8,6 +8,7 @@ import { buildCommandQueryEnvelope, type CommandQuery, commandQueryAction } from
 import { ResultReader } from './command-query/result-reader.js';
 import { CompanyError } from './company-error.js';
 import { CostCenterResource } from './cost-center/cost-center-resource.js';
+import { CustomerResource } from './customer/customer-resource.js';
 import { DeletedTransactionResource } from './deleted-transaction/deleted-transaction-resource.js';
 import { ElectronicBankStatementResource } from './electronic-bank-statement/electronic-bank-statement-resource.js';
 import { UnexpectedResponseError } from './errors.js';
@@ -26,6 +27,7 @@ import { element, type XmlFragment } from './soap/envelope.js';
 import type { RateLimit } from './soap/rate-limit.js';
 import { SoapClient, type SoapPayload } from './soap/soap-client.js';
 import { child, text } from './soap/xml.js';
+import { SupplierResource } from './supplier/supplier-resource.js';
 import { TransactionBlockedValueResource } from './transaction-blocked-value/transaction-blocked-value-resource.js';
 
 export interface TwinfieldOptions {
@@ -73,6 +75,10 @@ export class Twinfield {
 	readonly balanceSheetAccounts: GeneralLedgerAccountResource;
 	/** Profit and loss accounts (`PNL`) of the company: search, read, create, change and delete. */
 	readonly profitAndLossAccounts: GeneralLedgerAccountResource;
+	/** Customers (`DEB`) of the company, with their addresses, bank accounts and credit management. */
+	readonly customers: CustomerResource;
+	/** Suppliers (`CRD`) of the company, with their addresses and bank accounts. */
+	readonly suppliers: SupplierResource;
 	/** Cost centers (`KPL`) of the company: search, read, create, change and delete. */
 	readonly costCenters: CostCenterResource;
 	/** Projects (`PRJ`) of the company, with their time & expenses settings. */
@@ -116,6 +122,8 @@ export class Twinfield {
 		this.periods = new PeriodResource(this);
 		this.balanceSheetAccounts = new GeneralLedgerAccountResource(this, 'BAS');
 		this.profitAndLossAccounts = new GeneralLedgerAccountResource(this, 'PNL');
+		this.customers = new CustomerResource(this);
+		this.suppliers = new SupplierResource(this);
 		this.costCenters = new CostCenterResource(this);
 		this.projects = new ProjectResource(this);
 		this.activities = new ActivityResource(this);

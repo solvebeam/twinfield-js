@@ -288,3 +288,39 @@ await company.activities.delete('A002'); // 'deleted' | 'hidden'
   inherit; the complete `<projects>` element is always sent, so settings that are not set are inherited.
 - **Status `hide` reads as `'hidden'`**, the same word as the delete result.
 - **Projects and activities share one resource class**; they differ only in type and name length (80 and 40).
+
+# API design: phase 8 (customers and suppliers)
+
+## API
+
+```ts
+const company = twinfield.company('1000');
+
+await company.customers.create({
+	name: 'Example B.V.',
+	financials: { dueDays: 30, meansOfPayment: 'paymentfile', payCode: 'SEPANLDD' },
+	creditManagement: { creditLimit: '5000.00', sendReminder: 'email', reminderEmail: 'finance@example.com' },
+	addresses: [{ type: 'invoice', default: true, city: 'Amsterdam', country: 'NL' }],
+});
+await company.suppliers.update('2000', { financials: { meansOfPayment: 'cheques' } });
+for await (const change of company.customers.changes(new Date(Date.now() - 3_600_000))) console.log(change.id);
+```
+
+## Decisions
+
+- **Input mirrors the read model**: `financials` and `creditManagement` are nested objects in both, so
+  `update('1000', { financials: { dueDays: 14 } })` reads like the customer it changes. PHP's setters that set
+  several elements at once (`directDebit()`, `creditTransfer()`, `cheques()`) become `meansOfPayment`, from which the
+  SDK writes `payavailable`, and it clears the pay code for anything but a payment file.
+- **`update()` sends every current value**, like `edit()` in PHP, and merges nested objects one level deep. A list
+  you pass replaces the current one; an existing posting rule you leave out is sent with status `deleted`, as
+  Twinfield only deletes a rule that way.
+- **Addresses and bank accounts are sent whole**: a field you leave out is cleared, as in PHP. Existing ones keep
+  their `id`, so a read object can be passed back as input.
+- **A stored IBAN is sent as it is**: `update()` passes what Twinfield holds, which may no longer pass the check
+  digits; a new or changed IBAN is checked.
+- **Customers and suppliers share one `RelationResource`** with a small `RelationKind` (type, read, write, merge).
+- **Email addresses follow Twinfield's rules** (`isValidEmailAddress()`), not the RFCs. `eInvoicingEmail` is not
+  checked as one address: Twinfield keeps several there, separated by a comma.
+- **The REST changes take a moment with a time zone** (a `Date` or an ISO string with `Z` or an offset), so the
+  same call gives the same result on every machine.

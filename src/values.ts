@@ -91,3 +91,34 @@ export function checkMaxLength(what: string, value: string, max: number): string
 
 	return value;
 }
+
+const EMAIL_LOCAL_CHARACTER = "[A-Za-z0-9!#$%&'*+\\-/=?^_`{|}~]";
+const EMAIL_DOMAIN_LABEL = '[A-Za-z0-9_-]+';
+const EMAIL_ADDRESS = new RegExp(
+	`^${EMAIL_LOCAL_CHARACTER}(?:(?:${EMAIL_LOCAL_CHARACTER}|\\.)*${EMAIL_LOCAL_CHARACTER})?@${EMAIL_DOMAIN_LABEL}(?:\\.${EMAIL_DOMAIN_LABEL})*$`,
+);
+
+/**
+ * Whether Twinfield accepts this as one email address, e.g. of an address of a customer. Twinfield has its own rules,
+ * which differ from the RFCs: the local part takes letters, digits and ``! # $ % & ' * + - / = ? ^ _ ` { | } ~``, and
+ * a `.` that is not the first or last character; the domain takes letters, digits, `-` and `_`, separated by single
+ * dots. A quoted local part such as `"John Doe"@example.com` is refused. White space around it is allowed.
+ *
+ * @see https://developers.twinfield.com/documentation/api/types/guidelines#e-mail-address-validation
+ */
+export function isValidEmailAddress(email: string): boolean {
+	return EMAIL_ADDRESS.test(email.trim());
+}
+
+/**
+ * The email address without white space around it.
+ *
+ * @throws TypeError When Twinfield would refuse it, see {@link isValidEmailAddress}.
+ */
+export function toEmailAddress(email: string): string {
+	if (!isValidEmailAddress(email)) {
+		throw new TypeError(`"${email}" is not an email address.`);
+	}
+
+	return email.trim();
+}
