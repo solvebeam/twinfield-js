@@ -2,7 +2,7 @@ import { CompanyError } from '../company-error.js';
 import { UnexpectedResponseError } from '../errors.js';
 import type { Organisation } from '../organisation.js';
 import { ProcessXmlError, type ProcessXmlMessage, type ProcessXmlResult } from '../process-xml/process-xml.js';
-import { childElements, localName, type XmlNode } from '../process-xml/xml-node.js';
+import { containsNode, localName } from '../process-xml/xml-node.js';
 import type { XmlReader } from '../process-xml/xml-reader.js';
 import { element, elementWithAttributes, type XmlFragment } from '../soap/envelope.js';
 import type { Twinfield } from '../twinfield.js';
@@ -165,7 +165,7 @@ export class TransactionClient<TTransaction, TInput> {
 		const organisation = await this.#twinfield.organisation(signal);
 		const results = elements.map(
 			(transaction, index): SavedTransaction<TTransaction, TInput> | FailedTransaction<TInput> => {
-				const own = messages.filter((message) => contains(transaction.node, message.node));
+				const own = messages.filter((message) => containsNode(transaction.node, message.node));
 				const errors = own.filter((message) => message.type === 'error');
 				const warnings = own.filter((message) => message.type === 'warning');
 				const input = inputs[index] as TInput;
@@ -261,8 +261,4 @@ function checkNumber(number: number): number {
 	}
 
 	return number;
-}
-
-function contains(ancestor: XmlNode, node: XmlNode): boolean {
-	return ancestor === node || childElements(ancestor).some((child) => contains(child, node));
 }

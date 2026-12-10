@@ -50,6 +50,7 @@ import type { RateLimit } from './soap/rate-limit.js';
 import { SoapClient, type SoapPayload } from './soap/soap-client.js';
 import { SpreadTransactionResource } from './spread-transaction/spread-transaction-resource.js';
 import { SupplierResource } from './supplier/supplier-resource.js';
+import { TimeEntryResource } from './time-entry/time-entry-resource.js';
 import { TransactionBlockedValueResource } from './transaction-blocked-value/transaction-blocked-value-resource.js';
 import { UserResource } from './user/user-resource.js';
 import { VatCodeResource } from './vat-code/vat-code-resource.js';
@@ -135,6 +136,8 @@ export class Twinfield {
 	readonly rates: RateResource;
 	/** Users of the organisation: who may log in, with which role, and to which companies. */
 	readonly users: UserResource;
+	/** Time entries of Time & Expenses: the hours and quantities of a user on a date. */
+	readonly timeEntries: TimeEntryResource;
 	/** Bank books of the company: search, read, create and change. */
 	readonly bankBooks: BankBookResource;
 	/** Cash books of the company: search, read, create and change. */
@@ -210,6 +213,7 @@ export class Twinfield {
 		this.currencies = new CurrencyResource(this);
 		this.rates = new RateResource(this);
 		this.users = new UserResource(this);
+		this.timeEntries = new TimeEntryResource(this);
 		this.bankBooks = new BankBookResource(this);
 		this.cashBooks = new CashBookResource(this);
 		this.budgets = new BudgetResource(this);

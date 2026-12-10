@@ -39,6 +39,11 @@ export function childElements(node: XmlNode): XmlNode[] {
 }
 
 /** Serializes the element, without XML declaration. Text and attribute values are escaped. */
+/** Whether `node` is `ancestor` or one of its descendants. */
+export function containsNode(ancestor: XmlNode, node: XmlNode): boolean {
+	return ancestor === node || childElements(ancestor).some((child) => containsNode(child, node));
+}
+
 export function serializeXml(node: XmlNode): string {
 	const attributes = Object.entries(node.attributes)
 		.map(([name, value]) => ` ${name}="${escapeXml(value)}"`)

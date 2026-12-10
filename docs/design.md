@@ -802,3 +802,35 @@ await users.delete('JDOE', { reason: 'noLongerOperative', comment: 'Left the com
 - **A company is still needed**: Twinfield refuses user requests without one (error 359), so the resource throws
   `CompanyError` first, as PHP's `LogicException`.
 - **`XmlReader.nullableDateTimeAttribute()`** is new, for `account/@lastlogon`.
+
+# API design: phase 25 (time entries)
+
+## API
+
+```ts
+const timeEntries = twinfield.company('1000').timeEntries;
+
+const entry = await timeEntries.save({
+	type: 'direct',
+	user: 'JDOE',
+	date: '2026-11-10',
+	project: 'P0099',
+	activity: 'A010',
+	lines: [{ type: 'time', duration: 240, description: 'Deploy' }],
+});
+const result = await timeEntries.saveMany([monday, tuesday]);
+```
+
+## Decisions
+
+- **Plain inputs with a `type`**: PHP's immutable builder (`TimeEntryInput::direct(...)->time(240)`) becomes an
+  object with `type` and `lines`; each line has `type: 'time'` or `type: 'quantity'`. PHP's `direct()` signature
+  requires a project and an activity, so `direct` without them is refused at runtime. The checks are PHP's: codes,
+  a whole duration from 1, a quantity as a string of 0 or more with a dot, and at least one line. All inputs are
+  checked before anything is sent.
+- **`saveMany` follows the transactions**: the result has the shape of `SaveManyResult` (`saved` as discriminant,
+  `message` as a property), and an empty list gives an empty result without a request, where PHP throws.
+- **Readable types**: `DIRECT`, `INDIRECT` and `PERSONAL` are `direct`, `indirect` and `personal`.
+- **`containsNode()`** moved from the transaction client to `xml-node.ts`, so both find the messages of their own
+  element.
+- **Save only**: Twinfield has no read or delete for time entries on the XML web services, so neither has the SDK.

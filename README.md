@@ -9,7 +9,7 @@ are parsed with [fast-xml-parser](https://github.com/NaturalIntelligence/fast-xm
 dependency.
 
 > **Status: early.** This version covers authentication, offices, periods, bank and cash books, budget totals,
-> budget lines (REST), electronic bank statements, transactions, browse data, pay and collect, matching, VAT codes, VAT returns, articles, sales invoices, sales articles (REST), currencies, rates, users, deleted transactions, blocked values, the REST API, the company context, the Finder, the XML web services (ProcessXml) and the
+> budget lines (REST), electronic bank statements, transactions, browse data, pay and collect, matching, VAT codes, VAT returns, articles, sales invoices, sales articles (REST), currencies, rates, users, time entries, deleted transactions, blocked values, the REST API, the company context, the Finder, the XML web services (ProcessXml) and the
 > Command & Query web services. See [PORTING.md](PORTING.md) for what is ported and what is still to come.
 
 ## Install
@@ -845,6 +845,32 @@ await users.delete('JDOE', { reason: 'noLongerOperative', comment: 'Left the com
 Only the settings you give are sent; `null` clears one. `update()` sends the current settings with the changes.
 A new user can cost money: Twinfield charges per user, depending on the subscription and the role
 (`acceptExtraCost`).
+
+## Time entries
+
+```ts
+const timeEntries = twinfield.company('1000').timeEntries;
+
+const entry = await timeEntries.save({
+	type: 'direct', // or 'indirect', 'personal'
+	user: 'JDOE',
+	date: '2026-11-10',
+	project: 'P0099',
+	activity: 'A010',
+	lines: [
+		{ type: 'time', duration: 240, description: 'Deploy' },
+		{ type: 'quantity', quantity: '1.5', rate: 'KM', billable: false },
+	],
+});
+console.log(entry.timeLines[0]?.externalValue, entry.customer, entry.authoriser?.code);
+
+const result = await timeEntries.saveMany([monday, tuesday]);
+for (const failed of result.failed) console.log(failed.index, failed.message);
+```
+
+`save()` gives the entry back with the values, rates, customer and authoriser that Twinfield added. `saveMany()` sends
+all entries in one request; Twinfield saves the valid ones, and the result says per input which. The XML web services
+have no read or delete for time entries.
 
 ## Deleted transactions and blocked values
 

@@ -581,6 +581,20 @@ export type {
 	SupplierMeansOfPayment,
 } from './supplier/supplier.js';
 export { SupplierResource, type SupplierSummary } from './supplier/supplier-resource.js';
+export type {
+	QuantityLine,
+	TimeEntry,
+	TimeEntryRate,
+	TimeEntryType,
+	TimeLine,
+} from './time-entry/time-entry.js';
+export type { QuantityLineInput, TimeEntryInput, TimeLineInput } from './time-entry/time-entry-input.js';
+export {
+	type FailedTimeEntry,
+	type SavedTimeEntry,
+	type SaveManyTimeEntriesResult,
+	TimeEntryResource,
+} from './time-entry/time-entry-resource.js';
 export type { InvoiceTransactionBase, InvoiceTransactionInputBase } from './transaction/invoice-transaction.js';
 export { type OpenInvoice, OpenInvoiceSearch } from './transaction/open-invoice.js';
 export type {
