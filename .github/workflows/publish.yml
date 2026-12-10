@@ -1,0 +1,29 @@
+name: Publish
+
+# Publishes a GitHub release to npm, with provenance: npm shows that the package was built here, from the tagged
+# commit. Needs a trusted publisher for this workflow on npmjs.com (package settings), so no npm token is stored.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          cache: npm
+      - run: npm ci
+      - name: Version of the tag
+        run: test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
+      # prepublishOnly runs lint, typecheck, tests with coverage, build and the package checks.
+      - run: npm publish --provenance --access public
