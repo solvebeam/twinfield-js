@@ -86,6 +86,26 @@ describe('company context', () => {
 		expect(await twinfield.company('1000').companyId()).toBe('0f8fad5b-d9cb-469f-a165-70867728950e');
 	});
 
+	it('does not abort the shared GUID lookup when one caller aborts', async () => {
+		const { twinfield, requests } = client(xmlResponse(page1), xmlResponse(page2));
+		const controller = new AbortController();
+		const aborted = twinfield.company('1002').companyId(controller.signal);
+		const waiting = twinfield.company('1001').companyId();
+
+		controller.abort(new Error('Stop.'));
+
+		await expect(aborted).rejects.toThrow('Stop.');
+		expect(await waiting).toBe('7c9e6679-7425-40de-944b-e07fc1f90ae7');
+		expect(requests).toHaveLength(2);
+	});
+
+	it('refuses an aborted signal before the GUID lookup', async () => {
+		const { twinfield, requests } = client();
+
+		await expect(twinfield.company('1002').companyId(AbortSignal.abort(new Error('Stop.')))).rejects.toThrow('Stop.');
+		expect(requests).toHaveLength(0);
+	});
+
 	it('remembers a company GUID given to company()', async () => {
 		const { twinfield, requests } = client();
 

@@ -341,8 +341,11 @@ export class Twinfield {
 			return id;
 		}
 
+		signal?.throwIfAborted();
+
+		// Shared by all callers waiting for it, so it is not aborted with the signal of one of them.
 		shared.companyIdsLookup ??= this.withoutCompany()
-			.offices.list(signal)
+			.offices.list()
 			.then((offices) => {
 				for (const office of offices) {
 					shared.companyIds.set(office.code, office.companyId);
@@ -352,7 +355,7 @@ export class Twinfield {
 				shared.companyIdsLookup = undefined;
 			});
 
-		await shared.companyIdsLookup;
+		await untilAborted(shared.companyIdsLookup, signal);
 		id = shared.companyIds.get(code);
 
 		if (id === undefined) {
@@ -588,4 +591,29 @@ function queryString(query: Readonly<Record<string, RestQueryValue>>): string {
 
 	// URLSearchParams writes a space as `+`; Twinfield expects `%20`.
 	return parameters.toString().replaceAll('+', '%20');
+}
+
+/** Waits for `promise`, but rejects with the reason of `signal` as soon as it aborts. */
+async function untilAborted<T>(promise: Promise<T>, signal: AbortSignal | undefined): Promise<T> {
+	if (signal === undefined) {
+		return promise;
+	}
+
+	signal.throwIfAborted();
+
+	let onAbort: (() => void) | undefined;
+
+	try {
+		return await Promise.race([
+			promise,
+			new Promise<never>((_, reject) => {
+				onAbort = () => reject(signal.reason);
+				signal.addEventListener('abort', onAbort, { once: true });
+			}),
+		]);
+	} finally {
+		if (onAbort !== undefined) {
+			signal.removeEventListener('abort', onAbort);
+		}
+	}
 }
