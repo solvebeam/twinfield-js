@@ -57,6 +57,7 @@
 		"test": "vitest run",
 		"test:coverage": "vitest run --coverage",
 		"test:watch": "vitest",
+		"test:live": "vitest run --config vitest.live.config.ts",
 		"check:package": "publint --strict && attw --pack . --profile esm-only",
 		"smoke": "node scripts/smoke.mjs",
 		"prepublishOnly": "npm run lint && npm run typecheck && npm run test:coverage && npm run build && npm run check:package"

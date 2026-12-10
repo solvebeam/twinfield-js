@@ -88,6 +88,9 @@ values are in `credentials.json`), or `TWINFIELD_CLIENT_ID` and `TWINFIELD_CLIEN
 Workers. It is for scripts, tests and examples. In an application where users log in themselves, store each
 user's refresh token yourself, as described below.
 
+To check the SDK against your own administration, `npm run test:live` runs read-only tests on the live API with
+this login (`tests/live`). Set `TWINFIELD_COMPANY` to pick the company; without a login, the tests are skipped.
+
 ## Supported runtimes
 
 | Runtime            | Version                                                     |
