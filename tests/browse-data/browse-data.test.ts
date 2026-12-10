@@ -567,7 +567,7 @@ describe('browseDefinitions', () => {
 		await expect(twinfield.browseDefinitions.fields()).rejects.toThrow('does not contain valid XML');
 	});
 
-	const definitionFiles = import.meta.glob<string>('../fixtures/browse-definitions/*.xml', {
+	const definitionFiles = import.meta.glob<string>('/node_modules/@solvebeam/twinfield-browse-definitions/*.xml', {
 		query: '?raw',
 		import: 'default',
 		eager: true,
@@ -582,7 +582,7 @@ describe('browseDefinitions', () => {
 	});
 
 	it.each(Object.values(BrowseCode))('reads the definition of browse code %s', async (code) => {
-		const file = definitionFiles[`../fixtures/browse-definitions/${code}.xml`] ?? fail();
+		const file = definitionFiles[`/node_modules/@solvebeam/twinfield-browse-definitions/${code}.xml`] ?? fail();
 		const { twinfield } = client(processXmlResponse(file.replace(/^<\?xml[^>]*>\s*/, '')));
 		const definition = await twinfield.browseDefinitions.get(code);
 
@@ -592,7 +592,7 @@ describe('browseDefinitions', () => {
 	});
 
 	it('reads all browse fields', async () => {
-		const file = definitionFiles['../fixtures/browse-definitions/browsefields.xml'] ?? fail();
+		const file = definitionFiles['/node_modules/@solvebeam/twinfield-browse-definitions/browsefields.xml'] ?? fail();
 		const { twinfield } = client(processXmlResponse(file.replace(/^<\?xml[^>]*>\s*/, '')));
 
 		expect((await twinfield.browseDefinitions.fields()).length).toBeGreaterThan(100);

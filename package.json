@@ -68,6 +68,7 @@
 	"devDependencies": {
 		"@arethetypeswrong/cli": "^0.18.5",
 		"@biomejs/biome": "^2.6.10",
+		"@solvebeam/twinfield-browse-definitions": "^1.0.0",
 		"@solvebeam/twinfield-fixtures": "^1.0.0",
 		"@types/node": "^22.20.7",
 		"@vitest/coverage-v8": "^5.1.2",

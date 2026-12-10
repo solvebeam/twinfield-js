@@ -1095,7 +1095,9 @@ npm run smoke       # runs the build; also: bun scripts/smoke.mjs, deno run scri
 ```
 
 The tests read the recorded SOAP and REST responses from
-[`@solvebeam/twinfield-fixtures`](https://github.com/solvebeam/twinfield-fixtures), which twinfield-php also uses.
+[`@solvebeam/twinfield-fixtures`](https://github.com/solvebeam/twinfield-fixtures), and the browse definitions from
+[`@solvebeam/twinfield-browse-definitions`](https://github.com/solvebeam/twinfield-browse-definitions); twinfield-php
+uses both too.
 New fixtures are recorded and anonymized with twinfield-php, released in twinfield-fixtures, and then updated here.
 
 ## License
