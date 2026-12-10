@@ -9,7 +9,7 @@ are parsed with [fast-xml-parser](https://github.com/NaturalIntelligence/fast-xm
 dependency.
 
 > **Status: early.** This version covers authentication, offices, periods, bank and cash books, budget totals,
-> budget lines (REST), electronic bank statements, transactions, browse data, pay and collect, matching, deleted transactions, blocked values, the REST API, the company context, the Finder, the XML web services (ProcessXml) and the
+> budget lines (REST), electronic bank statements, transactions, browse data, pay and collect, matching, VAT codes, deleted transactions, blocked values, the REST API, the company context, the Finder, the XML web services (ProcessXml) and the
 > Command & Query web services. See [PORTING.md](PORTING.md) for what is ported and what is still to come.
 
 ## Install
@@ -568,6 +568,46 @@ for await (const event of matching.auditTrailSince('2026-11-01T00:00:00Z')) {
 
 A `TransactionLineReference` from browse data can be a line as it is. An unknown match number throws a
 `MatchNotFoundError`, other refusals a `MatchingError`.
+
+## VAT codes
+
+[VAT codes](https://developers.twinfield.com/documentation/api/master-data/vat/) with their percentages over time and
+the accounts the VAT is posted on:
+
+```ts
+import { vatCodeInput, vatOn, withNewVatPercentage } from '@solvebeam/twinfield';
+
+const vatCodes = twinfield.company('1000').vatCodes;
+
+for await (const summary of vatCodes.search().vatType('sales')) console.log(summary.code, summary.name);
+
+const vh = await vatCodes.get('VH');
+vatOn(vh, '100.00', '2026-03-15'); // '21.00', with the percentage of that date
+
+// A new rate from 1 January, with the accounts of the current one:
+await vatCodes.save(withNewVatPercentage(vatCodeInput(vh), { from: '2027-01-01', percentage: '22' }));
+
+await vatCodes.create({
+	code: 'VL',
+	name: 'BTW laag',
+	type: 'sales',
+	percentages: [
+		{
+			from: '2019-01-01',
+			percentage: '9',
+			accounts: [{ generalLedgerAccount: '1531', vatGroup: { country: 'NL', group: 'NL1B' } }],
+		},
+	],
+});
+await vatCodes.delete('VL'); // 'deleted', or 'hidden' when it is in use
+
+// The REST API: GUIDs, translations and invoice texts.
+const page = await vatCodes.searchDetails('V*').type('sales').orderByCode().get();
+```
+
+Percentages are strings without trailing zeros (`'21'`, `'5.5'`); `applyPercentage()` calculates exactly, rounded
+half away from zero to cents. Twinfield replaces all percentages on save, so send them all: `vatCodeInput()` gives
+them for a VAT code you read.
 
 ## Deleted transactions and blocked values
 

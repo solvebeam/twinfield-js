@@ -1,5 +1,6 @@
 import { UnexpectedResponseError } from '../errors.js';
 import type { CompanyReference, Organisation } from '../organisation.js';
+import type { VatCodeType } from '../vat-code/vat-code-reference.js';
 import type { FinderQuery } from './finder.js';
 import { FinderType } from './finder-type.js';
 
@@ -213,6 +214,11 @@ export class CodeNameSearch<T> implements AsyncIterable<T> {
 	 */
 	withMutualCompanies(): CodeNameSearch<T> {
 		return this.option('mutualoffices', '1');
+	}
+
+	/** Only purchase or sales VAT codes (Finder option `vattype`). VAT code searches only. */
+	vatType(type: VatCodeType): CodeNameSearch<T> {
+		return this.option('vattype', type);
 	}
 
 	/** Any other Finder option of the type, e.g. `option('group', 'GRP1')`. */

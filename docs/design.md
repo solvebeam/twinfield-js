@@ -571,3 +571,30 @@ for await (const event of matching.auditTrailSince('2026-11-01T00:00:00Z')) cons
   `logTimestamp` and skips the events it already gave, as PHP does. Timestamps stay strings in UTC.
 - **`undo()` reads the SOAP response with `ResultReader.fromSoapPayload()`**, as Pay & Collect does, for `xsi:nil`
   parameters.
+
+# API design: phase 17 (VAT codes)
+
+## API
+
+```ts
+const vatCodes = twinfield.company('1000').vatCodes;
+
+const vh = await vatCodes.get('VH');
+vatOn(vh, '100.00', '2026-03-15'); // '21.00'
+await vatCodes.save(withNewVatPercentage(vatCodeInput(vh), { from: '2027-01-01', percentage: '22' }));
+await vatCodes.update('VH', { name: 'BTW hoog' });
+const details = await vatCodes.searchDetails('V*').type('sales').get(); // REST
+```
+
+## Decisions
+
+- **Plain objects with functions** instead of PHP's methods: `vatPercentageOn()`, `latestVatPercentage()`,
+  `vatOn()`, `vatCodeInput()` (PHP's `edit()`) and `withNewVatPercentage()` (PHP's `newPercentageFrom()`).
+- **Percentages are normalised strings** (`'21'`, `'-100'`, at most 9 decimals) instead of a `Percentage` class;
+  `applyPercentage()` calculates with bigint and rounds half away from zero to cents, as PHP does.
+- **A VAT group is one `vatGroup` object** with country and group, or `null`: PHP's two nullable fields that must
+  both be set or both be empty.
+- **`update(code, changes)`** reads first and keeps what you leave out, as other resources do; `percentages`
+  replaces all of them, because Twinfield replaces them on save.
+- **The response has no office**: the company of a `VatCode` is the company of the request.
+- **`vatType()` is on `CodeNameSearch`**, the Finder helper that waited for `VatCodeType`.

@@ -539,4 +539,35 @@ export {
 } from './transaction-blocked-value/transaction-blocked-value-resource.js';
 export { Twinfield, type TwinfieldOptions } from './twinfield.js';
 export { isValidEmailAddress } from './values.js';
+export {
+	applyPercentage,
+	latestVatPercentage,
+	type NewVatPercentage,
+	toPercentage,
+	type VatAccount,
+	type VatAccountInput,
+	type VatAccountLineType,
+	type VatCode,
+	type VatCodeChanges,
+	type VatCodeInput,
+	type VatCodeStatus,
+	type VatCodeSummary,
+	type VatGroup,
+	type VatPercentage,
+	type VatPercentageInput,
+	vatCodeInput,
+	vatOn,
+	vatPercentageOn,
+	withNewVatPercentage,
+} from './vat-code/vat-code.js';
+export {
+	type VatAllocationRule,
+	type VatCodeDetails,
+	VatCodeDetailsSearch,
+	type VatCodeTranslation,
+	type VatRate,
+	vatRateOn,
+} from './vat-code/vat-code-details.js';
+export { VatCodeAlreadyExistsError, VatCodeNotFoundError } from './vat-code/vat-code-errors.js';
 export type { VatCodeReference, VatCodeType } from './vat-code/vat-code-reference.js';
+export { VatCodeResource } from './vat-code/vat-code-resource.js';

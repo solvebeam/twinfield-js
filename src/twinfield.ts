@@ -45,6 +45,7 @@ import { SoapClient, type SoapPayload } from './soap/soap-client.js';
 import { SpreadTransactionResource } from './spread-transaction/spread-transaction-resource.js';
 import { SupplierResource } from './supplier/supplier-resource.js';
 import { TransactionBlockedValueResource } from './transaction-blocked-value/transaction-blocked-value-resource.js';
+import { VatCodeResource } from './vat-code/vat-code-resource.js';
 
 export interface TwinfieldOptions {
 	/** Where access tokens come from, e.g. a {@link RefreshTokenProvider}. */
@@ -111,6 +112,8 @@ export class Twinfield {
 	readonly classicFixedAssets: ClassicFixedAssetResource;
 	/** Asset methods of the classic fixed assets module: search, read, create, change and delete. */
 	readonly classicAssetMethods: AssetMethodResource;
+	/** VAT codes of the company: `company('1000').vatCodes.get('VH')`. */
+	readonly vatCodes: VatCodeResource;
 	/** Bank books of the company: search, read, create and change. */
 	readonly bankBooks: BankBookResource;
 	/** Cash books of the company: search, read, create and change. */
@@ -178,6 +181,7 @@ export class Twinfield {
 		this.fixedAssets = new FixedAssetResource(this);
 		this.classicFixedAssets = new ClassicFixedAssetResource(this);
 		this.classicAssetMethods = new AssetMethodResource(this);
+		this.vatCodes = new VatCodeResource(this);
 		this.bankBooks = new BankBookResource(this);
 		this.cashBooks = new CashBookResource(this);
 		this.budgets = new BudgetResource(this);
