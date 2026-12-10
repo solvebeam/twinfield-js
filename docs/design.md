@@ -769,3 +769,36 @@ for await (const summary of rates.search().rateType('time')) console.log(summary
   gives the not-found error instead of creating a rate.
 - **`hide` is `hidden`**, as for articles; `delete()` returns `'deleted'` or `'hidden'`.
 - **`rateType()` is on `CodeNameSearch`**, the last Finder helper that waited for an enum of a later resource.
+
+# API design: phase 24 (users)
+
+## API
+
+```ts
+const users = twinfield.company('1000').users;
+
+const all = await users.list();
+const me = await users.current();
+await users.create({ code: 'JSMITH', name: 'Jane Smith', role: 'LVL1', culture: 'nl-NL', invite: true });
+await users.update('JDOE', { weekHours: 32, grantAccessTo: ['1002'] });
+await users.save({ ...userInput(await users.get('JDOE')), disabled: null });
+await users.delete('JDOE', { reason: 'noLongerOperative', comment: 'Left the company' });
+```
+
+## Decisions
+
+- **Plain inputs that send only what is set**: `UserInput` is an object instead of PHP's immutable builder; a field
+  left out is not sent and `null` sends an empty element, as in PHP. The checks run when the input is sent, with the
+  same rules (lengths, email addresses, quotas, week hours, `invite` needs `culture` and `role`, `demo` only for
+  `accountantCustomer`, no password expiry with single sign-on). `invite()`, `disable()` and `enable()` are
+  `invite: true`, `disabled: { from, until }` and `disabled: null`.
+- **`update(code, changes)` reads once and merges**, as the other resources do: it sends `userInput(user)` with the
+  changes. `grantAccessTo` and `revokeAccessTo` change the company list, and refuse a user with access to all
+  companies, as PHP does.
+- **Readable string unions**: wire values such as `accountantcustomer`, `NotInvited`, `0`/`1`/`2` for single sign-on
+  and `useonlyforcompanycreation` become `accountantCustomer`, `notInvited`, `disabled`/`enabled`/`required` and
+  `companyCreationOnly`, as `PaymentMethod` did.
+- **`delete(code, { reason, comment, signal })`** takes an options object instead of PHP's positional arguments.
+- **A company is still needed**: Twinfield refuses user requests without one (error 359), so the resource throws
+  `CompanyError` first, as PHP's `LogicException`.
+- **`XmlReader.nullableDateTimeAttribute()`** is new, for `account/@lastlogon`.

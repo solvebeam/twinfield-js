@@ -167,6 +167,23 @@ export class XmlReader {
 		return value;
 	}
 
+	/** A date and time `yyyymmddhhmmss` from an attribute, as `yyyy-mm-ddThh:mm:ss`, or `null` when it is empty. */
+	nullableDateTimeAttribute(name: string): string | null {
+		const value = this.attribute(name);
+
+		if (value === '') {
+			return null;
+		}
+
+		const dateTime = toIsoDateTime(value, 14);
+
+		if (dateTime === null) {
+			throw this.#invalidAttribute(name, 'a date and time yyyymmddhhmmss');
+		}
+
+		return dateTime;
+	}
+
 	intAttribute(name: string): number {
 		const value = this.attribute(name);
 

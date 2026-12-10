@@ -51,6 +51,7 @@ import { SoapClient, type SoapPayload } from './soap/soap-client.js';
 import { SpreadTransactionResource } from './spread-transaction/spread-transaction-resource.js';
 import { SupplierResource } from './supplier/supplier-resource.js';
 import { TransactionBlockedValueResource } from './transaction-blocked-value/transaction-blocked-value-resource.js';
+import { UserResource } from './user/user-resource.js';
 import { VatCodeResource } from './vat-code/vat-code-resource.js';
 
 export interface TwinfieldOptions {
@@ -132,6 +133,8 @@ export class Twinfield {
 	readonly currencies: CurrencyResource;
 	/** Rates of Time & Expenses: the price of an hour or a quantity per date range. */
 	readonly rates: RateResource;
+	/** Users of the organisation: who may log in, with which role, and to which companies. */
+	readonly users: UserResource;
 	/** Bank books of the company: search, read, create and change. */
 	readonly bankBooks: BankBookResource;
 	/** Cash books of the company: search, read, create and change. */
@@ -206,6 +209,7 @@ export class Twinfield {
 		this.salesArticles = new SalesArticleResource(this);
 		this.currencies = new CurrencyResource(this);
 		this.rates = new RateResource(this);
+		this.users = new UserResource(this);
 		this.bankBooks = new BankBookResource(this);
 		this.cashBooks = new CashBookResource(this);
 		this.budgets = new BudgetResource(this);

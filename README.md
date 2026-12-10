@@ -9,7 +9,7 @@ are parsed with [fast-xml-parser](https://github.com/NaturalIntelligence/fast-xm
 dependency.
 
 > **Status: early.** This version covers authentication, offices, periods, bank and cash books, budget totals,
-> budget lines (REST), electronic bank statements, transactions, browse data, pay and collect, matching, VAT codes, VAT returns, articles, sales invoices, sales articles (REST), currencies, rates, deleted transactions, blocked values, the REST API, the company context, the Finder, the XML web services (ProcessXml) and the
+> budget lines (REST), electronic bank statements, transactions, browse data, pay and collect, matching, VAT codes, VAT returns, articles, sales invoices, sales articles (REST), currencies, rates, users, deleted transactions, blocked values, the REST API, the company context, the Finder, the XML web services (ProcessXml) and the
 > Command & Query web services. See [PORTING.md](PORTING.md) for what is ported and what is still to come.
 
 ## Install
@@ -809,6 +809,42 @@ await rates.delete('KM'); // 'deleted', or 'hidden' when it is in use
 
 `update()` keeps the prices you leave out and saves the prices you read with their line ID, so Twinfield changes
 them instead of adding them again. Prices of a rate may not overlap.
+
+## Users
+
+[Users](https://developers.twinfield.com/documentation/api/master-data/users/) of the organisation: who may log in,
+with which role, and to which companies. Users belong to the organisation, but Twinfield needs a company in the
+request: any company works.
+
+```ts
+import { isUserDisabledAt, userHasAccessTo } from '@solvebeam/twinfield';
+
+const users = twinfield.company('1000').users;
+
+for (const summary of await users.list()) console.log(summary.code, summary.name);
+
+const me = await users.current(); // the user of the access token
+const jdoe = await users.get('JDOE');
+console.log(jdoe.role.name, userHasAccessTo(jdoe, '1001'), isUserDisabledAt(jdoe, '2026-12-10'));
+
+await users.create({
+	code: 'JSMITH',
+	name: 'Jane Smith',
+	email: 'jane.smith@example.com',
+	type: 'regular',
+	culture: 'nl-NL',
+	role: 'LVL1',
+	companies: ['1000', '1001'],
+	defaultCompany: '1000',
+	invite: true,
+});
+await users.update('JDOE', { weekHours: 32, grantAccessTo: ['1002'], disabled: { from: '2027-01-01' } });
+await users.delete('JDOE', { reason: 'noLongerOperative', comment: 'Left the company' }); // 'deleted' or 'hidden'
+```
+
+Only the settings you give are sent; `null` clears one. `update()` sends the current settings with the changes.
+A new user can cost money: Twinfield charges per user, depending on the subscription and the role
+(`acceptExtraCost`).
 
 ## Deleted transactions and blocked values
 

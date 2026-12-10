@@ -630,6 +630,34 @@ export {
 	TransactionBlockedValueServiceFaultCode,
 } from './transaction-blocked-value/transaction-blocked-value-resource.js';
 export { Twinfield, type TwinfieldOptions } from './twinfield.js';
+export {
+	type CompanyAccess,
+	type ExpenseDefaults,
+	type Federation,
+	type InvitationStatus,
+	isUserDisabledAt,
+	type SingleSignOn,
+	type SmsLogin,
+	type TemplateCompanyAccess,
+	type TimeSettings,
+	type User,
+	type UserAccount,
+	type UserCulture,
+	type UserRole,
+	type UserStatus,
+	type UserSummary,
+	type UserType,
+	userHasAccessTo,
+} from './user/user.js';
+export { UserAlreadyExistsError, UserNotFoundError } from './user/user-errors.js';
+export {
+	type CompanyInput,
+	type UserChanges,
+	type UserDeleteReason,
+	type UserInput,
+	userInput,
+} from './user/user-input.js';
+export { UserResource } from './user/user-resource.js';
 export { isValidEmailAddress } from './values.js';
 export {
 	applyPercentage,
