@@ -129,6 +129,8 @@ describe('JsonReader', () => {
 		int: 3,
 		big: 2 ** 60,
 		decimal: 121.1,
+		floatNoise: 0.1 + 0.2,
+		sixteenDigits: 1234567890123456,
 		negativeZero: -0,
 		exponent: 1e21,
 		amount: 12.5,
@@ -162,6 +164,9 @@ describe('JsonReader', () => {
 		expect(json.nullableInt('nothing')).toBeNull();
 		expect(json.decimal('decimal')).toBe('121.1');
 		expect(json.decimal('negativeZero')).toBe('0');
+		expect(json.decimal('floatNoise')).toBe('0.3');
+		expect(json.amount('floatNoise')).toBe('0.30');
+		expect(json.decimal('sixteenDigits')).toBe('1234567890123456');
 		expect(() => json.decimal('exponent')).toThrow('expected a number without exponent');
 		expect(() => json.decimal('text')).toThrow('expected a number');
 		expect(json.nullableDecimal('missing')).toBeNull();

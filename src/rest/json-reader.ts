@@ -136,8 +136,9 @@ export class JsonReader {
 	}
 
 	/**
-	 * A JSON number as an exact string, e.g. `21`, `121.1` or `-0.5`. JavaScript reads JSON numbers as doubles; the
-	 * shortest string of a double gives back every decimal with up to 15 digits, as Twinfield sends them.
+	 * A JSON number as an exact string, e.g. `21`, `121.1` or `-0.5`. JavaScript reads JSON numbers as doubles; like
+	 * twinfield-php, a fraction is rounded to 15 significant digits, which gives back every decimal with up to 15
+	 * digits, as Twinfield sends them, and drops float noise such as `0.30000000000000004`.
 	 */
 	decimal(name: string): string {
 		const value = this.#value(name);
@@ -146,7 +147,7 @@ export class JsonReader {
 			throw this.invalid(name, 'a number');
 		}
 
-		const text = Object.is(value, -0) ? '0' : String(value);
+		const text = Number.isInteger(value) ? String(value + 0) : String(Number(value.toPrecision(15)));
 
 		if (!/^-?\d+(\.\d+)?$/.test(text)) {
 			throw this.invalid(name, 'a number without exponent');
