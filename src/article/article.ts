@@ -2,6 +2,7 @@ import { UnexpectedResponseError } from '../errors.js';
 import type { CodeNameSummary } from '../finder/code-name-summary.js';
 import type { NamedReference } from '../office/office.js';
 import type { CompanyReference } from '../organisation.js';
+import { namedReference } from '../process-xml/named-reference.js';
 import type { XmlReader } from '../process-xml/xml-reader.js';
 import { element, elementWithAttributes, type XmlFragment } from '../soap/envelope.js';
 import type { PerformanceType } from '../transaction/transaction.js';
@@ -448,16 +449,4 @@ function subArticleFromXml(line: XmlReader): SubArticle {
 		status: line.enumAttribute('status', ['active', 'deleted']),
 		inUse: line.boolAttribute('inuse'),
 	};
-}
-
-/** `<freetext1 name="Bike lady" shortname="" dimensiontype="PNL">8050</freetext1>`. */
-function namedReference(element: XmlReader): NamedReference {
-	if (element.text() === '') {
-		throw element.invalid('a code');
-	}
-
-	const name = element.hasAttribute('name') ? element.attribute('name') : '';
-	const shortName = element.hasAttribute('shortname') ? element.attribute('shortname') : '';
-
-	return { code: element.text(), name: name === '' ? null : name, shortName: shortName === '' ? null : shortName };
 }

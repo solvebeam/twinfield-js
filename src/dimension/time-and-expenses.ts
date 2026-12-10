@@ -2,7 +2,7 @@ import { toXmlDate } from '../dates.js';
 import type { Organisation } from '../organisation.js';
 import type { XmlReader } from '../process-xml/xml-reader.js';
 import { element, elementWithAttributes, type XmlFragment } from '../soap/envelope.js';
-import { checkCode, checkMaxLength, checkVatCode, emptyToNull } from '../values.js';
+import { checkCode, checkMaxLength, checkVatCode, definedOnly, emptyToNull } from '../values.js';
 import { clearable, type DimensionBase, dimensionBaseFromXml } from './dimension.js';
 
 /**
@@ -244,11 +244,6 @@ export function mergeTimeAndExpensesDimension(
 		code: current.code,
 		name: changes.name ?? current.name,
 	};
-}
-
-/** Leaves out the properties that are `undefined`, so a spread does not overwrite a current value with them. */
-function definedOnly<T extends object>(changes: T): Partial<T> {
-	return Object.fromEntries(Object.entries(changes).filter(([, value]) => value !== undefined)) as Partial<T>;
 }
 
 /**

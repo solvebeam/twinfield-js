@@ -4,7 +4,6 @@ import type { Organisation } from '../organisation.js';
 import type { XmlReader } from '../process-xml/xml-reader.js';
 import {
 	balanceAccountXml,
-	definedOnly,
 	dueDaysXml,
 	emailAddress,
 	maxLength,
@@ -19,7 +18,7 @@ import {
 	vatCodeXml,
 } from '../relation/relation.js';
 import { element, type XmlFragment } from '../soap/envelope.js';
-import { checkMaxLength, emptyToNull, toAmount } from '../values.js';
+import { checkMaxLength, definedOnly, emptyToNull, toAmount } from '../values.js';
 
 /** How a customer pays (`financials/meansofpayment`): `paymentfile` is direct debit with a payment file. */
 export type CustomerMeansOfPayment = 'none' | 'paymentfile';

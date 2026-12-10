@@ -3,7 +3,6 @@ import type { Organisation } from '../organisation.js';
 import type { XmlReader } from '../process-xml/xml-reader.js';
 import {
 	balanceAccountXml,
-	definedOnly,
 	dueDaysXml,
 	maxLength,
 	mergeRelationChanges,
@@ -16,6 +15,7 @@ import {
 	vatCodeXml,
 } from '../relation/relation.js';
 import type { XmlFragment } from '../soap/envelope.js';
+import { definedOnly } from '../values.js';
 
 /**
  * How a supplier is paid (`financials/meansofpayment`): `none` (outside Twinfield), `paymentfile` (credit transfer

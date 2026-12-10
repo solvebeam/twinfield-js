@@ -13,7 +13,7 @@ import type { JsonReader } from '../rest/json-reader.js';
 import { RestSearch } from '../rest/rest-search.js';
 import { element, type XmlContent, type XmlFragment } from '../soap/envelope.js';
 import type { Twinfield } from '../twinfield.js';
-import { checkCode, checkMaxLength, checkVatCode, emptyToNull, toEmailAddress } from '../values.js';
+import { checkCode, checkMaxLength, checkVatCode, definedOnly, emptyToNull, toEmailAddress } from '../values.js';
 import { type Address, type AddressInput, addressFromXml, addressXml } from './address.js';
 import { type Bank, type BankInput, bankFromXml, bankXml } from './bank.js';
 import {
@@ -222,11 +222,6 @@ export function mergeRelationChanges<T extends RelationInput>(
 		.map((rule) => ({ ...postingRuleToInput(rule), deleted: true }));
 
 	return { ...merged, postingRules: [...changes.postingRules, ...deleted] };
-}
-
-/** Leaves out the properties that are `undefined`, so a spread does not overwrite a value with them. */
-export function definedOnly<T extends object>(changes: T): Partial<T> {
-	return Object.fromEntries(Object.entries(changes).filter(([, value]) => value !== undefined)) as Partial<T>;
 }
 
 /** Parts of the `<dimension>` request that differ between customers and suppliers. */

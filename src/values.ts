@@ -88,6 +88,11 @@ export function emptyToNull(value: string | null | undefined): string | null {
 	return value === undefined || value === '' ? null : value;
 }
 
+/** Leaves out the properties that are `undefined`, so a spread does not overwrite a current value with them. */
+export function definedOnly<T extends object>(changes: T): Partial<T> {
+	return Object.fromEntries(Object.entries(changes).filter(([, value]) => value !== undefined)) as Partial<T>;
+}
+
 /** An amount string with two decimals (see {@link toAmount}) in cents, to add amounts without floats. */
 export function amountToCents(amount: string): bigint {
 	const normalized = toAmount(amount);

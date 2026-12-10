@@ -1,6 +1,8 @@
 import { UnexpectedResponseError } from '../errors.js';
 import type { Organisation } from '../organisation.js';
+import { namedReference, nullableNamedReference } from '../process-xml/named-reference.js';
 import type { XmlReader } from '../process-xml/xml-reader.js';
+import { emptyToNull } from '../values.js';
 
 /**
  * A Twinfield office (company, administration) with all its settings, as Twinfield returns it.
@@ -530,7 +532,7 @@ function vatManagement(vat: XmlReader): VatManagement {
 		intermediary: vatContact(vat.child('int'), false),
 		seb: vatContact(vat.child('seb'), false),
 		// Only a name attribute: <taxgroup name="Fiscal unity Example">013</taxgroup>.
-		taxGroup: nullableNamedReference(vat.child('taxgroup'), false),
+		taxGroup: nullableNamedReference(vat.child('taxgroup')),
 		declarationTimeframe: vat.int('decltimeframe'),
 		startingQuarter: vat.int('startingquarter'),
 		icpTimeframe: vat.int('icptimeframe'),
@@ -636,26 +638,4 @@ function regional(regional: XmlReader): RegionalSettings {
 		thousandsSeparator: regional.string('thousandsep'),
 		decimalSeparator: regional.string('decimalsep'),
 	};
-}
-
-/** From an element with a code and `name` and `shortname` attributes. */
-function namedReference(element: XmlReader, hasShortName = true): NamedReference {
-	if (element.text() === '') {
-		throw element.invalid('a code');
-	}
-
-	return {
-		code: element.text(),
-		name: emptyToNull(element.attribute('name')),
-		shortName: hasShortName ? emptyToNull(element.attribute('shortname')) : null,
-	};
-}
-
-/** `null` for an empty element: the setting is not set, which is valid in Twinfield. */
-function nullableNamedReference(element: XmlReader, hasShortName = true): NamedReference | null {
-	return element.text() === '' ? null : namedReference(element, hasShortName);
-}
-
-function emptyToNull(value: string): string | null {
-	return value === '' ? null : value;
 }

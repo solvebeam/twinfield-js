@@ -260,7 +260,7 @@ describe('timeEntries.save', () => {
 			'an empty user',
 			'<user name="John Doe" shortname="John">JDOE</user>',
 			'<user/>',
-			'teqs/teq/header/user is empty.',
+			'teqs/teq/header/user is "", expected a code.',
 		],
 		[
 			'an invalid flag',

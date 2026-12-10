@@ -1,6 +1,7 @@
 import { UnexpectedResponseError } from '../errors.js';
 import type { NamedReference } from '../office/office.js';
 import type { CompanyReference, Organisation } from '../organisation.js';
+import { namedReference } from '../process-xml/named-reference.js';
 import type { XmlReader } from '../process-xml/xml-reader.js';
 import { toAmount, toUnitPrice } from '../values.js';
 
@@ -205,20 +206,6 @@ function unitPriceAttribute(element: XmlReader, name: string): string {
 	} catch {
 		throw new UnexpectedResponseError(`${element.path}/@${name} is "${value}", expected a price.`);
 	}
-}
-
-/** `<user name="John Doe" shortname="John">JDOE</user>`. */
-function namedReference(element: XmlReader): NamedReference {
-	const code = element.text();
-
-	if (code === '') {
-		throw new UnexpectedResponseError(`${element.path} is empty.`);
-	}
-
-	const name = element.node.attributes.name ?? '';
-	const shortName = element.node.attributes.shortname ?? '';
-
-	return { code, name: name === '' ? null : name, shortName: shortName === '' ? null : shortName };
 }
 
 /** A reference Twinfield may leave out or leave empty. */

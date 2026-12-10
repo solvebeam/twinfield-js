@@ -2,7 +2,9 @@ import { toDateTime } from '../dates.js';
 import { UnexpectedResponseError } from '../errors.js';
 import type { NamedReference } from '../office/office.js';
 import { type CompanyReference, type Organisation, sameOrganisation } from '../organisation.js';
+import { namedReference, nullableNamedReference } from '../process-xml/named-reference.js';
 import type { XmlReader } from '../process-xml/xml-reader.js';
+import { emptyToNull } from '../values.js';
 
 /** Status of a user. Deleting a user that is used in transactions hides it instead. */
 export type UserStatus = 'active' | 'deleted' | 'hidden';
@@ -344,26 +346,4 @@ function fromWire<T extends string>(element: XmlReader, values: Readonly<Record<
 	}
 
 	return match[0];
-}
-
-/** From an element with a code and `name` and `shortname` attributes. */
-function namedReference(element: XmlReader): NamedReference {
-	if (element.text() === '') {
-		throw element.invalid('a code');
-	}
-
-	return {
-		code: element.text(),
-		name: emptyToNull(element.attribute('name')),
-		shortName: element.hasAttribute('shortname') ? emptyToNull(element.attribute('shortname')) : null,
-	};
-}
-
-/** `null` for an empty element: the setting is not set. */
-function nullableNamedReference(element: XmlReader): NamedReference | null {
-	return element.text() === '' ? null : namedReference(element);
-}
-
-function emptyToNull(value: string): string | null {
-	return value === '' ? null : value;
 }
