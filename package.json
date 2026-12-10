@@ -43,7 +43,7 @@
 		"dist",
 		"src",
 		"README.md",
-		"PORTING.md",
+		"CHANGELOG.md",
 		"LICENSE"
 	],
 	"engines": {
