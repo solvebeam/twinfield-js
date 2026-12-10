@@ -1,7 +1,7 @@
+import cannotBeRegistered from '@solvebeam/twinfield-fixtures/soap/transaction-blocked-value-fault-cannot-be-registered.xml?raw';
+import processResponse from '@solvebeam/twinfield-fixtures/soap/transaction-blocked-value-process.xml?raw';
 import { describe, expect, it } from 'vitest';
 import { CompanyError, TransactionBlockedValueServiceFaultCode, Twinfield } from '../../src/index.js';
-import cannotBeRegistered from '../fixtures/soap/transaction-blocked-value-fault-cannot-be-registered.xml?raw';
-import processResponse from '../fixtures/soap/transaction-blocked-value-process.xml?raw';
 import { mockFetch, staticTokens, xmlResponse } from '../helpers.js';
 
 function client(...responses: Response[]) {

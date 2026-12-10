@@ -1,12 +1,12 @@
+import annual from '@solvebeam/twinfield-fixtures/rest/budgets-annual.json?raw';
+import getBudget from '@solvebeam/twinfield-fixtures/rest/budgets-get.json?raw';
+import line from '@solvebeam/twinfield-fixtures/rest/budgets-line.json?raw';
+import lines from '@solvebeam/twinfield-fixtures/rest/budgets-lines.json?raw';
+import list from '@solvebeam/twinfield-fixtures/rest/budgets-list.json?raw';
+import periods from '@solvebeam/twinfield-fixtures/rest/budgets-periods.json?raw';
+import defaultDistribution from '@solvebeam/twinfield-fixtures/rest/spreading-templates-default-distribution.json?raw';
 import { describe, expect, it } from 'vitest';
 import { NotFoundError, Twinfield } from '../../src/index.js';
-import annual from '../fixtures/rest/budgets-annual.json?raw';
-import getBudget from '../fixtures/rest/budgets-get.json?raw';
-import line from '../fixtures/rest/budgets-line.json?raw';
-import lines from '../fixtures/rest/budgets-lines.json?raw';
-import list from '../fixtures/rest/budgets-list.json?raw';
-import periods from '../fixtures/rest/budgets-periods.json?raw';
-import defaultDistribution from '../fixtures/rest/spreading-templates-default-distribution.json?raw';
 import { jsonResponse, mockFetch, organisation, staticTokens } from '../helpers.js';
 
 const COMPANY_ID = 'ffe2c8b3-e7f0-4793-a059-ffbfe3c154a9';

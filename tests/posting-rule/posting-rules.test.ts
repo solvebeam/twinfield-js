@@ -1,6 +1,6 @@
+import list from '@solvebeam/twinfield-fixtures/rest/posting-rules-list.json?raw';
 import { describe, expect, it } from 'vitest';
 import { Twinfield } from '../../src/index.js';
-import list from '../fixtures/rest/posting-rules-list.json?raw';
 import { mockFetch, organisation, staticTokens } from '../helpers.js';
 
 const COMPANY_ID = 'ffe2c8b3-e7f0-4793-a059-ffbfe3c154a9';

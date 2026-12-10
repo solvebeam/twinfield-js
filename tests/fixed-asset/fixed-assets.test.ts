@@ -1,13 +1,13 @@
+import actions from '@solvebeam/twinfield-fixtures/rest/fixed-assets-actions.json?raw';
+import actionsDisposed from '@solvebeam/twinfield-fixtures/rest/fixed-assets-actions-disposed.json?raw';
+import classesGet from '@solvebeam/twinfield-fixtures/rest/fixed-assets-classes-get.json?raw';
+import classesList from '@solvebeam/twinfield-fixtures/rest/fixed-assets-classes-list.json?raw';
+import getAsset from '@solvebeam/twinfield-fixtures/rest/fixed-assets-get.json?raw';
+import getDisposed from '@solvebeam/twinfield-fixtures/rest/fixed-assets-get-disposed.json?raw';
+import groupsGet from '@solvebeam/twinfield-fixtures/rest/fixed-assets-groups-get.json?raw';
+import list from '@solvebeam/twinfield-fixtures/rest/fixed-assets-list.json?raw';
 import { describe, expect, it } from 'vitest';
 import { NotFoundError, Twinfield, UnexpectedResponseError } from '../../src/index.js';
-import actions from '../fixtures/rest/fixed-assets-actions.json?raw';
-import actionsDisposed from '../fixtures/rest/fixed-assets-actions-disposed.json?raw';
-import classesGet from '../fixtures/rest/fixed-assets-classes-get.json?raw';
-import classesList from '../fixtures/rest/fixed-assets-classes-list.json?raw';
-import getAsset from '../fixtures/rest/fixed-assets-get.json?raw';
-import getDisposed from '../fixtures/rest/fixed-assets-get-disposed.json?raw';
-import groupsGet from '../fixtures/rest/fixed-assets-groups-get.json?raw';
-import list from '../fixtures/rest/fixed-assets-list.json?raw';
 import { mockFetch, organisation, staticTokens } from '../helpers.js';
 
 const COMPANY_ID = 'ffe2c8b3-e7f0-4793-a059-ffbfe3c154a9';

@@ -1,3 +1,6 @@
+import cultures from '@solvebeam/twinfield-fixtures/rest/sales-articles-cultures.json?raw';
+import getArticle from '@solvebeam/twinfield-fixtures/rest/sales-articles-get.json?raw';
+import list from '@solvebeam/twinfield-fixtures/rest/sales-articles-list.json?raw';
 import { describe, expect, it } from 'vitest';
 import {
 	NotFoundError,
@@ -8,9 +11,6 @@ import {
 	ValidationError,
 	VersionConflictError,
 } from '../../src/index.js';
-import cultures from '../fixtures/rest/sales-articles-cultures.json?raw';
-import getArticle from '../fixtures/rest/sales-articles-get.json?raw';
-import list from '../fixtures/rest/sales-articles-list.json?raw';
 import { mockFetch, organisation, staticTokens } from '../helpers.js';
 
 const COMPANY_ID = 'ffe2c8b3-e7f0-4793-a059-ffbfe3c154a9';

@@ -1,3 +1,15 @@
+import detailsGet from '@solvebeam/twinfield-fixtures/rest/vat-codes-get.json?raw';
+import detailsList from '@solvebeam/twinfield-fixtures/rest/vat-codes-list.json?raw';
+import finderVatCodes from '@solvebeam/twinfield-fixtures/soap/finder-vat-codes.xml?raw';
+import activate from '@solvebeam/twinfield-fixtures/soap/vat-activate.xml?raw';
+import deleted from '@solvebeam/twinfield-fixtures/soap/vat-delete.xml?raw';
+import deleteHidden from '@solvebeam/twinfield-fixtures/soap/vat-delete-hidden.xml?raw';
+import read from '@solvebeam/twinfield-fixtures/soap/vat-read.xml?raw';
+import notFound from '@solvebeam/twinfield-fixtures/soap/vat-read-not-found.xml?raw';
+import readReverseCharge from '@solvebeam/twinfield-fixtures/soap/vat-read-reverse-charge.xml?raw';
+import readWithoutGroup from '@solvebeam/twinfield-fixtures/soap/vat-read-without-group.xml?raw';
+import save from '@solvebeam/twinfield-fixtures/soap/vat-save.xml?raw';
+import saveError from '@solvebeam/twinfield-fixtures/soap/vat-save-error.xml?raw';
 import { describe, expect, it } from 'vitest';
 import {
 	applyPercentage,
@@ -17,18 +29,6 @@ import {
 	vatRateOn,
 	withNewVatPercentage,
 } from '../../src/index.js';
-import detailsGet from '../fixtures/rest/vat-codes-get.json?raw';
-import detailsList from '../fixtures/rest/vat-codes-list.json?raw';
-import finderVatCodes from '../fixtures/soap/finder-vat-codes.xml?raw';
-import activate from '../fixtures/soap/vat-activate.xml?raw';
-import deleted from '../fixtures/soap/vat-delete.xml?raw';
-import deleteHidden from '../fixtures/soap/vat-delete-hidden.xml?raw';
-import read from '../fixtures/soap/vat-read.xml?raw';
-import notFound from '../fixtures/soap/vat-read-not-found.xml?raw';
-import readReverseCharge from '../fixtures/soap/vat-read-reverse-charge.xml?raw';
-import readWithoutGroup from '../fixtures/soap/vat-read-without-group.xml?raw';
-import save from '../fixtures/soap/vat-save.xml?raw';
-import saveError from '../fixtures/soap/vat-save-error.xml?raw';
 import { mockFetch, organisation, processXmlRequest, staticTokens, xmlResponse } from '../helpers.js';
 
 const COMPANY_ID = 'ffe2c8b3-e7f0-4793-a059-ffbfe3c154a9';

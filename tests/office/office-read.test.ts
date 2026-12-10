@@ -1,3 +1,10 @@
+import faultNoCompany from '@solvebeam/twinfield-fixtures/soap/office-fault-no-company.xml?raw';
+import officeRead from '@solvebeam/twinfield-fixtures/soap/office-read.xml?raw';
+import readError from '@solvebeam/twinfield-fixtures/soap/office-read-error.xml?raw';
+import invalidBoolean from '@solvebeam/twinfield-fixtures/soap/office-read-invalid-boolean.xml?raw';
+import minimal from '@solvebeam/twinfield-fixtures/soap/office-read-minimal.xml?raw';
+import notFound from '@solvebeam/twinfield-fixtures/soap/office-read-not-found.xml?raw';
+import unknownType from '@solvebeam/twinfield-fixtures/soap/office-read-unknown-type.xml?raw';
 import { describe, expect, it } from 'vitest';
 import {
 	ClassicServiceFaultError,
@@ -8,13 +15,6 @@ import {
 	Twinfield,
 	UnexpectedResponseError,
 } from '../../src/index.js';
-import faultNoCompany from '../fixtures/soap/office-fault-no-company.xml?raw';
-import officeRead from '../fixtures/soap/office-read.xml?raw';
-import readError from '../fixtures/soap/office-read-error.xml?raw';
-import invalidBoolean from '../fixtures/soap/office-read-invalid-boolean.xml?raw';
-import minimal from '../fixtures/soap/office-read-minimal.xml?raw';
-import notFound from '../fixtures/soap/office-read-not-found.xml?raw';
-import unknownType from '../fixtures/soap/office-read-unknown-type.xml?raw';
 import { mockFetch, organisation, staticTokens, xmlResponse } from '../helpers.js';
 
 function client(...responses: Response[]) {

@@ -1,6 +1,6 @@
+import psd2 from '@solvebeam/twinfield-fixtures/rest/bank-feeds-psd2.json?raw';
 import { describe, expect, it } from 'vitest';
 import { Twinfield, UnexpectedResponseError } from '../../src/index.js';
-import psd2 from '../fixtures/rest/bank-feeds-psd2.json?raw';
 import { mockFetch, organisation, staticTokens } from '../helpers.js';
 
 const COMPANY_ID = 'ffe2c8b3-e7f0-4793-a059-ffbfe3c154a9';

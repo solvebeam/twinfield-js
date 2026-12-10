@@ -1,3 +1,12 @@
+import finderRates from '@solvebeam/twinfield-fixtures/soap/finder-rates.xml?raw';
+import activate from '@solvebeam/twinfield-fixtures/soap/rate-activate.xml?raw';
+import deleted from '@solvebeam/twinfield-fixtures/soap/rate-delete.xml?raw';
+import deleteHidden from '@solvebeam/twinfield-fixtures/soap/rate-delete-hidden.xml?raw';
+import read from '@solvebeam/twinfield-fixtures/soap/rate-read.xml?raw';
+import notFound from '@solvebeam/twinfield-fixtures/soap/rate-read-not-found.xml?raw';
+import readQuantity from '@solvebeam/twinfield-fixtures/soap/rate-read-quantity.xml?raw';
+import save from '@solvebeam/twinfield-fixtures/soap/rate-save.xml?raw';
+import saveError from '@solvebeam/twinfield-fixtures/soap/rate-save-error.xml?raw';
 import { describe, expect, it } from 'vitest';
 import {
 	CompanyError,
@@ -12,15 +21,6 @@ import {
 	Twinfield,
 	UnexpectedResponseError,
 } from '../../src/index.js';
-import finderRates from '../fixtures/soap/finder-rates.xml?raw';
-import activate from '../fixtures/soap/rate-activate.xml?raw';
-import deleted from '../fixtures/soap/rate-delete.xml?raw';
-import deleteHidden from '../fixtures/soap/rate-delete-hidden.xml?raw';
-import read from '../fixtures/soap/rate-read.xml?raw';
-import notFound from '../fixtures/soap/rate-read-not-found.xml?raw';
-import readQuantity from '../fixtures/soap/rate-read-quantity.xml?raw';
-import save from '../fixtures/soap/rate-save.xml?raw';
-import saveError from '../fixtures/soap/rate-save-error.xml?raw';
 import { mockFetch, organisation, processXmlRequest, staticTokens, xmlResponse } from '../helpers.js';
 
 function client(...responses: Response[]) {

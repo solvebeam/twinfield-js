@@ -1,7 +1,7 @@
+import getAccount from '@solvebeam/twinfield-fixtures/rest/ledger-accounts-get.json?raw';
+import list from '@solvebeam/twinfield-fixtures/rest/ledger-accounts-list.json?raw';
 import { describe, expect, it } from 'vitest';
 import { NotFoundError, Twinfield, UnexpectedResponseError } from '../../src/index.js';
-import getAccount from '../fixtures/rest/ledger-accounts-get.json?raw';
-import list from '../fixtures/rest/ledger-accounts-list.json?raw';
 import { mockFetch, organisation, staticTokens } from '../helpers.js';
 
 const COMPANY_ID = 'ffe2c8b3-e7f0-4793-a059-ffbfe3c154a9';

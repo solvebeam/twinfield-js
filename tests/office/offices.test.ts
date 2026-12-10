@@ -1,10 +1,10 @@
+import finderError from '@solvebeam/twinfield-fixtures/soap/finder-error-option-not-allowed.xml?raw';
+import missingId from '@solvebeam/twinfield-fixtures/soap/finder-offices-with-id-missing-id.xml?raw';
+import page1 from '@solvebeam/twinfield-fixtures/soap/finder-offices-with-id-page-1.xml?raw';
+import page2 from '@solvebeam/twinfield-fixtures/soap/finder-offices-with-id-page-2.xml?raw';
+import withoutId from '@solvebeam/twinfield-fixtures/soap/finder-offices-without-id.xml?raw';
 import { describe, expect, it } from 'vitest';
 import { FinderError, FinderType, Twinfield, UnexpectedResponseError } from '../../src/index.js';
-import finderError from '../fixtures/soap/finder-error-option-not-allowed.xml?raw';
-import missingId from '../fixtures/soap/finder-offices-with-id-missing-id.xml?raw';
-import page1 from '../fixtures/soap/finder-offices-with-id-page-1.xml?raw';
-import page2 from '../fixtures/soap/finder-offices-with-id-page-2.xml?raw';
-import withoutId from '../fixtures/soap/finder-offices-without-id.xml?raw';
 import { mockFetch, organisation, staticTokens, xmlResponse } from '../helpers.js';
 
 function client(...responses: Response[]) {

@@ -1,3 +1,16 @@
+import deleted from '@solvebeam/twinfield-fixtures/soap/currency-delete.xml?raw';
+import deleteStillActive from '@solvebeam/twinfield-fixtures/soap/currency-delete-still-active.xml?raw';
+import read from '@solvebeam/twinfield-fixtures/soap/currency-read.xml?raw';
+import readGbp from '@solvebeam/twinfield-fixtures/soap/currency-read-gbp.xml?raw';
+import readInvalidRate from '@solvebeam/twinfield-fixtures/soap/currency-read-invalid-rate.xml?raw';
+import readNoRates from '@solvebeam/twinfield-fixtures/soap/currency-read-no-rates.xml?raw';
+import readUnknownStatus from '@solvebeam/twinfield-fixtures/soap/currency-read-unknown-status.xml?raw';
+import readWrapped from '@solvebeam/twinfield-fixtures/soap/currency-read-wrapped.xml?raw';
+import save from '@solvebeam/twinfield-fixtures/soap/currency-save.xml?raw';
+import saveError from '@solvebeam/twinfield-fixtures/soap/currency-save-error.xml?raw';
+import finder from '@solvebeam/twinfield-fixtures/soap/finder-currencies.xml?raw';
+import finderUsd from '@solvebeam/twinfield-fixtures/soap/finder-currencies-usd.xml?raw';
+import finderUsdt from '@solvebeam/twinfield-fixtures/soap/finder-currencies-usdt.xml?raw';
 import { describe, expect, it } from 'vitest';
 import {
 	CompanyError,
@@ -13,19 +26,6 @@ import {
 	toExchangeRate,
 	UnexpectedResponseError,
 } from '../../src/index.js';
-import deleted from '../fixtures/soap/currency-delete.xml?raw';
-import deleteStillActive from '../fixtures/soap/currency-delete-still-active.xml?raw';
-import read from '../fixtures/soap/currency-read.xml?raw';
-import readGbp from '../fixtures/soap/currency-read-gbp.xml?raw';
-import readInvalidRate from '../fixtures/soap/currency-read-invalid-rate.xml?raw';
-import readNoRates from '../fixtures/soap/currency-read-no-rates.xml?raw';
-import readUnknownStatus from '../fixtures/soap/currency-read-unknown-status.xml?raw';
-import readWrapped from '../fixtures/soap/currency-read-wrapped.xml?raw';
-import save from '../fixtures/soap/currency-save.xml?raw';
-import saveError from '../fixtures/soap/currency-save-error.xml?raw';
-import finder from '../fixtures/soap/finder-currencies.xml?raw';
-import finderUsd from '../fixtures/soap/finder-currencies-usd.xml?raw';
-import finderUsdt from '../fixtures/soap/finder-currencies-usdt.xml?raw';
 import { mockFetch, organisation, processXmlRequest, staticTokens, xmlResponse } from '../helpers.js';
 
 function client(...responses: Response[]) {

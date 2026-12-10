@@ -1,3 +1,7 @@
+import listOffices from '@solvebeam/twinfield-fixtures/soap/processxml-list-offices.xml?raw';
+import missingResult from '@solvebeam/twinfield-fixtures/soap/processxml-missing-result.xml?raw';
+import noResultElement from '@solvebeam/twinfield-fixtures/soap/processxml-no-result-element.xml?raw';
+import transactionsError from '@solvebeam/twinfield-fixtures/soap/processxml-transactions-error.xml?raw';
 import { describe, expect, it } from 'vitest';
 import {
 	element,
@@ -9,10 +13,6 @@ import {
 } from '../../src/index.js';
 import { normalizeProcessXmlRequest } from '../../src/process-xml/process-xml.js';
 import { parseXmlDocument, textContent } from '../../src/process-xml/xml-node.js';
-import listOffices from '../fixtures/soap/processxml-list-offices.xml?raw';
-import missingResult from '../fixtures/soap/processxml-missing-result.xml?raw';
-import noResultElement from '../fixtures/soap/processxml-no-result-element.xml?raw';
-import transactionsError from '../fixtures/soap/processxml-transactions-error.xml?raw';
 import { mockFetch, staticTokens, xmlResponse } from '../helpers.js';
 
 function client(...responses: Response[]) {

@@ -1,3 +1,11 @@
+import alreadyExists from '@solvebeam/twinfield-fixtures/soap/cashbook-fault-already-exists.xml?raw';
+import mayNotBeChanged from '@solvebeam/twinfield-fixtures/soap/cashbook-fault-general-ledger-account-may-not-be-changed.xml?raw';
+import notFound from '@solvebeam/twinfield-fixtures/soap/cashbook-fault-not-found.xml?raw';
+import getResponse from '@solvebeam/twinfield-fixtures/soap/cashbook-get.xml?raw';
+import getDefault from '@solvebeam/twinfield-fixtures/soap/cashbook-get-default.xml?raw';
+import missingName from '@solvebeam/twinfield-fixtures/soap/cashbook-get-missing-name.xml?raw';
+import processResponse from '@solvebeam/twinfield-fixtures/soap/cashbook-process.xml?raw';
+import finderCashBooks from '@solvebeam/twinfield-fixtures/soap/finder-cash-books.xml?raw';
 import { describe, expect, it } from 'vitest';
 import {
 	CashBookAlreadyExistsError,
@@ -5,14 +13,6 @@ import {
 	CashBookServiceFaultCode,
 	Twinfield,
 } from '../../src/index.js';
-import alreadyExists from '../fixtures/soap/cashbook-fault-already-exists.xml?raw';
-import mayNotBeChanged from '../fixtures/soap/cashbook-fault-general-ledger-account-may-not-be-changed.xml?raw';
-import notFound from '../fixtures/soap/cashbook-fault-not-found.xml?raw';
-import getResponse from '../fixtures/soap/cashbook-get.xml?raw';
-import getDefault from '../fixtures/soap/cashbook-get-default.xml?raw';
-import missingName from '../fixtures/soap/cashbook-get-missing-name.xml?raw';
-import processResponse from '../fixtures/soap/cashbook-process.xml?raw';
-import finderCashBooks from '../fixtures/soap/finder-cash-books.xml?raw';
 import { mockFetch, organisation, staticTokens, xmlResponse } from '../helpers.js';
 
 function client(...responses: Response[]) {

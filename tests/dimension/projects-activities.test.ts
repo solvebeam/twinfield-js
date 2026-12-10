@@ -1,20 +1,20 @@
+import activityActivate from '@solvebeam/twinfield-fixtures/soap/activity-activate.xml?raw';
+import activityDelete from '@solvebeam/twinfield-fixtures/soap/activity-delete.xml?raw';
+import activityRead from '@solvebeam/twinfield-fixtures/soap/activity-read.xml?raw';
+import activityInherited from '@solvebeam/twinfield-fixtures/soap/activity-read-inherited.xml?raw';
+import invalidChangeMode from '@solvebeam/twinfield-fixtures/soap/activity-read-invalid-change-mode.xml?raw';
+import activityNotFound from '@solvebeam/twinfield-fixtures/soap/activity-read-not-found.xml?raw';
+import activitySave from '@solvebeam/twinfield-fixtures/soap/activity-save.xml?raw';
+import activitySaveError from '@solvebeam/twinfield-fixtures/soap/activity-save-error.xml?raw';
+import finderActivities from '@solvebeam/twinfield-fixtures/soap/finder-activities.xml?raw';
+import finderProjects from '@solvebeam/twinfield-fixtures/soap/finder-projects.xml?raw';
+import projectRead from '@solvebeam/twinfield-fixtures/soap/project-read.xml?raw';
+import projectInherited from '@solvebeam/twinfield-fixtures/soap/project-read-inherited.xml?raw';
+import invalidCode from '@solvebeam/twinfield-fixtures/soap/project-read-invalid-code.xml?raw';
+import projectNotFound from '@solvebeam/twinfield-fixtures/soap/project-read-not-found.xml?raw';
+import projectSave from '@solvebeam/twinfield-fixtures/soap/project-save.xml?raw';
 import { describe, expect, it } from 'vitest';
 import { DimensionNotFoundError, ProcessXmlError, Twinfield, UnexpectedResponseError } from '../../src/index.js';
-import activityActivate from '../fixtures/soap/activity-activate.xml?raw';
-import activityDelete from '../fixtures/soap/activity-delete.xml?raw';
-import activityRead from '../fixtures/soap/activity-read.xml?raw';
-import activityInherited from '../fixtures/soap/activity-read-inherited.xml?raw';
-import invalidChangeMode from '../fixtures/soap/activity-read-invalid-change-mode.xml?raw';
-import activityNotFound from '../fixtures/soap/activity-read-not-found.xml?raw';
-import activitySave from '../fixtures/soap/activity-save.xml?raw';
-import activitySaveError from '../fixtures/soap/activity-save-error.xml?raw';
-import finderActivities from '../fixtures/soap/finder-activities.xml?raw';
-import finderProjects from '../fixtures/soap/finder-projects.xml?raw';
-import projectRead from '../fixtures/soap/project-read.xml?raw';
-import projectInherited from '../fixtures/soap/project-read-inherited.xml?raw';
-import invalidCode from '../fixtures/soap/project-read-invalid-code.xml?raw';
-import projectNotFound from '../fixtures/soap/project-read-not-found.xml?raw';
-import projectSave from '../fixtures/soap/project-save.xml?raw';
 import { mockFetch, organisation, processXmlRequest, staticTokens, xmlResponse } from '../helpers.js';
 
 function client(...responses: Response[]) {

@@ -1,3 +1,17 @@
+import bind from '@solvebeam/twinfield-fixtures/soap/hierarchies-bind.xml?raw';
+import bindNotUnique from '@solvebeam/twinfield-fixtures/soap/hierarchies-bind-not-unique.xml?raw';
+import deleted from '@solvebeam/twinfield-fixtures/soap/hierarchies-delete.xml?raw';
+import deleteNotAllowed from '@solvebeam/twinfield-fixtures/soap/hierarchies-delete-not-allowed.xml?raw';
+import get from '@solvebeam/twinfield-fixtures/soap/hierarchies-get.xml?raw';
+import getInvalidBalanceType from '@solvebeam/twinfield-fixtures/soap/hierarchies-get-invalid-balance-type.xml?raw';
+import getUnknown from '@solvebeam/twinfield-fixtures/soap/hierarchies-get-unknown.xml?raw';
+import hide from '@solvebeam/twinfield-fixtures/soap/hierarchies-hide.xml?raw';
+import save from '@solvebeam/twinfield-fixtures/soap/hierarchies-save.xml?raw';
+import saveNodeError from '@solvebeam/twinfield-fixtures/soap/hierarchies-save-node-error.xml?raw';
+import saveTouched from '@solvebeam/twinfield-fixtures/soap/hierarchies-save-touched.xml?raw';
+import search from '@solvebeam/twinfield-fixtures/soap/hierarchies-search.xml?raw';
+import searchNodes from '@solvebeam/twinfield-fixtures/soap/hierarchies-search-nodes.xml?raw';
+import unbind from '@solvebeam/twinfield-fixtures/soap/hierarchies-unbind.xml?raw';
 import { describe, expect, it } from 'vitest';
 import {
 	addHierarchyNode,
@@ -17,20 +31,6 @@ import {
 	Twinfield,
 	UnexpectedResponseError,
 } from '../../src/index.js';
-import bind from '../fixtures/soap/hierarchies-bind.xml?raw';
-import bindNotUnique from '../fixtures/soap/hierarchies-bind-not-unique.xml?raw';
-import deleted from '../fixtures/soap/hierarchies-delete.xml?raw';
-import deleteNotAllowed from '../fixtures/soap/hierarchies-delete-not-allowed.xml?raw';
-import get from '../fixtures/soap/hierarchies-get.xml?raw';
-import getInvalidBalanceType from '../fixtures/soap/hierarchies-get-invalid-balance-type.xml?raw';
-import getUnknown from '../fixtures/soap/hierarchies-get-unknown.xml?raw';
-import hide from '../fixtures/soap/hierarchies-hide.xml?raw';
-import save from '../fixtures/soap/hierarchies-save.xml?raw';
-import saveNodeError from '../fixtures/soap/hierarchies-save-node-error.xml?raw';
-import saveTouched from '../fixtures/soap/hierarchies-save-touched.xml?raw';
-import search from '../fixtures/soap/hierarchies-search.xml?raw';
-import searchNodes from '../fixtures/soap/hierarchies-search-nodes.xml?raw';
-import unbind from '../fixtures/soap/hierarchies-unbind.xml?raw';
 import { mockFetch, organisation, staticTokens, xmlResponse } from '../helpers.js';
 
 function client(...responses: Response[]) {

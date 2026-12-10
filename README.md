@@ -1094,6 +1094,10 @@ npm run check:package   # publint and attw: are the exports and types right for 
 npm run smoke       # runs the build; also: bun scripts/smoke.mjs, deno run scripts/smoke.mjs
 ```
 
+The tests read the recorded SOAP and REST responses from
+[`@solvebeam/twinfield-fixtures`](https://github.com/solvebeam/twinfield-fixtures), which twinfield-php also uses.
+New fixtures are recorded and anonymized with twinfield-php, released in twinfield-fixtures, and then updated here.
+
 ## License
 
 MIT

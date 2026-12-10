@@ -1,3 +1,16 @@
+import finderFixedAssets from '@solvebeam/twinfield-fixtures/soap/finder-fixed-assets.xml?raw';
+import activate from '@solvebeam/twinfield-fixtures/soap/fixed-asset-activate.xml?raw';
+import deleted from '@solvebeam/twinfield-fixtures/soap/fixed-asset-delete.xml?raw';
+import deleteHidden from '@solvebeam/twinfield-fixtures/soap/fixed-asset-delete-hidden.xml?raw';
+import read from '@solvebeam/twinfield-fixtures/soap/fixed-asset-read.xml?raw';
+import notFound from '@solvebeam/twinfield-fixtures/soap/fixed-asset-read-not-found.xml?raw';
+import readSold from '@solvebeam/twinfield-fixtures/soap/fixed-asset-read-sold.xml?raw';
+import readToBeActivated from '@solvebeam/twinfield-fixtures/soap/fixed-asset-read-to-be-activated.xml?raw';
+import readUnknownStatus from '@solvebeam/twinfield-fixtures/soap/fixed-asset-read-unknown-status.xml?raw';
+import readWithoutMethod from '@solvebeam/twinfield-fixtures/soap/fixed-asset-read-without-method.xml?raw';
+import readWrongType from '@solvebeam/twinfield-fixtures/soap/fixed-asset-read-wrong-type.xml?raw';
+import save from '@solvebeam/twinfield-fixtures/soap/fixed-asset-save.xml?raw';
+import saveError from '@solvebeam/twinfield-fixtures/soap/fixed-asset-save-error.xml?raw';
 import { describe, expect, it } from 'vitest';
 import {
 	ClassicFixedAssetLockedError,
@@ -8,19 +21,6 @@ import {
 	Twinfield,
 	UnexpectedResponseError,
 } from '../../src/index.js';
-import finderFixedAssets from '../fixtures/soap/finder-fixed-assets.xml?raw';
-import activate from '../fixtures/soap/fixed-asset-activate.xml?raw';
-import deleted from '../fixtures/soap/fixed-asset-delete.xml?raw';
-import deleteHidden from '../fixtures/soap/fixed-asset-delete-hidden.xml?raw';
-import read from '../fixtures/soap/fixed-asset-read.xml?raw';
-import notFound from '../fixtures/soap/fixed-asset-read-not-found.xml?raw';
-import readSold from '../fixtures/soap/fixed-asset-read-sold.xml?raw';
-import readToBeActivated from '../fixtures/soap/fixed-asset-read-to-be-activated.xml?raw';
-import readUnknownStatus from '../fixtures/soap/fixed-asset-read-unknown-status.xml?raw';
-import readWithoutMethod from '../fixtures/soap/fixed-asset-read-without-method.xml?raw';
-import readWrongType from '../fixtures/soap/fixed-asset-read-wrong-type.xml?raw';
-import save from '../fixtures/soap/fixed-asset-save.xml?raw';
-import saveError from '../fixtures/soap/fixed-asset-save-error.xml?raw';
 import { mockFetch, organisation, processXmlRequest, staticTokens, xmlResponse } from '../helpers.js';
 
 function client(...responses: Response[]) {

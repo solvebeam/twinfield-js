@@ -1,3 +1,10 @@
+import auditTrail from '@solvebeam/twinfield-fixtures/rest/matching-audit-trail.json?raw';
+import match from '@solvebeam/twinfield-fixtures/soap/matching-match.xml?raw';
+import alreadyMatched from '@solvebeam/twinfield-fixtures/soap/matching-match-already-matched.xml?raw';
+import undo from '@solvebeam/twinfield-fixtures/soap/matching-undo.xml?raw';
+import undoDimensionNotFound from '@solvebeam/twinfield-fixtures/soap/matching-undo-dimension-not-found.xml?raw';
+import undoNotFound from '@solvebeam/twinfield-fixtures/soap/matching-undo-not-found.xml?raw';
+import reversalUndo from '@solvebeam/twinfield-fixtures/soap/reversal-transaction-undo.xml?raw';
 import { describe, expect, it } from 'vitest';
 import {
 	CompanyError,
@@ -11,13 +18,6 @@ import {
 	Twinfield,
 	UnexpectedResponseError,
 } from '../../src/index.js';
-import auditTrail from '../fixtures/rest/matching-audit-trail.json?raw';
-import match from '../fixtures/soap/matching-match.xml?raw';
-import alreadyMatched from '../fixtures/soap/matching-match-already-matched.xml?raw';
-import undo from '../fixtures/soap/matching-undo.xml?raw';
-import undoDimensionNotFound from '../fixtures/soap/matching-undo-dimension-not-found.xml?raw';
-import undoNotFound from '../fixtures/soap/matching-undo-not-found.xml?raw';
-import reversalUndo from '../fixtures/soap/reversal-transaction-undo.xml?raw';
 import { mockFetch, organisation, processXmlRequest, staticTokens, xmlResponse } from '../helpers.js';
 
 const COMPANY_ID = 'ffe2c8b3-e7f0-4793-a059-ffbfe3c154a9';

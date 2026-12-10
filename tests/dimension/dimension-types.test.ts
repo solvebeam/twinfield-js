@@ -1,3 +1,10 @@
+import read from '@solvebeam/twinfield-fixtures/soap/dimension-type-read.xml?raw';
+import readAst from '@solvebeam/twinfield-fixtures/soap/dimension-type-read-ast.xml?raw';
+import notFound from '@solvebeam/twinfield-fixtures/soap/dimension-type-read-not-found.xml?raw';
+import save from '@solvebeam/twinfield-fixtures/soap/dimension-type-save.xml?raw';
+import saveError from '@solvebeam/twinfield-fixtures/soap/dimension-type-save-error.xml?raw';
+import finderTypes from '@solvebeam/twinfield-fixtures/soap/finder-dimension-types.xml?raw';
+import finderDeb from '@solvebeam/twinfield-fixtures/soap/finder-dimension-types-deb.xml?raw';
 import { describe, expect, it } from 'vitest';
 import {
 	CompanyError,
@@ -7,13 +14,6 @@ import {
 	ProcessXmlError,
 	Twinfield,
 } from '../../src/index.js';
-import read from '../fixtures/soap/dimension-type-read.xml?raw';
-import readAst from '../fixtures/soap/dimension-type-read-ast.xml?raw';
-import notFound from '../fixtures/soap/dimension-type-read-not-found.xml?raw';
-import save from '../fixtures/soap/dimension-type-save.xml?raw';
-import saveError from '../fixtures/soap/dimension-type-save-error.xml?raw';
-import finderTypes from '../fixtures/soap/finder-dimension-types.xml?raw';
-import finderDeb from '../fixtures/soap/finder-dimension-types-deb.xml?raw';
 import { mockFetch, organisation, processXmlRequest, staticTokens, xmlResponse } from '../helpers.js';
 
 function client(...responses: Response[]) {

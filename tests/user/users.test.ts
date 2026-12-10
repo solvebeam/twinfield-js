@@ -1,3 +1,12 @@
+import finderUsers from '@solvebeam/twinfield-fixtures/soap/finder-users.xml?raw';
+import activate from '@solvebeam/twinfield-fixtures/soap/user-activate.xml?raw';
+import deleted from '@solvebeam/twinfield-fixtures/soap/user-delete.xml?raw';
+import deleteHidden from '@solvebeam/twinfield-fixtures/soap/user-delete-hidden.xml?raw';
+import read from '@solvebeam/twinfield-fixtures/soap/user-read.xml?raw';
+import readAllCompanies from '@solvebeam/twinfield-fixtures/soap/user-read-all-companies.xml?raw';
+import notFound from '@solvebeam/twinfield-fixtures/soap/user-read-not-found.xml?raw';
+import save from '@solvebeam/twinfield-fixtures/soap/user-save.xml?raw';
+import saveError from '@solvebeam/twinfield-fixtures/soap/user-save-error.xml?raw';
 import { describe, expect, it } from 'vitest';
 import {
 	CompanyError,
@@ -11,15 +20,6 @@ import {
 	userHasAccessTo,
 	userInput,
 } from '../../src/index.js';
-import finderUsers from '../fixtures/soap/finder-users.xml?raw';
-import activate from '../fixtures/soap/user-activate.xml?raw';
-import deleted from '../fixtures/soap/user-delete.xml?raw';
-import deleteHidden from '../fixtures/soap/user-delete-hidden.xml?raw';
-import read from '../fixtures/soap/user-read.xml?raw';
-import readAllCompanies from '../fixtures/soap/user-read-all-companies.xml?raw';
-import notFound from '../fixtures/soap/user-read-not-found.xml?raw';
-import save from '../fixtures/soap/user-save.xml?raw';
-import saveError from '../fixtures/soap/user-save-error.xml?raw';
 import { mockFetch, organisation, processXmlRequest, staticTokens, xmlResponse } from '../helpers.js';
 
 function client(...responses: Response[]) {

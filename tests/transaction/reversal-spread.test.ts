@@ -1,3 +1,19 @@
+import reversalGet from '@solvebeam/twinfield-fixtures/soap/reversal-transaction-get.xml?raw';
+import reversalNotFound from '@solvebeam/twinfield-fixtures/soap/reversal-transaction-get-not-found.xml?raw';
+import reversalReversed from '@solvebeam/twinfield-fixtures/soap/reversal-transaction-get-reversed.xml?raw';
+import reversalPostFinal from '@solvebeam/twinfield-fixtures/soap/reversal-transaction-post-final.xml?raw';
+import reversalPostProvisional from '@solvebeam/twinfield-fixtures/soap/reversal-transaction-post-provisional.xml?raw';
+import reversalUndo from '@solvebeam/twinfield-fixtures/soap/reversal-transaction-undo.xml?raw';
+import spreadGet from '@solvebeam/twinfield-fixtures/soap/spread-transaction-get.xml?raw';
+import spreadByLines from '@solvebeam/twinfield-fixtures/soap/spread-transaction-get-by-lines.xml?raw';
+import spreadInvalidPeriod from '@solvebeam/twinfield-fixtures/soap/spread-transaction-get-invalid-period.xml?raw';
+import spreadNotFound from '@solvebeam/twinfield-fixtures/soap/spread-transaction-get-not-found.xml?raw';
+import spreadNotSpread from '@solvebeam/twinfield-fixtures/soap/spread-transaction-get-not-spread.xml?raw';
+import spreadPostFinal from '@solvebeam/twinfield-fixtures/soap/spread-transaction-post-final.xml?raw';
+import spreadPostFinalByLines from '@solvebeam/twinfield-fixtures/soap/spread-transaction-post-final-by-lines.xml?raw';
+import spreadPostProvisional from '@solvebeam/twinfield-fixtures/soap/spread-transaction-post-provisional.xml?raw';
+import spreadPostProvisionalByLines from '@solvebeam/twinfield-fixtures/soap/spread-transaction-post-provisional-by-lines.xml?raw';
+import spreadUndo from '@solvebeam/twinfield-fixtures/soap/spread-transaction-undo.xml?raw';
 import { describe, expect, it } from 'vitest';
 import {
 	CompanyError,
@@ -7,22 +23,6 @@ import {
 	Twinfield,
 	UnexpectedResponseError,
 } from '../../src/index.js';
-import reversalGet from '../fixtures/soap/reversal-transaction-get.xml?raw';
-import reversalNotFound from '../fixtures/soap/reversal-transaction-get-not-found.xml?raw';
-import reversalReversed from '../fixtures/soap/reversal-transaction-get-reversed.xml?raw';
-import reversalPostFinal from '../fixtures/soap/reversal-transaction-post-final.xml?raw';
-import reversalPostProvisional from '../fixtures/soap/reversal-transaction-post-provisional.xml?raw';
-import reversalUndo from '../fixtures/soap/reversal-transaction-undo.xml?raw';
-import spreadGet from '../fixtures/soap/spread-transaction-get.xml?raw';
-import spreadByLines from '../fixtures/soap/spread-transaction-get-by-lines.xml?raw';
-import spreadInvalidPeriod from '../fixtures/soap/spread-transaction-get-invalid-period.xml?raw';
-import spreadNotFound from '../fixtures/soap/spread-transaction-get-not-found.xml?raw';
-import spreadNotSpread from '../fixtures/soap/spread-transaction-get-not-spread.xml?raw';
-import spreadPostFinal from '../fixtures/soap/spread-transaction-post-final.xml?raw';
-import spreadPostFinalByLines from '../fixtures/soap/spread-transaction-post-final-by-lines.xml?raw';
-import spreadPostProvisional from '../fixtures/soap/spread-transaction-post-provisional.xml?raw';
-import spreadPostProvisionalByLines from '../fixtures/soap/spread-transaction-post-provisional-by-lines.xml?raw';
-import spreadUndo from '../fixtures/soap/spread-transaction-undo.xml?raw';
 import { mockFetch, organisation, processXmlRequest, staticTokens, xmlResponse } from '../helpers.js';
 
 function client(...responses: Response[]) {

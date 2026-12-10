@@ -1,3 +1,14 @@
+import activate from '@solvebeam/twinfield-fixtures/soap/cost-center-activate.xml?raw';
+import deleted from '@solvebeam/twinfield-fixtures/soap/cost-center-delete.xml?raw';
+import deleteHidden from '@solvebeam/twinfield-fixtures/soap/cost-center-delete-hidden.xml?raw';
+import read from '@solvebeam/twinfield-fixtures/soap/cost-center-read.xml?raw';
+import readHidden from '@solvebeam/twinfield-fixtures/soap/cost-center-read-hidden.xml?raw';
+import notFound from '@solvebeam/twinfield-fixtures/soap/cost-center-read-not-found.xml?raw';
+import unknownBehaviour from '@solvebeam/twinfield-fixtures/soap/cost-center-read-unknown-behaviour.xml?raw';
+import wrongType from '@solvebeam/twinfield-fixtures/soap/cost-center-read-wrong-type.xml?raw';
+import save from '@solvebeam/twinfield-fixtures/soap/cost-center-save.xml?raw';
+import saveError from '@solvebeam/twinfield-fixtures/soap/cost-center-save-error.xml?raw';
+import finderCostCenters from '@solvebeam/twinfield-fixtures/soap/finder-cost-centers.xml?raw';
 import { describe, expect, it } from 'vitest';
 import {
 	CompanyError,
@@ -7,17 +18,6 @@ import {
 	Twinfield,
 	UnexpectedResponseError,
 } from '../../src/index.js';
-import activate from '../fixtures/soap/cost-center-activate.xml?raw';
-import deleted from '../fixtures/soap/cost-center-delete.xml?raw';
-import deleteHidden from '../fixtures/soap/cost-center-delete-hidden.xml?raw';
-import read from '../fixtures/soap/cost-center-read.xml?raw';
-import readHidden from '../fixtures/soap/cost-center-read-hidden.xml?raw';
-import notFound from '../fixtures/soap/cost-center-read-not-found.xml?raw';
-import unknownBehaviour from '../fixtures/soap/cost-center-read-unknown-behaviour.xml?raw';
-import wrongType from '../fixtures/soap/cost-center-read-wrong-type.xml?raw';
-import save from '../fixtures/soap/cost-center-save.xml?raw';
-import saveError from '../fixtures/soap/cost-center-save-error.xml?raw';
-import finderCostCenters from '../fixtures/soap/finder-cost-centers.xml?raw';
 import { mockFetch, organisation, processXmlRequest, staticTokens, xmlResponse } from '../helpers.js';
 
 function client(...responses: Response[]) {

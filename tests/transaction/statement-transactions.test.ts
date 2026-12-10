@@ -1,3 +1,10 @@
+import bankDelete from '@solvebeam/twinfield-fixtures/soap/bank-transaction-delete.xml?raw';
+import bankDeleteFinal from '@solvebeam/twinfield-fixtures/soap/bank-transaction-delete-final.xml?raw';
+import bankPost from '@solvebeam/twinfield-fixtures/soap/bank-transaction-post.xml?raw';
+import bankRead from '@solvebeam/twinfield-fixtures/soap/bank-transaction-read.xml?raw';
+import bankSave from '@solvebeam/twinfield-fixtures/soap/bank-transaction-save.xml?raw';
+import bankSaveMany from '@solvebeam/twinfield-fixtures/soap/bank-transaction-save-many-partial.xml?raw';
+import cashRead from '@solvebeam/twinfield-fixtures/soap/cash-transaction-read.xml?raw';
 import { describe, expect, it } from 'vitest';
 import {
 	type BankTransactionInput,
@@ -6,13 +13,6 @@ import {
 	cashTransactionToInput,
 	Twinfield,
 } from '../../src/index.js';
-import bankDelete from '../fixtures/soap/bank-transaction-delete.xml?raw';
-import bankDeleteFinal from '../fixtures/soap/bank-transaction-delete-final.xml?raw';
-import bankPost from '../fixtures/soap/bank-transaction-post.xml?raw';
-import bankRead from '../fixtures/soap/bank-transaction-read.xml?raw';
-import bankSave from '../fixtures/soap/bank-transaction-save.xml?raw';
-import bankSaveMany from '../fixtures/soap/bank-transaction-save-many-partial.xml?raw';
-import cashRead from '../fixtures/soap/cash-transaction-read.xml?raw';
 import { mockFetch, organisation, processXmlRequest, staticTokens, xmlResponse } from '../helpers.js';
 
 function client(...responses: Response[]) {

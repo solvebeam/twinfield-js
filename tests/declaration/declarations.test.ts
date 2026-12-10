@@ -1,3 +1,21 @@
+import count from '@solvebeam/twinfield-fixtures/soap/declarations-count.xml?raw';
+import ictReturnXbrl from '@solvebeam/twinfield-fixtures/soap/declarations-ict-return-xbrl.xml?raw';
+import ictReturnXml from '@solvebeam/twinfield-fixtures/soap/declarations-ict-return-xml.xml?raw';
+import list from '@solvebeam/twinfield-fixtures/soap/declarations-list.xml?raw';
+import listEmpty from '@solvebeam/twinfield-fixtures/soap/declarations-list-empty.xml?raw';
+import listInvalidCode from '@solvebeam/twinfield-fixtures/soap/declarations-list-invalid-code.xml?raw';
+import listInvalidStep from '@solvebeam/twinfield-fixtures/soap/declarations-list-invalid-step.xml?raw';
+import listInvalidType from '@solvebeam/twinfield-fixtures/soap/declarations-list-invalid-type.xml?raw';
+import listWithoutExtraInformation from '@solvebeam/twinfield-fixtures/soap/declarations-list-without-extra-information.xml?raw';
+import paymentReferenceEmpty from '@solvebeam/twinfield-fixtures/soap/declarations-payment-reference-empty.xml?raw';
+import paymentReferenceInvalidType from '@solvebeam/twinfield-fixtures/soap/declarations-payment-reference-invalid-document-type.xml?raw';
+import setToRejectedError from '@solvebeam/twinfield-fixtures/soap/declarations-set-to-rejected-error.xml?raw';
+import setToSent from '@solvebeam/twinfield-fixtures/soap/declarations-set-to-sent.xml?raw';
+import taxGroupReturnXbrl from '@solvebeam/twinfield-fixtures/soap/declarations-tax-group-return-xbrl.xml?raw';
+import unknownDocument from '@solvebeam/twinfield-fixtures/soap/declarations-unknown-document.xml?raw';
+import vatReturnPaymentReference from '@solvebeam/twinfield-fixtures/soap/declarations-vat-return-payment-reference.xml?raw';
+import vatReturnXbrl from '@solvebeam/twinfield-fixtures/soap/declarations-vat-return-xbrl.xml?raw';
+import vatReturnXml from '@solvebeam/twinfield-fixtures/soap/declarations-vat-return-xml.xml?raw';
 import { describe, expect, it } from 'vitest';
 import {
 	ClassicServiceFaultError,
@@ -8,24 +26,6 @@ import {
 	UnexpectedResponseError,
 } from '../../src/index.js';
 import { parseXmlDocument } from '../../src/process-xml/xml-node.js';
-import count from '../fixtures/soap/declarations-count.xml?raw';
-import ictReturnXbrl from '../fixtures/soap/declarations-ict-return-xbrl.xml?raw';
-import ictReturnXml from '../fixtures/soap/declarations-ict-return-xml.xml?raw';
-import list from '../fixtures/soap/declarations-list.xml?raw';
-import listEmpty from '../fixtures/soap/declarations-list-empty.xml?raw';
-import listInvalidCode from '../fixtures/soap/declarations-list-invalid-code.xml?raw';
-import listInvalidStep from '../fixtures/soap/declarations-list-invalid-step.xml?raw';
-import listInvalidType from '../fixtures/soap/declarations-list-invalid-type.xml?raw';
-import listWithoutExtraInformation from '../fixtures/soap/declarations-list-without-extra-information.xml?raw';
-import paymentReferenceEmpty from '../fixtures/soap/declarations-payment-reference-empty.xml?raw';
-import paymentReferenceInvalidType from '../fixtures/soap/declarations-payment-reference-invalid-document-type.xml?raw';
-import setToRejectedError from '../fixtures/soap/declarations-set-to-rejected-error.xml?raw';
-import setToSent from '../fixtures/soap/declarations-set-to-sent.xml?raw';
-import taxGroupReturnXbrl from '../fixtures/soap/declarations-tax-group-return-xbrl.xml?raw';
-import unknownDocument from '../fixtures/soap/declarations-unknown-document.xml?raw';
-import vatReturnPaymentReference from '../fixtures/soap/declarations-vat-return-payment-reference.xml?raw';
-import vatReturnXbrl from '../fixtures/soap/declarations-vat-return-xbrl.xml?raw';
-import vatReturnXml from '../fixtures/soap/declarations-vat-return-xml.xml?raw';
 import { mockFetch, organisation, staticTokens, xmlResponse } from '../helpers.js';
 
 function client(...responses: Response[]) {

@@ -1,3 +1,18 @@
+import finderOpenInvoices from '@solvebeam/twinfield-fixtures/soap/finder-open-invoices.xml?raw';
+import purchaseChangePayStatus from '@solvebeam/twinfield-fixtures/soap/purchase-transaction-change-pay-status.xml?raw';
+import purchaseDelete from '@solvebeam/twinfield-fixtures/soap/purchase-transaction-delete.xml?raw';
+import purchasePost from '@solvebeam/twinfield-fixtures/soap/purchase-transaction-post.xml?raw';
+import purchaseRead from '@solvebeam/twinfield-fixtures/soap/purchase-transaction-read.xml?raw';
+import purchaseCreditNote from '@solvebeam/twinfield-fixtures/soap/purchase-transaction-read-credit-note.xml?raw';
+import purchaseSave from '@solvebeam/twinfield-fixtures/soap/purchase-transaction-save.xml?raw';
+import purchaseSaveMany from '@solvebeam/twinfield-fixtures/soap/purchase-transaction-save-many-partial.xml?raw';
+import salesChangePayStatus from '@solvebeam/twinfield-fixtures/soap/sales-transaction-change-pay-status.xml?raw';
+import salesDelete from '@solvebeam/twinfield-fixtures/soap/sales-transaction-delete.xml?raw';
+import salesPost from '@solvebeam/twinfield-fixtures/soap/sales-transaction-post.xml?raw';
+import salesRead from '@solvebeam/twinfield-fixtures/soap/sales-transaction-read.xml?raw';
+import salesCreditNote from '@solvebeam/twinfield-fixtures/soap/sales-transaction-read-credit-note.xml?raw';
+import salesSave from '@solvebeam/twinfield-fixtures/soap/sales-transaction-save.xml?raw';
+import salesSaveMany from '@solvebeam/twinfield-fixtures/soap/sales-transaction-save-many-partial.xml?raw';
 import { describe, expect, it } from 'vitest';
 import {
 	CompanyError,
@@ -7,21 +22,6 @@ import {
 	Twinfield,
 	UnexpectedResponseError,
 } from '../../src/index.js';
-import finderOpenInvoices from '../fixtures/soap/finder-open-invoices.xml?raw';
-import purchaseChangePayStatus from '../fixtures/soap/purchase-transaction-change-pay-status.xml?raw';
-import purchaseDelete from '../fixtures/soap/purchase-transaction-delete.xml?raw';
-import purchasePost from '../fixtures/soap/purchase-transaction-post.xml?raw';
-import purchaseRead from '../fixtures/soap/purchase-transaction-read.xml?raw';
-import purchaseCreditNote from '../fixtures/soap/purchase-transaction-read-credit-note.xml?raw';
-import purchaseSave from '../fixtures/soap/purchase-transaction-save.xml?raw';
-import purchaseSaveMany from '../fixtures/soap/purchase-transaction-save-many-partial.xml?raw';
-import salesChangePayStatus from '../fixtures/soap/sales-transaction-change-pay-status.xml?raw';
-import salesDelete from '../fixtures/soap/sales-transaction-delete.xml?raw';
-import salesPost from '../fixtures/soap/sales-transaction-post.xml?raw';
-import salesRead from '../fixtures/soap/sales-transaction-read.xml?raw';
-import salesCreditNote from '../fixtures/soap/sales-transaction-read-credit-note.xml?raw';
-import salesSave from '../fixtures/soap/sales-transaction-save.xml?raw';
-import salesSaveMany from '../fixtures/soap/sales-transaction-save-many-partial.xml?raw';
 import { mockFetch, organisation, processXmlRequest, staticTokens, xmlResponse } from '../helpers.js';
 
 function client(...responses: Response[]) {

@@ -1,3 +1,15 @@
+import deleted from '@solvebeam/twinfield-fixtures/soap/dimension-group-delete.xml?raw';
+import deleteStillActive from '@solvebeam/twinfield-fixtures/soap/dimension-group-delete-still-active.xml?raw';
+import emptied from '@solvebeam/twinfield-fixtures/soap/dimension-group-empty.xml?raw';
+import read from '@solvebeam/twinfield-fixtures/soap/dimension-group-read.xml?raw';
+import readDuplicate from '@solvebeam/twinfield-fixtures/soap/dimension-group-read-duplicate-dimension.xml?raw';
+import readEmpty from '@solvebeam/twinfield-fixtures/soap/dimension-group-read-empty.xml?raw';
+import readUnknownStatus from '@solvebeam/twinfield-fixtures/soap/dimension-group-read-unknown-status.xml?raw';
+import save from '@solvebeam/twinfield-fixtures/soap/dimension-group-save.xml?raw';
+import saveError from '@solvebeam/twinfield-fixtures/soap/dimension-group-save-error.xml?raw';
+import finderGroups from '@solvebeam/twinfield-fixtures/soap/finder-dimension-groups.xml?raw';
+import finderNl from '@solvebeam/twinfield-fixtures/soap/finder-dimension-groups-nl.xml?raw';
+import finderNl2 from '@solvebeam/twinfield-fixtures/soap/finder-dimension-groups-nl-2.xml?raw';
 import { describe, expect, it } from 'vitest';
 import {
 	CompanyError,
@@ -7,18 +19,6 @@ import {
 	Twinfield,
 	UnexpectedResponseError,
 } from '../../src/index.js';
-import deleted from '../fixtures/soap/dimension-group-delete.xml?raw';
-import deleteStillActive from '../fixtures/soap/dimension-group-delete-still-active.xml?raw';
-import emptied from '../fixtures/soap/dimension-group-empty.xml?raw';
-import read from '../fixtures/soap/dimension-group-read.xml?raw';
-import readDuplicate from '../fixtures/soap/dimension-group-read-duplicate-dimension.xml?raw';
-import readEmpty from '../fixtures/soap/dimension-group-read-empty.xml?raw';
-import readUnknownStatus from '../fixtures/soap/dimension-group-read-unknown-status.xml?raw';
-import save from '../fixtures/soap/dimension-group-save.xml?raw';
-import saveError from '../fixtures/soap/dimension-group-save-error.xml?raw';
-import finderGroups from '../fixtures/soap/finder-dimension-groups.xml?raw';
-import finderNl from '../fixtures/soap/finder-dimension-groups-nl.xml?raw';
-import finderNl2 from '../fixtures/soap/finder-dimension-groups-nl-2.xml?raw';
 import { mockFetch, organisation, processXmlRequest, staticTokens, xmlResponse } from '../helpers.js';
 
 function client(...responses: Response[]) {

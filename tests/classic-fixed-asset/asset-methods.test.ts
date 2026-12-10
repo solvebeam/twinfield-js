@@ -1,3 +1,12 @@
+import activate from '@solvebeam/twinfield-fixtures/soap/asset-method-activate.xml?raw';
+import deleted from '@solvebeam/twinfield-fixtures/soap/asset-method-delete.xml?raw';
+import deleteHidden from '@solvebeam/twinfield-fixtures/soap/asset-method-delete-hidden.xml?raw';
+import read from '@solvebeam/twinfield-fixtures/soap/asset-method-read.xml?raw';
+import notFound from '@solvebeam/twinfield-fixtures/soap/asset-method-read-not-found.xml?raw';
+import readPercentage from '@solvebeam/twinfield-fixtures/soap/asset-method-read-percentage.xml?raw';
+import save from '@solvebeam/twinfield-fixtures/soap/asset-method-save.xml?raw';
+import saveError from '@solvebeam/twinfield-fixtures/soap/asset-method-save-error.xml?raw';
+import finderAssetMethods from '@solvebeam/twinfield-fixtures/soap/finder-asset-methods.xml?raw';
 import { describe, expect, it } from 'vitest';
 import {
 	AssetMethodAlreadyExistsError,
@@ -7,15 +16,6 @@ import {
 	Twinfield,
 	UnexpectedResponseError,
 } from '../../src/index.js';
-import activate from '../fixtures/soap/asset-method-activate.xml?raw';
-import deleted from '../fixtures/soap/asset-method-delete.xml?raw';
-import deleteHidden from '../fixtures/soap/asset-method-delete-hidden.xml?raw';
-import read from '../fixtures/soap/asset-method-read.xml?raw';
-import notFound from '../fixtures/soap/asset-method-read-not-found.xml?raw';
-import readPercentage from '../fixtures/soap/asset-method-read-percentage.xml?raw';
-import save from '../fixtures/soap/asset-method-save.xml?raw';
-import saveError from '../fixtures/soap/asset-method-save-error.xml?raw';
-import finderAssetMethods from '../fixtures/soap/finder-asset-methods.xml?raw';
 import { mockFetch, organisation, processXmlRequest, staticTokens, xmlResponse } from '../helpers.js';
 
 function client(...responses: Response[]) {

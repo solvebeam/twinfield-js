@@ -1,3 +1,15 @@
+import activate from '@solvebeam/twinfield-fixtures/soap/article-activate.xml?raw';
+import deleted from '@solvebeam/twinfield-fixtures/soap/article-delete.xml?raw';
+import deleteHidden from '@solvebeam/twinfield-fixtures/soap/article-delete-hidden.xml?raw';
+import read from '@solvebeam/twinfield-fixtures/soap/article-read.xml?raw';
+import readDiscount from '@solvebeam/twinfield-fixtures/soap/article-read-discount.xml?raw';
+import notFound from '@solvebeam/twinfield-fixtures/soap/article-read-not-found.xml?raw';
+import save from '@solvebeam/twinfield-fixtures/soap/article-save.xml?raw';
+import saveError from '@solvebeam/twinfield-fixtures/soap/article-save-error.xml?raw';
+import finderArticles from '@solvebeam/twinfield-fixtures/soap/finder-articles.xml?raw';
+import finderSubArticles from '@solvebeam/twinfield-fixtures/soap/finder-sub-articles.xml?raw';
+import finderSubArticlesNone from '@solvebeam/twinfield-fixtures/soap/finder-sub-articles-none.xml?raw';
+import finderSubArticlesWithoutCode from '@solvebeam/twinfield-fixtures/soap/finder-sub-articles-without-code.xml?raw';
 import { describe, expect, it } from 'vitest';
 import {
 	ArticleAlreadyExistsError,
@@ -12,18 +24,6 @@ import {
 	Twinfield,
 	UnexpectedResponseError,
 } from '../../src/index.js';
-import activate from '../fixtures/soap/article-activate.xml?raw';
-import deleted from '../fixtures/soap/article-delete.xml?raw';
-import deleteHidden from '../fixtures/soap/article-delete-hidden.xml?raw';
-import read from '../fixtures/soap/article-read.xml?raw';
-import readDiscount from '../fixtures/soap/article-read-discount.xml?raw';
-import notFound from '../fixtures/soap/article-read-not-found.xml?raw';
-import save from '../fixtures/soap/article-save.xml?raw';
-import saveError from '../fixtures/soap/article-save-error.xml?raw';
-import finderArticles from '../fixtures/soap/finder-articles.xml?raw';
-import finderSubArticles from '../fixtures/soap/finder-sub-articles.xml?raw';
-import finderSubArticlesNone from '../fixtures/soap/finder-sub-articles-none.xml?raw';
-import finderSubArticlesWithoutCode from '../fixtures/soap/finder-sub-articles-without-code.xml?raw';
 import { mockFetch, organisation, processXmlRequest, staticTokens, xmlResponse } from '../helpers.js';
 
 function client(...responses: Response[]) {

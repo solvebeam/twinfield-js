@@ -1,3 +1,13 @@
+import definition030 from '@solvebeam/twinfield-fixtures/soap/browse-definition-030_3.xml?raw';
+import definitionUnknown from '@solvebeam/twinfield-fixtures/soap/browse-definition-unknown.xml?raw';
+import empty from '@solvebeam/twinfield-fixtures/soap/browse-empty.xml?raw';
+import browseFields from '@solvebeam/twinfield-fixtures/soap/browse-fields.xml?raw';
+import incomplete from '@solvebeam/twinfield-fixtures/soap/browse-incomplete.xml?raw';
+import otherCompany from '@solvebeam/twinfield-fixtures/soap/browse-other-company.xml?raw';
+import totals from '@solvebeam/twinfield-fixtures/soap/browse-totals.xml?raw';
+import transactionLines from '@solvebeam/twinfield-fixtures/soap/browse-transaction-lines.xml?raw';
+import unknownField from '@solvebeam/twinfield-fixtures/soap/browse-unknown-field.xml?raw';
+import unknownType from '@solvebeam/twinfield-fixtures/soap/browse-unknown-type.xml?raw';
 import { describe, expect, it } from 'vitest';
 import {
 	BrowseCode,
@@ -12,16 +22,6 @@ import {
 	transactionOfLine,
 	UnexpectedResponseError,
 } from '../../src/index.js';
-import definition030 from '../fixtures/soap/browse-definition-030_3.xml?raw';
-import definitionUnknown from '../fixtures/soap/browse-definition-unknown.xml?raw';
-import empty from '../fixtures/soap/browse-empty.xml?raw';
-import browseFields from '../fixtures/soap/browse-fields.xml?raw';
-import incomplete from '../fixtures/soap/browse-incomplete.xml?raw';
-import otherCompany from '../fixtures/soap/browse-other-company.xml?raw';
-import totals from '../fixtures/soap/browse-totals.xml?raw';
-import transactionLines from '../fixtures/soap/browse-transaction-lines.xml?raw';
-import unknownField from '../fixtures/soap/browse-unknown-field.xml?raw';
-import unknownType from '../fixtures/soap/browse-unknown-type.xml?raw';
 import { mockFetch, organisation, processXmlRequest, staticTokens, xmlResponse } from '../helpers.js';
 
 const COLUMNS = [
@@ -424,7 +424,7 @@ describe('browse', () => {
 		expect(result.rows[1999]?.string('fin.trs.line.description')).toBe(description);
 	});
 
-	const codeFixtures = import.meta.glob<string>('../fixtures/soap/browse-[0-9]*.xml', {
+	const codeFixtures = import.meta.glob<string>('/node_modules/@solvebeam/twinfield-fixtures/soap/browse-[0-9]*.xml', {
 		query: '?raw',
 		import: 'default',
 		eager: true,

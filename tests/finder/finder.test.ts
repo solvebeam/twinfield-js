@@ -1,6 +1,6 @@
+import users from '@solvebeam/twinfield-fixtures/soap/finder-users.xml?raw';
 import { describe, expect, it } from 'vitest';
 import { FinderType, Twinfield } from '../../src/index.js';
-import users from '../fixtures/soap/finder-users.xml?raw';
 import { mockFetch, staticTokens, xmlResponse } from '../helpers.js';
 
 const warning = `<SearchResult>

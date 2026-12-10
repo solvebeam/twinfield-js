@@ -1,3 +1,14 @@
+import finderAccounts from '@solvebeam/twinfield-fixtures/soap/finder-general-ledger-accounts.xml?raw';
+import finderHidden from '@solvebeam/twinfield-fixtures/soap/finder-general-ledger-accounts-hidden.xml?raw';
+import deleteHidden from '@solvebeam/twinfield-fixtures/soap/general-ledger-account-delete-hidden.xml?raw';
+import typeMismatch from '@solvebeam/twinfield-fixtures/soap/general-ledger-account-read-account-type-mismatch.xml?raw';
+import readBalanceSheet from '@solvebeam/twinfield-fixtures/soap/general-ledger-account-read-balance-sheet.xml?raw';
+import readFull from '@solvebeam/twinfield-fixtures/soap/general-ledger-account-read-full.xml?raw';
+import notFound from '@solvebeam/twinfield-fixtures/soap/general-ledger-account-read-not-found.xml?raw';
+import readProfitAndLoss from '@solvebeam/twinfield-fixtures/soap/general-ledger-account-read-profit-and-loss.xml?raw';
+import unknownSubAnalysis from '@solvebeam/twinfield-fixtures/soap/general-ledger-account-read-unknown-subanalyse.xml?raw';
+import wrongType from '@solvebeam/twinfield-fixtures/soap/general-ledger-account-read-wrong-type.xml?raw';
+import save from '@solvebeam/twinfield-fixtures/soap/general-ledger-account-save.xml?raw';
 import { describe, expect, it } from 'vitest';
 import {
 	DimensionAlreadyExistsError,
@@ -8,17 +19,6 @@ import {
 	Twinfield,
 	UnexpectedResponseError,
 } from '../../src/index.js';
-import finderAccounts from '../fixtures/soap/finder-general-ledger-accounts.xml?raw';
-import finderHidden from '../fixtures/soap/finder-general-ledger-accounts-hidden.xml?raw';
-import deleteHidden from '../fixtures/soap/general-ledger-account-delete-hidden.xml?raw';
-import typeMismatch from '../fixtures/soap/general-ledger-account-read-account-type-mismatch.xml?raw';
-import readBalanceSheet from '../fixtures/soap/general-ledger-account-read-balance-sheet.xml?raw';
-import readFull from '../fixtures/soap/general-ledger-account-read-full.xml?raw';
-import notFound from '../fixtures/soap/general-ledger-account-read-not-found.xml?raw';
-import readProfitAndLoss from '../fixtures/soap/general-ledger-account-read-profit-and-loss.xml?raw';
-import unknownSubAnalysis from '../fixtures/soap/general-ledger-account-read-unknown-subanalyse.xml?raw';
-import wrongType from '../fixtures/soap/general-ledger-account-read-wrong-type.xml?raw';
-import save from '../fixtures/soap/general-ledger-account-save.xml?raw';
 import { mockFetch, organisation, processXmlRequest, staticTokens, xmlResponse } from '../helpers.js';
 
 function client(...responses: Response[]) {

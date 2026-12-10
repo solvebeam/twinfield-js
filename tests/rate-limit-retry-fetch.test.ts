@@ -1,6 +1,6 @@
+import finder from '@solvebeam/twinfield-fixtures/soap/finder-activities.xml?raw';
 import { describe, expect, it, vi } from 'vitest';
 import { RateLimitExceededError, rateLimitRetryFetch, Twinfield } from '../src/index.js';
-import finder from './fixtures/soap/finder-activities.xml?raw';
 import { mockFetch, staticTokens, xmlResponse } from './helpers.js';
 
 function rateLimited(retryAfter?: number): Response {

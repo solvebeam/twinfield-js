@@ -1,11 +1,11 @@
+import notFound from '@solvebeam/twinfield-fixtures/soap/budget-fault-not-found.xml?raw';
+import totals from '@solvebeam/twinfield-fixtures/soap/budget-totals.xml?raw';
+import empty from '@solvebeam/twinfield-fixtures/soap/budget-totals-empty.xml?raw';
+import groupGap from '@solvebeam/twinfield-fixtures/soap/budget-totals-group-gap.xml?raw';
+import invalidAmount from '@solvebeam/twinfield-fixtures/soap/budget-totals-invalid-amount.xml?raw';
+import finderBudgets from '@solvebeam/twinfield-fixtures/soap/finder-budgets.xml?raw';
 import { describe, expect, it } from 'vitest';
 import { BudgetNotFoundError, CommandQueryFaultError, CompanyError, Twinfield } from '../../src/index.js';
-import notFound from '../fixtures/soap/budget-fault-not-found.xml?raw';
-import totals from '../fixtures/soap/budget-totals.xml?raw';
-import empty from '../fixtures/soap/budget-totals-empty.xml?raw';
-import groupGap from '../fixtures/soap/budget-totals-group-gap.xml?raw';
-import invalidAmount from '../fixtures/soap/budget-totals-invalid-amount.xml?raw';
-import finderBudgets from '../fixtures/soap/finder-budgets.xml?raw';
 import { mockFetch, organisation, staticTokens, xmlResponse } from '../helpers.js';
 
 function client(...responses: Response[]) {

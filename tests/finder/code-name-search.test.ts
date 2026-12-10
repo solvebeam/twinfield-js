@@ -1,3 +1,4 @@
+import companyAndOffice from '@solvebeam/twinfield-fixtures/soap/finder-error-company-and-office.xml?raw';
 import { describe, expect, it } from 'vitest';
 import {
 	CodeNameSearch,
@@ -9,7 +10,6 @@ import {
 	Twinfield,
 	UnexpectedResponseError,
 } from '../../src/index.js';
-import companyAndOffice from '../fixtures/soap/finder-error-company-and-office.xml?raw';
 import { mockFetch, organisation, staticTokens, xmlResponse } from '../helpers.js';
 
 function client(...responses: Response[]) {

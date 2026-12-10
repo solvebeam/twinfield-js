@@ -1,12 +1,12 @@
+import created from '@solvebeam/twinfield-fixtures/soap/electronic-bank-statement-create.xml?raw';
+import failed from '@solvebeam/twinfield-fixtures/soap/electronic-bank-statement-create-failed.xml?raw';
+import createdMany from '@solvebeam/twinfield-fixtures/soap/electronic-bank-statement-create-many.xml?raw';
+import list from '@solvebeam/twinfield-fixtures/soap/electronic-bank-statements-list.xml?raw';
+import listEmpty from '@solvebeam/twinfield-fixtures/soap/electronic-bank-statements-list-empty.xml?raw';
+import listInvalidAmount from '@solvebeam/twinfield-fixtures/soap/electronic-bank-statements-list-invalid-amount.xml?raw';
+import listUnposted from '@solvebeam/twinfield-fixtures/soap/electronic-bank-statements-list-unposted.xml?raw';
 import { describe, expect, it } from 'vitest';
 import { CompanyError, type ElectronicBankStatementInput, ProcessXmlError, Twinfield } from '../../src/index.js';
-import created from '../fixtures/soap/electronic-bank-statement-create.xml?raw';
-import failed from '../fixtures/soap/electronic-bank-statement-create-failed.xml?raw';
-import createdMany from '../fixtures/soap/electronic-bank-statement-create-many.xml?raw';
-import list from '../fixtures/soap/electronic-bank-statements-list.xml?raw';
-import listEmpty from '../fixtures/soap/electronic-bank-statements-list-empty.xml?raw';
-import listInvalidAmount from '../fixtures/soap/electronic-bank-statements-list-invalid-amount.xml?raw';
-import listUnposted from '../fixtures/soap/electronic-bank-statements-list-unposted.xml?raw';
 import { mockFetch, organisation, staticTokens, xmlResponse } from '../helpers.js';
 
 function client(...responses: Response[]) {

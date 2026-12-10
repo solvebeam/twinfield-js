@@ -1,3 +1,12 @@
+import finderInvoiceTypes from '@solvebeam/twinfield-fixtures/soap/finder-invoice-types.xml?raw';
+import calculate from '@solvebeam/twinfield-fixtures/soap/sales-invoice-calculate.xml?raw';
+import notFound from '@solvebeam/twinfield-fixtures/soap/sales-invoice-not-found.xml?raw';
+import readConcept from '@solvebeam/twinfield-fixtures/soap/sales-invoice-read-concept.xml?raw';
+import readFinal from '@solvebeam/twinfield-fixtures/soap/sales-invoice-read-final.xml?raw';
+import save from '@solvebeam/twinfield-fixtures/soap/sales-invoice-save.xml?raw';
+import saveError from '@solvebeam/twinfield-fixtures/soap/sales-invoice-save-error.xml?raw';
+import saveFinal from '@solvebeam/twinfield-fixtures/soap/sales-invoice-save-final.xml?raw';
+import salesTransactionRead from '@solvebeam/twinfield-fixtures/soap/sales-transaction-read.xml?raw';
 import { describe, expect, it } from 'vitest';
 import {
 	CompanyError,
@@ -9,15 +18,6 @@ import {
 	Twinfield,
 	UnexpectedResponseError,
 } from '../../src/index.js';
-import finderInvoiceTypes from '../fixtures/soap/finder-invoice-types.xml?raw';
-import calculate from '../fixtures/soap/sales-invoice-calculate.xml?raw';
-import notFound from '../fixtures/soap/sales-invoice-not-found.xml?raw';
-import readConcept from '../fixtures/soap/sales-invoice-read-concept.xml?raw';
-import readFinal from '../fixtures/soap/sales-invoice-read-final.xml?raw';
-import save from '../fixtures/soap/sales-invoice-save.xml?raw';
-import saveError from '../fixtures/soap/sales-invoice-save-error.xml?raw';
-import saveFinal from '../fixtures/soap/sales-invoice-save-final.xml?raw';
-import salesTransactionRead from '../fixtures/soap/sales-transaction-read.xml?raw';
 import { mockFetch, organisation, processXmlRequest, staticTokens, xmlResponse } from '../helpers.js';
 
 function client(...responses: Response[]) {

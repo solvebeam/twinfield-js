@@ -1,3 +1,8 @@
+import faultGuidelines from '@solvebeam/twinfield-fixtures/soap/fault-guidelines-detail.xml?raw';
+import faultSoap11 from '@solvebeam/twinfield-fixtures/soap/fault-soap11.xml?raw';
+import faultSoap12 from '@solvebeam/twinfield-fixtures/soap/fault-soap12.xml?raw';
+import officeFaultNoCompany from '@solvebeam/twinfield-fixtures/soap/office-fault-no-company.xml?raw';
+import periodFault from '@solvebeam/twinfield-fixtures/soap/period-fault-year-not-found.xml?raw';
 import { describe, expect, it } from 'vitest';
 import {
 	AccessDeniedError,
@@ -11,11 +16,6 @@ import {
 } from '../../src/index.js';
 import { buildEnvelope } from '../../src/soap/envelope.js';
 import { SoapClient } from '../../src/soap/soap-client.js';
-import faultGuidelines from '../fixtures/soap/fault-guidelines-detail.xml?raw';
-import faultSoap11 from '../fixtures/soap/fault-soap11.xml?raw';
-import faultSoap12 from '../fixtures/soap/fault-soap12.xml?raw';
-import officeFaultNoCompany from '../fixtures/soap/office-fault-no-company.xml?raw';
-import periodFault from '../fixtures/soap/period-fault-year-not-found.xml?raw';
 import { mockFetch, xmlResponse } from '../helpers.js';
 
 const call = {

@@ -1,3 +1,5 @@
+import faultTokenInvalid from '@solvebeam/twinfield-fixtures/soap/fault-guidelines-detail.xml?raw';
+import listOffices from '@solvebeam/twinfield-fixtures/soap/processxml-list-offices.xml?raw';
 import { describe, expect, it } from 'vitest';
 import {
 	AccessDeniedError,
@@ -6,8 +8,6 @@ import {
 	type Session,
 	Twinfield,
 } from '../src/index.js';
-import faultTokenInvalid from './fixtures/soap/fault-guidelines-detail.xml?raw';
-import listOffices from './fixtures/soap/processxml-list-offices.xml?raw';
 import { jsonResponse, mockFetch, organisation, xmlResponse } from './helpers.js';
 
 /** Hands out `token-1`, and `token-2` after `invalidate()`. */

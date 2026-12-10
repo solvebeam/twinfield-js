@@ -1,3 +1,12 @@
+import alreadyExists from '@solvebeam/twinfield-fixtures/soap/bankbook-fault-already-exists.xml?raw';
+import mayNotBeChanged from '@solvebeam/twinfield-fixtures/soap/bankbook-fault-general-ledger-account-may-not-be-changed.xml?raw';
+import notFound from '@solvebeam/twinfield-fixtures/soap/bankbook-fault-not-found.xml?raw';
+import getResponse from '@solvebeam/twinfield-fixtures/soap/bankbook-get.xml?raw';
+import getDefault from '@solvebeam/twinfield-fixtures/soap/bankbook-get-default.xml?raw';
+import invalidSignUpState from '@solvebeam/twinfield-fixtures/soap/bankbook-get-invalid-sign-up-state.xml?raw';
+import missingBankAccount from '@solvebeam/twinfield-fixtures/soap/bankbook-get-missing-bank-account.xml?raw';
+import processResponse from '@solvebeam/twinfield-fixtures/soap/bankbook-process.xml?raw';
+import finderBankBooks from '@solvebeam/twinfield-fixtures/soap/finder-bank-books.xml?raw';
 import { describe, expect, it } from 'vitest';
 import {
 	BankBookAlreadyExistsError,
@@ -7,15 +16,6 @@ import {
 	Twinfield,
 	UnexpectedResponseError,
 } from '../../src/index.js';
-import alreadyExists from '../fixtures/soap/bankbook-fault-already-exists.xml?raw';
-import mayNotBeChanged from '../fixtures/soap/bankbook-fault-general-ledger-account-may-not-be-changed.xml?raw';
-import notFound from '../fixtures/soap/bankbook-fault-not-found.xml?raw';
-import getResponse from '../fixtures/soap/bankbook-get.xml?raw';
-import getDefault from '../fixtures/soap/bankbook-get-default.xml?raw';
-import invalidSignUpState from '../fixtures/soap/bankbook-get-invalid-sign-up-state.xml?raw';
-import missingBankAccount from '../fixtures/soap/bankbook-get-missing-bank-account.xml?raw';
-import processResponse from '../fixtures/soap/bankbook-process.xml?raw';
-import finderBankBooks from '../fixtures/soap/finder-bank-books.xml?raw';
 import { mockFetch, organisation, staticTokens, xmlResponse } from '../helpers.js';
 
 function client(...responses: Response[]) {

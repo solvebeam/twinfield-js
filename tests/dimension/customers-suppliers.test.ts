@@ -1,3 +1,19 @@
+import customersChanges from '@solvebeam/twinfield-fixtures/rest/customers-changes.json';
+import suppliersChanges from '@solvebeam/twinfield-fixtures/rest/suppliers-changes.json';
+import customerDelete from '@solvebeam/twinfield-fixtures/soap/customer-delete.xml?raw';
+import customerRead from '@solvebeam/twinfield-fixtures/soap/customer-read.xml?raw';
+import customerMinimal from '@solvebeam/twinfield-fixtures/soap/customer-read-minimal.xml?raw';
+import customerNotFound from '@solvebeam/twinfield-fixtures/soap/customer-read-not-found.xml?raw';
+import customerSave from '@solvebeam/twinfield-fixtures/soap/customer-save.xml?raw';
+import customerSaveError from '@solvebeam/twinfield-fixtures/soap/customer-save-error.xml?raw';
+import finderCustomers from '@solvebeam/twinfield-fixtures/soap/finder-customers.xml?raw';
+import supplierDeleteHidden from '@solvebeam/twinfield-fixtures/soap/supplier-delete-hidden.xml?raw';
+import supplierRead from '@solvebeam/twinfield-fixtures/soap/supplier-read.xml?raw';
+import supplierFull from '@solvebeam/twinfield-fixtures/soap/supplier-read-full.xml?raw';
+import supplierNotFound from '@solvebeam/twinfield-fixtures/soap/supplier-read-not-found.xml?raw';
+import supplierPostingRules from '@solvebeam/twinfield-fixtures/soap/supplier-read-posting-rules.xml?raw';
+import supplierSave from '@solvebeam/twinfield-fixtures/soap/supplier-save.xml?raw';
+import supplierSaveError from '@solvebeam/twinfield-fixtures/soap/supplier-save-error.xml?raw';
 import { describe, expect, it } from 'vitest';
 import {
 	DimensionAlreadyExistsError,
@@ -8,22 +24,6 @@ import {
 	ProcessXmlError,
 	Twinfield,
 } from '../../src/index.js';
-import customersChanges from '../fixtures/rest/customers-changes.json';
-import suppliersChanges from '../fixtures/rest/suppliers-changes.json';
-import customerDelete from '../fixtures/soap/customer-delete.xml?raw';
-import customerRead from '../fixtures/soap/customer-read.xml?raw';
-import customerMinimal from '../fixtures/soap/customer-read-minimal.xml?raw';
-import customerNotFound from '../fixtures/soap/customer-read-not-found.xml?raw';
-import customerSave from '../fixtures/soap/customer-save.xml?raw';
-import customerSaveError from '../fixtures/soap/customer-save-error.xml?raw';
-import finderCustomers from '../fixtures/soap/finder-customers.xml?raw';
-import supplierDeleteHidden from '../fixtures/soap/supplier-delete-hidden.xml?raw';
-import supplierRead from '../fixtures/soap/supplier-read.xml?raw';
-import supplierFull from '../fixtures/soap/supplier-read-full.xml?raw';
-import supplierNotFound from '../fixtures/soap/supplier-read-not-found.xml?raw';
-import supplierPostingRules from '../fixtures/soap/supplier-read-posting-rules.xml?raw';
-import supplierSave from '../fixtures/soap/supplier-save.xml?raw';
-import supplierSaveError from '../fixtures/soap/supplier-save-error.xml?raw';
 import { jsonResponse, mockFetch, organisation, processXmlRequest, staticTokens, xmlResponse } from '../helpers.js';
 
 const COMPANY_ID = 'ffe2c8b3-e7f0-4793-a059-ffbfe3c154a9';

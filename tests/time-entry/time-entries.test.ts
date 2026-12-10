@@ -1,3 +1,9 @@
+import journalPost from '@solvebeam/twinfield-fixtures/soap/journal-transaction-post.xml?raw';
+import save from '@solvebeam/twinfield-fixtures/soap/time-entry-save.xml?raw';
+import saveFailed from '@solvebeam/twinfield-fixtures/soap/time-entry-save-failed.xml?raw';
+import saveIndirect from '@solvebeam/twinfield-fixtures/soap/time-entry-save-indirect.xml?raw';
+import saveMany from '@solvebeam/twinfield-fixtures/soap/time-entry-save-many.xml?raw';
+import unknownLine from '@solvebeam/twinfield-fixtures/soap/time-entry-save-unknown-line.xml?raw';
 import { describe, expect, it } from 'vitest';
 import {
 	CompanyError,
@@ -6,12 +12,6 @@ import {
 	Twinfield,
 	UnexpectedResponseError,
 } from '../../src/index.js';
-import journalPost from '../fixtures/soap/journal-transaction-post.xml?raw';
-import save from '../fixtures/soap/time-entry-save.xml?raw';
-import saveFailed from '../fixtures/soap/time-entry-save-failed.xml?raw';
-import saveIndirect from '../fixtures/soap/time-entry-save-indirect.xml?raw';
-import saveMany from '../fixtures/soap/time-entry-save-many.xml?raw';
-import unknownLine from '../fixtures/soap/time-entry-save-unknown-line.xml?raw';
 import { mockFetch, organisation, processXmlRequest, staticTokens, xmlResponse } from '../helpers.js';
 
 function client(...responses: Response[]) {

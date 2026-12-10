@@ -1,8 +1,8 @@
+import page1 from '@solvebeam/twinfield-fixtures/soap/finder-offices-with-id-page-1.xml?raw';
+import page2 from '@solvebeam/twinfield-fixtures/soap/finder-offices-with-id-page-2.xml?raw';
+import officeRead from '@solvebeam/twinfield-fixtures/soap/office-read.xml?raw';
 import { describe, expect, it } from 'vitest';
 import { CompanyError, StaticAccessTokenProvider, Twinfield } from '../src/index.js';
-import page1 from './fixtures/soap/finder-offices-with-id-page-1.xml?raw';
-import page2 from './fixtures/soap/finder-offices-with-id-page-2.xml?raw';
-import officeRead from './fixtures/soap/office-read.xml?raw';
 import { mockFetch, organisation, staticTokens, xmlResponse } from './helpers.js';
 
 function client(...responses: Response[]) {

@@ -1,10 +1,10 @@
+import deleted from '@solvebeam/twinfield-fixtures/soap/deleted-transactions.xml?raw';
+import empty from '@solvebeam/twinfield-fixtures/soap/deleted-transactions-empty.xml?raw';
+import invalidDaybook from '@solvebeam/twinfield-fixtures/soap/deleted-transactions-fault-invalid-daybook.xml?raw';
+import invalidNumber from '@solvebeam/twinfield-fixtures/soap/deleted-transactions-invalid-number.xml?raw';
+import missingReason from '@solvebeam/twinfield-fixtures/soap/deleted-transactions-missing-reason.xml?raw';
 import { describe, expect, it } from 'vitest';
 import { CompanyError, DeletedTransactionsServiceFaultCode, Twinfield } from '../../src/index.js';
-import deleted from '../fixtures/soap/deleted-transactions.xml?raw';
-import empty from '../fixtures/soap/deleted-transactions-empty.xml?raw';
-import invalidDaybook from '../fixtures/soap/deleted-transactions-fault-invalid-daybook.xml?raw';
-import invalidNumber from '../fixtures/soap/deleted-transactions-invalid-number.xml?raw';
-import missingReason from '../fixtures/soap/deleted-transactions-missing-reason.xml?raw';
 import { mockFetch, organisation, staticTokens, xmlResponse } from '../helpers.js';
 
 function client(...responses: Response[]) {

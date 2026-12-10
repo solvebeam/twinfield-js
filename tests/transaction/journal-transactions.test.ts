@@ -1,3 +1,11 @@
+import notFound from '@solvebeam/twinfield-fixtures/soap/bank-transaction-read-not-found.xml?raw';
+import deleted from '@solvebeam/twinfield-fixtures/soap/journal-transaction-delete.xml?raw';
+import posted from '@solvebeam/twinfield-fixtures/soap/journal-transaction-post.xml?raw';
+import read from '@solvebeam/twinfield-fixtures/soap/journal-transaction-read.xml?raw';
+import readDeleted from '@solvebeam/twinfield-fixtures/soap/journal-transaction-read-deleted.xml?raw';
+import save from '@solvebeam/twinfield-fixtures/soap/journal-transaction-save.xml?raw';
+import saveManyPartial from '@solvebeam/twinfield-fixtures/soap/journal-transaction-save-many-partial.xml?raw';
+import transactionsError from '@solvebeam/twinfield-fixtures/soap/processxml-transactions-error.xml?raw';
 import { describe, expect, it } from 'vitest';
 import {
 	CompanyError,
@@ -8,14 +16,6 @@ import {
 	Twinfield,
 	UnexpectedResponseError,
 } from '../../src/index.js';
-import notFound from '../fixtures/soap/bank-transaction-read-not-found.xml?raw';
-import deleted from '../fixtures/soap/journal-transaction-delete.xml?raw';
-import posted from '../fixtures/soap/journal-transaction-post.xml?raw';
-import read from '../fixtures/soap/journal-transaction-read.xml?raw';
-import readDeleted from '../fixtures/soap/journal-transaction-read-deleted.xml?raw';
-import save from '../fixtures/soap/journal-transaction-save.xml?raw';
-import saveManyPartial from '../fixtures/soap/journal-transaction-save-many-partial.xml?raw';
-import transactionsError from '../fixtures/soap/processxml-transactions-error.xml?raw';
 import { mockFetch, organisation, processXmlRequest, staticTokens, xmlResponse } from '../helpers.js';
 
 function client(...responses: Response[]) {

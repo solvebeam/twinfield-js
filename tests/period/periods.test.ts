@@ -1,3 +1,9 @@
+import yearNotFound from '@solvebeam/twinfield-fixtures/soap/period-fault-year-not-found.xml?raw';
+import periods from '@solvebeam/twinfield-fixtures/soap/period-periods.xml?raw';
+import missingName from '@solvebeam/twinfield-fixtures/soap/period-periods-missing-name.xml?raw';
+import withoutNames from '@solvebeam/twinfield-fixtures/soap/period-periods-without-names.xml?raw';
+import processResponse from '@solvebeam/twinfield-fixtures/soap/period-process.xml?raw';
+import years from '@solvebeam/twinfield-fixtures/soap/period-years.xml?raw';
 import { describe, expect, it } from 'vitest';
 import {
 	CommandQueryFaultError,
@@ -10,12 +16,6 @@ import {
 	Twinfield,
 	UnexpectedResponseError,
 } from '../../src/index.js';
-import yearNotFound from '../fixtures/soap/period-fault-year-not-found.xml?raw';
-import periods from '../fixtures/soap/period-periods.xml?raw';
-import missingName from '../fixtures/soap/period-periods-missing-name.xml?raw';
-import withoutNames from '../fixtures/soap/period-periods-without-names.xml?raw';
-import processResponse from '../fixtures/soap/period-process.xml?raw';
-import years from '../fixtures/soap/period-years.xml?raw';
 import { mockFetch, organisation, staticTokens, xmlResponse } from '../helpers.js';
 
 function client(...responses: Response[]) {

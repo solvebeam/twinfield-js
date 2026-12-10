@@ -1,3 +1,16 @@
+import authorize from '@solvebeam/twinfield-fixtures/soap/pay-and-collect-authorize.xml?raw';
+import authorizeError from '@solvebeam/twinfield-fixtures/soap/pay-and-collect-authorize-error.xml?raw';
+import createFiles from '@solvebeam/twinfield-fixtures/soap/pay-and-collect-create-files.xml?raw';
+import createRun from '@solvebeam/twinfield-fixtures/soap/pay-and-collect-create-run.xml?raw';
+import createRunAsync from '@solvebeam/twinfield-fixtures/soap/pay-and-collect-create-run-async.xml?raw';
+import createRunError from '@solvebeam/twinfield-fixtures/soap/pay-and-collect-create-run-error.xml?raw';
+import finish from '@solvebeam/twinfield-fixtures/soap/pay-and-collect-finish.xml?raw';
+import getRunInfo from '@solvebeam/twinfield-fixtures/soap/pay-and-collect-get-run-info.xml?raw';
+import getRuns from '@solvebeam/twinfield-fixtures/soap/pay-and-collect-get-runs.xml?raw';
+import getRunsEmpty from '@solvebeam/twinfield-fixtures/soap/pay-and-collect-get-runs-empty.xml?raw';
+import modify from '@solvebeam/twinfield-fixtures/soap/pay-and-collect-modify.xml?raw';
+import post from '@solvebeam/twinfield-fixtures/soap/pay-and-collect-post.xml?raw';
+import postAsync from '@solvebeam/twinfield-fixtures/soap/pay-and-collect-post-async.xml?raw';
 import { describe, expect, it } from 'vitest';
 import {
 	CompanyError,
@@ -7,19 +20,6 @@ import {
 	Twinfield,
 	UnexpectedResponseError,
 } from '../../src/index.js';
-import authorize from '../fixtures/soap/pay-and-collect-authorize.xml?raw';
-import authorizeError from '../fixtures/soap/pay-and-collect-authorize-error.xml?raw';
-import createFiles from '../fixtures/soap/pay-and-collect-create-files.xml?raw';
-import createRun from '../fixtures/soap/pay-and-collect-create-run.xml?raw';
-import createRunAsync from '../fixtures/soap/pay-and-collect-create-run-async.xml?raw';
-import createRunError from '../fixtures/soap/pay-and-collect-create-run-error.xml?raw';
-import finish from '../fixtures/soap/pay-and-collect-finish.xml?raw';
-import getRunInfo from '../fixtures/soap/pay-and-collect-get-run-info.xml?raw';
-import getRuns from '../fixtures/soap/pay-and-collect-get-runs.xml?raw';
-import getRunsEmpty from '../fixtures/soap/pay-and-collect-get-runs-empty.xml?raw';
-import modify from '../fixtures/soap/pay-and-collect-modify.xml?raw';
-import post from '../fixtures/soap/pay-and-collect-post.xml?raw';
-import postAsync from '../fixtures/soap/pay-and-collect-post-async.xml?raw';
 import { mockFetch, organisation, staticTokens, xmlResponse } from '../helpers.js';
 
 function client(...responses: Response[]) {
