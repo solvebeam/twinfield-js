@@ -888,3 +888,23 @@ const page = await twinfield.company('1000').bankFeeds.psd2().inAllCompanies().e
 - **Moments as `Date` or ISO string**: `expiresBetween()` takes what `matching.auditTrail()` takes, a `Date` or
   `yyyy-mm-ddThh:mm:ss` with `Z` or an offset, and refuses a moment without a time zone. A `Date` is sent in UTC; a
   string as given. The read moments are ISO strings in UTC, as `JsonReader.timestamp()` gives them.
+
+# API design: phase 28 (ledger accounts)
+
+## API
+
+```ts
+const ledgerAccounts = twinfield.company('1000').ledgerAccounts;
+
+const page = await ledgerAccounts.search('80*').types('balance', 'profitAndLoss').modifiedSince(new Date()).get();
+const account = await ledgerAccounts.get('71106920-53fc-46d6-9e7f-f6d388454455');
+const maybe = await ledgerAccounts.find('71106920-53fc-46d6-9e7f-f6d388454455');
+```
+
+## Decisions
+
+- **One `SubAnalysis`**: the REST values `mandatory`, `forbidden` and `allowed` become the `SubAnalysis` of the
+  general ledger accounts of the XML web services (`required`, `notAllowed`, `optional`), so the same setting has
+  the same values in both APIs. PHP has a separate `Subanalysis` enum.
+- **`find()`** is new, as for the sales articles: `undefined` on a `NotFoundError`.
+- **`toMoment()` is shared**: the moment check of the bank feeds moved to `dates.ts`, and `modifiedSince()` uses it.

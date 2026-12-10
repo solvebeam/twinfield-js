@@ -1,3 +1,4 @@
+import { toMoment } from '../dates.js';
 import type { CompanyReference } from '../organisation.js';
 import type { JsonReader } from '../rest/json-reader.js';
 import { RestSearch } from '../rest/rest-search.js';
@@ -30,8 +31,6 @@ export interface Psd2Feed {
 	readonly account: Psd2FeedAccount;
 }
 
-const MOMENT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/;
-
 /** A search on the PSD2 feeds, from `bankFeeds.psd2()`. */
 export class Psd2FeedSearch extends RestSearch<Psd2Feed> {
 	/** Search pattern, e.g. `NL91*`. */
@@ -50,7 +49,10 @@ export class Psd2FeedSearch extends RestSearch<Psd2Feed> {
 	 * @param from A `Date`, or `yyyy-mm-ddThh:mm:ss` with `Z` or an offset.
 	 */
 	expiresBetween(from: Date | string | null, to: Date | string | null): this {
-		return this.with('expiresOnFrom', moment('Expires from', from)).with('expiresOnTo', moment('Expires to', to));
+		return this.with('expiresOnFrom', from === null ? null : toMoment(from, 'Expires from')).with(
+			'expiresOnTo',
+			to === null ? null : toMoment(to, 'Expires to'),
+		);
 	}
 
 	/** Sort by a field, e.g. `expiresOn`. */
@@ -76,24 +78,4 @@ export function psd2FeedFromJson(item: JsonReader, _company: CompanyReference): 
 			iban: account.string('iban'),
 		},
 	};
-}
-
-function moment(what: string, value: Date | string | null): string | null {
-	if (value === null) {
-		return null;
-	}
-
-	if (value instanceof Date) {
-		if (Number.isNaN(value.getTime())) {
-			throw new TypeError(`${what} is not a valid moment.`);
-		}
-
-		return value.toISOString();
-	}
-
-	if (!MOMENT.test(value) || Number.isNaN(new Date(value).getTime())) {
-		throw new TypeError(`${what} must be a Date or yyyy-mm-ddThh:mm:ss with Z or an offset, "${value}" given.`);
-	}
-
-	return value;
 }

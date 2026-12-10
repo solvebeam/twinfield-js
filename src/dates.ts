@@ -58,3 +58,27 @@ export function toXmlDate(value: string, what: string): string {
 
 	return value.replaceAll('-', '');
 }
+
+const MOMENT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/;
+
+/**
+ * A moment for the REST API: a `Date` as an ISO string in UTC, or a string `yyyy-mm-ddThh:mm:ss` with `Z` or an
+ * offset, as given.
+ *
+ * @throws TypeError For an invalid `Date`, or a string without time zone or that is not a moment.
+ */
+export function toMoment(value: Date | string, what: string): string {
+	if (value instanceof Date) {
+		if (Number.isNaN(value.getTime())) {
+			throw new TypeError(`${what} is not a valid moment.`);
+		}
+
+		return value.toISOString();
+	}
+
+	if (!MOMENT.test(value) || Number.isNaN(new Date(value).getTime())) {
+		throw new TypeError(`${what} must be a Date or yyyy-mm-ddThh:mm:ss with Z or an offset, "${value}" given.`);
+	}
+
+	return value;
+}

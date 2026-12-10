@@ -9,7 +9,7 @@ are parsed with [fast-xml-parser](https://github.com/NaturalIntelligence/fast-xm
 dependency.
 
 > **Status: early.** This version covers authentication, offices, periods, bank and cash books, budget totals,
-> budget lines (REST), electronic bank statements, transactions, browse data, pay and collect, matching, VAT codes, VAT returns, articles, sales invoices, sales articles (REST), currencies, rates, users, time entries, reporting structures, bank feeds (REST), deleted transactions, blocked values, the REST API, the company context, the Finder, the XML web services (ProcessXml) and the
+> budget lines (REST), electronic bank statements, transactions, browse data, pay and collect, matching, VAT codes, VAT returns, articles, sales invoices, sales articles (REST), currencies, rates, users, time entries, reporting structures, bank feeds (REST), ledger accounts (REST), deleted transactions, blocked values, the REST API, the company context, the Finder, the XML web services (ProcessXml) and the
 > Command & Query web services. See [PORTING.md](PORTING.md) for what is ported and what is still to come.
 
 ## Install
@@ -916,6 +916,23 @@ for await (const feed of expiring) console.log(feed.account.iban, feed.account.c
 The PSD2 feeds of the REST API are read-only (scope `readBankAccounts`): the consent of the bank to send the
 transactions of an account, and until when it is valid. Without `inAllCompanies()` you get the feeds of the company
 of the client. Moments are a `Date` or an ISO string with a time zone; the feeds give them in UTC.
+
+## Ledger accounts (REST)
+
+```ts
+const ledgerAccounts = twinfield.company('1000').ledgerAccounts;
+
+for await (const account of ledgerAccounts.search('80*').types('profitAndLoss').orderByCode()) {
+	console.log(account.id, account.code, account.name, account.subAnalysis);
+}
+
+const account = await ledgerAccounts.get('71106920-53fc-46d6-9e7f-f6d388454455');
+```
+
+The ledger accounts of the REST API are read-only: the general ledger accounts and other dimensions (`debtor`,
+`creditor`, `costCenter`, …) with their GUIDs. Use them to turn the GUIDs of other REST endpoints, such as the
+account of a VAT code or a budget line, into codes. For everything else use `balanceSheetAccounts` and
+`profitAndLossAccounts`.
 
 ## Deleted transactions and blocked values
 

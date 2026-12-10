@@ -407,6 +407,8 @@ export {
 	journalTransactionToInput,
 } from './journal-transaction/journal-transaction.js';
 export { JournalTransactionResource } from './journal-transaction/journal-transaction-resource.js';
+export { type LedgerAccount, LedgerAccountSearch, type LedgerAccountType } from './ledger-account/ledger-account.js';
+export { LedgerAccountResource } from './ledger-account/ledger-account-resource.js';
 export {
 	MatchCode,
 	type MatchInput,
