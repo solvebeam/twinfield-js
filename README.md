@@ -561,7 +561,7 @@ a column only selects. For the transactions changed since the last download, use
 `twinfield.browseDefinitions.get('030_3')` gives the fields of a browse code and which of them can be a criterion;
 `browseDefinitions.fields()` the data type of every field and, for fields with a fixed list, the values. The
 definitions of all browse codes are also in
-[twinfield-php](https://github.com/solvebeam/twinfield-php/tree/main/browse-definitions).
+[twinfield-browse-definitions](https://github.com/solvebeam/twinfield-browse-definitions).
 
 ## Pay and collect
 
