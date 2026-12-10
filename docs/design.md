@@ -623,3 +623,28 @@ await declarations.setToRejected(2909, 'Wrong period');
 - **`DeclarationStatusStep` is a string union** (`created` … `authorized`) instead of PHP's int enum;
   `DeclarationType` is an `as const` object with the wire codes, like `MatchCode`.
 - **Error messages throw a `DeclarationError`**, warnings and informational messages are ignored, as in PHP.
+
+# API design: phase 19 (articles)
+
+## API
+
+```ts
+const articles = twinfield.company('1000').articles;
+
+await articles.create({ code: 'BIKE', name: 'Bike', subArticles: [{ name: 'Bike', generalLedgerAccount: '8050' }] });
+const bike = await articles.get('BIKE');
+await articles.update('BIKE', { name: 'Bicycle', removeSubArticles: [null] });
+const subArticles = await articles.subArticles('BIKE'); // Finder SAR
+```
+
+## Decisions
+
+- **Plain inputs**: `ArticleInput` and `SubArticleInput` are objects instead of PHP's immutable builders; the checks
+  are the same (lengths, at least one sub-article, a code for each of several, a percentage only for a discount or
+  premium).
+- **A sub-article line has an optional `status`**: `deleted` deletes a saved sub-article, `active` recovers a deleted
+  one. PHP keeps this in private entries; `update(code, { subArticles, removeSubArticles })` and `articleInput()` set
+  it, as PHP's `subArticle()`, `removeSubArticle()` and `edit()` do.
+- **`delete()` and `activate()` read first**: an `<article>` request creates an article that does not exist.
+- **The ledger account and cost center are `NamedReference`s** instead of PHP's code and name fields.
+- **`articleVat()` is on `CodeNameSearch`**, the Finder helper that waited for `ArticleVat`.

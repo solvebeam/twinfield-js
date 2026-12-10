@@ -1,3 +1,4 @@
+import type { ArticleVat } from '../article/article.js';
 import { UnexpectedResponseError } from '../errors.js';
 import type { CompanyReference, Organisation } from '../organisation.js';
 import type { VatCodeType } from '../vat-code/vat-code-reference.js';
@@ -219,6 +220,14 @@ export class CodeNameSearch<T> implements AsyncIterable<T> {
 	/** Only purchase or sales VAT codes (Finder option `vattype`). VAT code searches only. */
 	vatType(type: VatCodeType): CodeNameSearch<T> {
 		return this.option('vattype', type);
+	}
+
+	/**
+	 * Articles with prices including or excluding VAT (Finder option `vat`). With this option Twinfield also returns
+	 * its special items (`-` free text, `0` one-off item and `T` projects). Article searches only.
+	 */
+	articleVat(vat: ArticleVat): CodeNameSearch<T> {
+		return this.option('vat', vat);
 	}
 
 	/** Any other Finder option of the type, e.g. `option('group', 'GRP1')`. */

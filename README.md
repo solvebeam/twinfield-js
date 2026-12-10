@@ -9,7 +9,7 @@ are parsed with [fast-xml-parser](https://github.com/NaturalIntelligence/fast-xm
 dependency.
 
 > **Status: early.** This version covers authentication, offices, periods, bank and cash books, budget totals,
-> budget lines (REST), electronic bank statements, transactions, browse data, pay and collect, matching, VAT codes, VAT returns, deleted transactions, blocked values, the REST API, the company context, the Finder, the XML web services (ProcessXml) and the
+> budget lines (REST), electronic bank statements, transactions, browse data, pay and collect, matching, VAT codes, VAT returns, articles, deleted transactions, blocked values, the REST API, the company context, the Finder, the XML web services (ProcessXml) and the
 > Command & Query web services. See [PORTING.md](PORTING.md) for what is ported and what is still to come.
 
 ## Install
@@ -634,6 +634,43 @@ const all = await declarations.allForOrganisation(); // every company the user h
 
 Twinfield's error messages throw a `DeclarationError` with the messages and their codes, e.g. `InvalidDocumentType`
 for the payment reference of an ICT return; an unknown document ID throws a `ClassicServiceFaultError`.
+
+## Articles
+
+[Articles](https://developers.twinfield.com/documentation/api/master-data/articles/) (items) of the classic
+invoicing module, with their sub-articles: the article has the VAT code and what may be changed on the invoice, the
+sub-articles the prices and revenue accounts. They are not the sales articles of the REST API.
+
+```ts
+import { subArticleInput } from '@solvebeam/twinfield';
+
+const articles = twinfield.company('1000').articles;
+
+for await (const summary of articles.search('BIKE*').articleVat('exclusive')) console.log(summary.code);
+
+await articles.create({
+	code: 'BIKE',
+	name: 'Bike summer edition',
+	vatCode: 'VH',
+	unitNameSingular: 'Piece',
+	unitNamePlural: 'Pieces',
+	subArticles: [
+		{ code: 'BIKE.L', name: "Lady's bike", generalLedgerAccount: '8050', unitPriceExcl: '750.00' },
+		{ code: 'BIKE.M', name: "Man's bike", generalLedgerAccount: '8051', unitPriceExcl: '760.00' },
+	],
+});
+
+const bike = await articles.get('BIKE');
+const [lady] = bike.subArticles;
+await articles.update('BIKE', {
+	subArticles: [{ ...subArticleInput(lady), unitPriceExcl: '799.00', unitPriceInc: null }],
+	removeSubArticles: ['BIKE.M'],
+});
+await articles.delete('BIKE'); // 'deleted', or 'hidden' when an invoice uses it
+```
+
+`update()` keeps the sub-articles you leave out; one with the code of a deleted sub-article recovers it. Set the
+price excluding or including VAT: Twinfield calculates the other.
 
 ## Deleted transactions and blocked values
 

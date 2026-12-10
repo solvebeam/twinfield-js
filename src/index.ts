@@ -5,6 +5,25 @@ export {
 	ActivityResource,
 	type ActivitySummary,
 } from './activity/activity-resource.js';
+export {
+	type Article,
+	type ArticleChanges,
+	type ArticleInput,
+	type ArticleStatus,
+	type ArticleSummary,
+	type ArticleType,
+	type ArticleVat,
+	activeSubArticles,
+	articleInput,
+	type SubArticle,
+	type SubArticleInput,
+	type SubArticleStatus,
+	type SubArticleSummary,
+	subArticleInput,
+	subArticleOf,
+} from './article/article.js';
+export { ArticleAlreadyExistsError, ArticleNotFoundError } from './article/article-errors.js';
+export { ArticleResource } from './article/article-resource.js';
 export type { AccessTokenProvider, Session } from './auth/access-token-provider.js';
 export type { AccessTokenValidation } from './auth/access-token-validation.js';
 export {

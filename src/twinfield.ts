@@ -1,4 +1,5 @@
 import { ActivityResource } from './activity/activity-resource.js';
+import { ArticleResource } from './article/article-resource.js';
 import type { AccessTokenProvider, Session } from './auth/access-token-provider.js';
 import { BankBookResource } from './bank-book/bank-book-resource.js';
 import { BankTransactionResource } from './bank-transaction/bank-transaction-resource.js';
@@ -117,6 +118,8 @@ export class Twinfield {
 	readonly vatCodes: VatCodeResource;
 	/** VAT, ICT and tax group returns: list, download (XBRL, XML), payment reference and status. */
 	readonly declarations: DeclarationResource;
+	/** Articles of the classic invoicing module, with their sub-articles. */
+	readonly articles: ArticleResource;
 	/** Bank books of the company: search, read, create and change. */
 	readonly bankBooks: BankBookResource;
 	/** Cash books of the company: search, read, create and change. */
@@ -186,6 +189,7 @@ export class Twinfield {
 		this.classicAssetMethods = new AssetMethodResource(this);
 		this.vatCodes = new VatCodeResource(this);
 		this.declarations = new DeclarationResource(this);
+		this.articles = new ArticleResource(this);
 		this.bankBooks = new BankBookResource(this);
 		this.cashBooks = new CashBookResource(this);
 		this.budgets = new BudgetResource(this);
