@@ -1,3 +1,4 @@
+import { checkTimeout, untilAborted, withTimeout } from './abort.js';
 import { ActivityResource } from './activity/activity-resource.js';
 import { ArticleResource } from './article/article-resource.js';
 import type { AccessTokenProvider, Session } from './auth/access-token-provider.js';
@@ -73,6 +74,11 @@ export interface TwinfieldOptions {
 	 * leak the token. Pass your own check for a proxy, e.g. `(url) => url.host === 'twinfield-proxy.internal'`.
 	 */
 	isTrustedClusterUrl?: ((url: URL) => boolean) | undefined;
+	/**
+	 * Milliseconds that one request to Twinfield may take, e.g. `120_000`; a request that takes longer fails with a
+	 * `DOMException` named `TimeoutError`. No timeout by default: a large ProcessXml request can take minutes.
+	 */
+	timeout?: number | undefined;
 }
 
 /** `https` on `twinfield.com` or a subdomain of it. */
@@ -91,6 +97,7 @@ interface SharedState {
 	companyIdsLookup: Promise<void> | undefined;
 	lastRateLimit: RateLimit | undefined;
 	readonly isTrustedClusterUrl: (url: URL) => boolean;
+	readonly timeout: number | undefined;
 	/** Cluster URLs that passed the check, without trailing slash. */
 	readonly trustedClusterUrls: Set<string>;
 }
@@ -228,6 +235,7 @@ export class Twinfield {
 			companyIdsLookup: undefined,
 			lastRateLimit: undefined,
 			isTrustedClusterUrl: options.isTrustedClusterUrl ?? isTwinfieldUrl,
+			timeout: checkTimeout(options.timeout),
 			trustedClusterUrls: new Set(),
 		};
 
@@ -482,13 +490,13 @@ export class Twinfield {
 	 * the company of the client in the header. Low level: prefer the resources.
 	 */
 	async call(service: string, action: string, body: XmlFragment, signal?: AbortSignal): Promise<SoapPayload> {
-		return this.#authorized(signal, (session) =>
+		return this.#authorized(signal, (session, attempt) =>
 			this.#shared.soap.send({
 				url: `${session.clusterUrl}/webservices/${service}.asmx`,
 				action,
 				body,
 				header: { accessToken: session.accessToken, companyCode: this.#companyCode },
-				signal,
+				signal: attempt,
 			}),
 		);
 	}
@@ -511,10 +519,16 @@ export class Twinfield {
 	async rest(method: string, path: string, options: RestRequestOptions = {}): Promise<RestResponse> {
 		const { signal } = options;
 
-		return this.#authorized(signal, (session) => this.#restWith(session, method, path, options));
+		return this.#authorized(signal, (session, attempt) => this.#restWith(session, method, path, options, attempt));
 	}
 
-	async #restWith(session: Session, method: string, path: string, options: RestRequestOptions): Promise<RestResponse> {
+	async #restWith(
+		session: Session,
+		method: string,
+		path: string,
+		options: RestRequestOptions,
+		attempt: AbortSignal | undefined,
+	): Promise<RestResponse> {
 		const { signal } = options;
 		let resolved = path.replaceAll('{organisationId}', session.organisation.id);
 
@@ -539,7 +553,7 @@ export class Twinfield {
 			headers: options.headers,
 			body: body === undefined || body instanceof FormData ? body : encodeJsonBody(body),
 			path: path.replace(/^\/organisations\/\{organisationId\}\/companies\/\{companyId\}/, ''),
-			signal,
+			signal: attempt,
 			redirect: options.redirect,
 		});
 	}
@@ -556,7 +570,7 @@ export class Twinfield {
 			throw new CompanyError("Command & Query web services need a company: use company('1000') first.");
 		}
 
-		return this.#authorized(signal, (session) =>
+		return this.#authorized(signal, (session, attempt) =>
 			this.#shared.soap.exchange({
 				url: `${session.clusterUrl}/webservices/${service}.svc`,
 				action: commandQueryAction(service, kind),
@@ -564,7 +578,7 @@ export class Twinfield {
 					accessToken: session.accessToken,
 					companyCode,
 				}),
-				signal,
+				signal: attempt,
 			}),
 		);
 	}
@@ -574,11 +588,14 @@ export class Twinfield {
 	 * 354, e.g. a revoked token), the provider forgets it and the request is sent once more with a new one: a refused
 	 * token means Twinfield did nothing, so this is safe for changes too.
 	 */
-	async #authorized<T>(signal: AbortSignal | undefined, send: (session: Session) => Promise<T>): Promise<T> {
+	async #authorized<T>(
+		signal: AbortSignal | undefined,
+		send: (session: Session, signal: AbortSignal | undefined) => Promise<T>,
+	): Promise<T> {
 		const session = await this.#session(signal);
 
 		try {
-			return await send(session);
+			return await send(session, withTimeout(signal, this.#shared.timeout));
 		} catch (error) {
 			const tokens = this.#shared.tokens;
 
@@ -593,7 +610,7 @@ export class Twinfield {
 				throw error;
 			}
 
-			return send(fresh);
+			return send(fresh, withTimeout(signal, this.#shared.timeout));
 		}
 	}
 
@@ -667,31 +684,6 @@ function queryString(query: Readonly<Record<string, RestQueryValue>>): string {
 
 	// URLSearchParams writes a space as `+`; Twinfield expects `%20`.
 	return parameters.toString().replaceAll('+', '%20');
-}
-
-/** Waits for `promise`, but rejects with the reason of `signal` as soon as it aborts. */
-async function untilAborted<T>(promise: Promise<T>, signal: AbortSignal | undefined): Promise<T> {
-	if (signal === undefined) {
-		return promise;
-	}
-
-	signal.throwIfAborted();
-
-	let onAbort: (() => void) | undefined;
-
-	try {
-		return await Promise.race([
-			promise,
-			new Promise<never>((_, reject) => {
-				onAbort = () => reject(signal.reason);
-				signal.addEventListener('abort', onAbort, { once: true });
-			}),
-		]);
-	} finally {
-		if (onAbort !== undefined) {
-			signal.removeEventListener('abort', onAbort);
-		}
-	}
 }
 
 /** Twinfield refused the access token itself, not the request: HTTP 401, or fault 354 `TokenInvalid`. */

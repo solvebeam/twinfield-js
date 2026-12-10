@@ -241,6 +241,14 @@ The client only sends the access token to a cluster URL with `https` on `twinfie
 provider or cache that hands out another URL cannot leak the token. To go through a proxy, pass your own check:
 `new Twinfield({ tokens, isTrustedClusterUrl: (url) => url.host === 'twinfield-proxy.internal' })`.
 
+### Timeouts
+
+Requests to the login server (`OAuthClient`) time out after 30 seconds, or the `timeout` you pass, so a token
+refresh that hangs does not block every request waiting for it. Requests to Twinfield have no timeout by default,
+because a large ProcessXml request can take minutes; pass one in milliseconds with
+`new Twinfield({ tokens, timeout: 120_000 })`. A request that takes longer fails with a `DOMException` named
+`TimeoutError`; your own `signal` still works next to it.
+
 ## Periods
 
 ```ts

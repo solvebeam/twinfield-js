@@ -1,3 +1,4 @@
+import { checkTimeout, withTimeout } from '../abort.js';
 import { UnexpectedResponseError } from '../errors.js';
 import { type AccessTokenValidation, accessTokenValidationFromResponse } from './access-token-validation.js';
 import { checkNonce } from './id-token.js';
@@ -52,6 +53,11 @@ export interface OAuthClientOptions {
 	/** Send a PKCE S256 code challenge. Required by twinfield-connect; off by default for Twinfield. */
 	pkce?: boolean | undefined;
 	fetch?: typeof fetch | undefined;
+	/**
+	 * Milliseconds that one request to the login server may take. Default 30 000: a token refresh that hangs would
+	 * otherwise block every request waiting for it.
+	 */
+	timeout?: number | undefined;
 }
 
 export interface ConnectOAuthClientOptions extends Omit<OAuthClientOptions, 'endpoints' | 'pkce'> {
@@ -105,6 +111,7 @@ export class OAuthClient {
 	readonly pkce: boolean;
 	readonly #clientSecret: string;
 	readonly #fetch: typeof fetch;
+	readonly #timeout: number | undefined;
 
 	constructor(options: OAuthClientOptions) {
 		this.clientId = options.clientId;
@@ -113,6 +120,7 @@ export class OAuthClient {
 		this.endpoints = { ...TWINFIELD_ENDPOINTS, ...stripUndefined(options.endpoints ?? {}) };
 		this.pkce = options.pkce ?? false;
 		this.#fetch = options.fetch ?? ((input, init) => globalThis.fetch(input, init));
+		this.#timeout = checkTimeout(options.timeout ?? 30_000);
 	}
 
 	/** A client for twinfield-connect, with PKCE on. */
@@ -194,7 +202,7 @@ export class OAuthClient {
 
 		const response = await this.#fetch(url, {
 			headers: { Accept: 'application/json', Authorization: `Bearer ${accessToken}` },
-			signal: options.signal ?? null,
+			signal: withTimeout(options.signal, this.#timeout) ?? null,
 		});
 
 		return accessTokenValidationFromResponse(await readJson(response));
@@ -213,7 +221,7 @@ export class OAuthClient {
 
 		const response = await this.#fetch(this.endpoints.userInfo, {
 			headers: { Accept: 'application/json', Authorization: `Bearer ${accessToken}` },
-			signal: options.signal ?? null,
+			signal: withTimeout(options.signal, this.#timeout) ?? null,
 		});
 
 		return userInfoFromResponse(await readJson(response));
@@ -227,7 +235,7 @@ export class OAuthClient {
 				'Content-Type': 'application/x-www-form-urlencoded',
 			},
 			body: new URLSearchParams({ ...params, client_id: this.clientId, client_secret: this.#clientSecret }),
-			signal: signal ?? null,
+			signal: withTimeout(signal, this.#timeout) ?? null,
 		});
 
 		return tokenSetFromResponse(await readJson(response));
