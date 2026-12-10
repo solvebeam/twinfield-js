@@ -11,7 +11,7 @@
 	<br>
 	<a href="examples/"><strong>Examples</strong></a>
 	·
-	<a href="PORTING.md">Porting status</a>
+	<a href="PORTING.md">Coming from PHP</a>
 	·
 	<a href="https://www.npmjs.com/package/@solvebeam/twinfield">npm</a>
 </p>
@@ -25,15 +25,15 @@
 	<a href="LICENSE"><img src="https://img.shields.io/npm/l/@solvebeam/twinfield" alt="License"></a>
 </p>
 
-A port of [solvebeam/twinfield-php](https://github.com/solvebeam/twinfield-php) to TypeScript. It needs only
-`fetch`, `URL`, `TextEncoder` and Web Crypto, so the same code runs on Cloudflare Workers, Node.js 22+, Bun and
-Deno. It has no SOAP library: envelopes are built by small typed functions and sent with `fetch`, and responses
-are parsed with [fast-xml-parser](https://github.com/NaturalIntelligence/fast-xml-parser), the only runtime
-dependency.
+The TypeScript counterpart of [solvebeam/twinfield-php](https://github.com/solvebeam/twinfield-php), with the same
+coverage and the same wire format. It needs only `fetch`, `URL`, `TextEncoder` and Web Crypto, so the same code
+runs on Cloudflare Workers, Node.js 22+, Bun and Deno. It has no SOAP library: envelopes are built by small typed
+functions and sent with `fetch`, and responses are parsed with
+[fast-xml-parser](https://github.com/NaturalIntelligence/fast-xml-parser), the only runtime dependency.
 
-> **Status: early.** This version covers authentication, offices, periods, bank and cash books, budget totals,
-> budget lines (REST), electronic bank statements, transactions, browse data, pay and collect, matching, VAT codes, VAT returns, articles, sales invoices, sales articles (REST), currencies, rates, users, time entries, reporting structures, bank feeds (REST), ledger accounts (REST), deleted transactions, blocked values, the REST API, the company context, the Finder, the XML web services (ProcessXml) and the
-> Command & Query web services. See [PORTING.md](PORTING.md) for what is ported and what is still to come.
+> **Status:** covers everything twinfield-php does: authentication, the XML web services, the Command & Query
+> web services, the REST API and the Finder. Until 1.0 the API can still change in a minor version. Coming from PHP?
+> [PORTING.md](PORTING.md) maps every PHP class to its JavaScript counterpart.
 
 ## Install
 
