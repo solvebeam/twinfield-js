@@ -2,6 +2,7 @@ import { ActivityResource } from './activity/activity-resource.js';
 import { ArticleResource } from './article/article-resource.js';
 import type { AccessTokenProvider, Session } from './auth/access-token-provider.js';
 import { BankBookResource } from './bank-book/bank-book-resource.js';
+import { BankFeedResource } from './bank-feed/bank-feed-resource.js';
 import { BankTransactionResource } from './bank-transaction/bank-transaction-resource.js';
 import type { BrowseCode } from './browse-data/browse-code.js';
 import { BrowseDefinitionResource } from './browse-data/browse-definition.js';
@@ -141,6 +142,8 @@ export class Twinfield {
 	readonly timeEntries: TimeEntryResource;
 	/** Reporting structures: search, read, save, bind and unbind general ledger accounts, hide and delete. */
 	readonly hierarchies: HierarchyResource;
+	/** Bank feeds of the REST API: the PSD2 consents of the bank accounts and when they expire. */
+	readonly bankFeeds: BankFeedResource;
 	/** Bank books of the company: search, read, create and change. */
 	readonly bankBooks: BankBookResource;
 	/** Cash books of the company: search, read, create and change. */
@@ -218,6 +221,7 @@ export class Twinfield {
 		this.users = new UserResource(this);
 		this.timeEntries = new TimeEntryResource(this);
 		this.hierarchies = new HierarchyResource(this);
+		this.bankFeeds = new BankFeedResource(this);
 		this.bankBooks = new BankBookResource(this);
 		this.cashBooks = new CashBookResource(this);
 		this.budgets = new BudgetResource(this);

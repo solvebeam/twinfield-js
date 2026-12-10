@@ -872,3 +872,19 @@ await hierarchies.delete('MGMT');
   follow. The account type is the existing `GeneralLedgerAccountType` (`BAS`, `PNL`).
 - **A company is required**: Twinfield needs one in the SOAP header, so `search()` and `searchNodes()` throw
   `CompanyError` at once and the other methods reject with it before sending.
+
+# API design: phase 27 (bank feeds)
+
+## API
+
+```ts
+const page = await twinfield.company('1000').bankFeeds.psd2().inAllCompanies().expiresBetween(null, new Date()).get();
+```
+
+## Decisions
+
+- **A `RestSearch` like the others**: `psd2()` gives a `Psd2FeedSearch` with `pattern()`, `inAllCompanies()`,
+  `expiresBetween()` and `orderBy()`, and the paging of `RestSearch` (`get()`, `all()`, `toArray()`).
+- **Moments as `Date` or ISO string**: `expiresBetween()` takes what `matching.auditTrail()` takes, a `Date` or
+  `yyyy-mm-ddThh:mm:ss` with `Z` or an offset, and refuses a moment without a time zone. A `Date` is sent in UTC; a
+  string as given. The read moments are ISO strings in UTC, as `JsonReader.timestamp()` gives them.

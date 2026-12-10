@@ -66,6 +66,8 @@ export {
 } from './bank-book/bank-book.js';
 export { BankBookAlreadyExistsError, BankBookNotFoundError } from './bank-book/bank-book-errors.js';
 export { BankBookResource } from './bank-book/bank-book-resource.js';
+export { type Psd2Feed, type Psd2FeedAccount, Psd2FeedSearch } from './bank-feed/bank-feed.js';
+export { BankFeedResource } from './bank-feed/bank-feed-resource.js';
 export {
 	type BankTransaction,
 	type BankTransactionChanges,

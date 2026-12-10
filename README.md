@@ -9,7 +9,7 @@ are parsed with [fast-xml-parser](https://github.com/NaturalIntelligence/fast-xm
 dependency.
 
 > **Status: early.** This version covers authentication, offices, periods, bank and cash books, budget totals,
-> budget lines (REST), electronic bank statements, transactions, browse data, pay and collect, matching, VAT codes, VAT returns, articles, sales invoices, sales articles (REST), currencies, rates, users, time entries, reporting structures, deleted transactions, blocked values, the REST API, the company context, the Finder, the XML web services (ProcessXml) and the
+> budget lines (REST), electronic bank statements, transactions, browse data, pay and collect, matching, VAT codes, VAT returns, articles, sales invoices, sales articles (REST), currencies, rates, users, time entries, reporting structures, bank feeds (REST), deleted transactions, blocked values, the REST API, the company context, the Finder, the XML web services (ProcessXml) and the
 > Command & Query web services. See [PORTING.md](PORTING.md) for what is ported and what is still to come.
 
 ## Install
@@ -900,6 +900,22 @@ Reporting structures (`hierarchies.asmx`) belong to the organisation, the accoun
 `get()`, `bind()` and `unbind()` work on the accounts of the company of the client. `save()` replaces the whole
 structure; `update()` reads it first, so the nodes keep their IDs and Twinfield refuses the save (`Touched`) when
 someone else changed it in the meantime. Refusals are thrown as `HierarchyError`, with the messages per node.
+
+## Bank feeds
+
+```ts
+const expiring = twinfield
+	.company('1000')
+	.bankFeeds.psd2()
+	.inAllCompanies()
+	.expiresBetween(null, '2026-12-31T00:00:00Z');
+
+for await (const feed of expiring) console.log(feed.account.iban, feed.account.companyCode, 'expires', feed.expiresOn);
+```
+
+The PSD2 feeds of the REST API are read-only (scope `readBankAccounts`): the consent of the bank to send the
+transactions of an account, and until when it is valid. Without `inAllCompanies()` you get the feeds of the company
+of the client. Moments are a `Date` or an ISO string with a time zone; the feeds give them in UTC.
 
 ## Deleted transactions and blocked values
 
