@@ -16,6 +16,7 @@ function retrying(responses: Response[], options: { maxAttempts?: number; maxWai
 	const waits: number[] = [];
 	const retry = rateLimitRetryFetch(fetch, {
 		...options,
+		random: () => 0,
 		sleep: async (seconds) => {
 			waits.push(seconds);
 		},
@@ -73,7 +74,11 @@ describe('rateLimitRetryFetch', () => {
 		const waits: number[] = [];
 		const twinfield = new Twinfield({
 			tokens: staticTokens(),
-			fetch: rateLimitRetryFetch(fetch, { maxAttempts: 2, sleep: async (seconds) => void waits.push(seconds) }),
+			fetch: rateLimitRetryFetch(fetch, {
+				maxAttempts: 2,
+				random: () => 0,
+				sleep: async (seconds) => void waits.push(seconds),
+			}),
 		});
 
 		const error = await twinfield
@@ -156,7 +161,8 @@ describe('rateLimitRetryFetch', () => {
 		try {
 			const pending = rateLimitRetryFetch()('https://example.twinfield.com/');
 
-			await vi.advanceTimersByTimeAsync(2000);
+			// Retry-After plus at most 10% jitter.
+			await vi.advanceTimersByTimeAsync(2200);
 
 			expect((await pending).status).toBe(200);
 			expect(global).toHaveBeenCalledTimes(2);
@@ -164,6 +170,35 @@ describe('rateLimitRetryFetch', () => {
 			global.mockRestore();
 			vi.useRealTimers();
 		}
+	});
+
+	it('adds up to 10% jitter, within the maximum wait', async () => {
+		const waits: number[] = [];
+		const { fetch } = mockFetch(rateLimited(10), rateLimited(10), new Response('ok'));
+		const retry = rateLimitRetryFetch(fetch, {
+			maxWaitSeconds: 32,
+			random: () => 1,
+			sleep: async (seconds) => void waits.push(seconds),
+		});
+
+		expect((await retry('https://example.twinfield.com/')).status).toBe(200);
+		// 10 + 10%, then 20 + 10% cut to the 21 seconds that are left.
+		expect(waits).toEqual([11, 21]);
+	});
+
+	it('reads Retry-After as an HTTP date', async () => {
+		const { retry, waits } = retrying([
+			new Response('', {
+				status: 429,
+				headers: { 'Retry-After': new Date(Date.now() + 3_000).toUTCString() },
+			}),
+			new Response('ok'),
+		]);
+
+		await retry('https://example.twinfield.com/');
+
+		expect(waits[0]).toBeGreaterThanOrEqual(2);
+		expect(waits[0]).toBeLessThanOrEqual(3);
 	});
 
 	it('stops waiting when the signal aborts', async () => {

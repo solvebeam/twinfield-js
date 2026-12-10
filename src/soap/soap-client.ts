@@ -1,7 +1,7 @@
 import { UnexpectedResponseError } from '../errors.js';
 import { buildEnvelope, type SoapHeader, type XmlFragment } from './envelope.js';
 import { AccessDeniedError, faultToError, RateLimitExceededError } from './errors.js';
-import { intHeader, isRateLimitKnown, type RateLimit, rateLimitFromHeaders } from './rate-limit.js';
+import { isRateLimitKnown, type RateLimit, rateLimitFromHeaders, retryAfterSeconds } from './rate-limit.js';
 import { child, isElement, parseXml, type XmlValue } from './xml.js';
 
 /**
@@ -77,7 +77,7 @@ export class SoapClient {
 
 		if (response.status === 429) {
 			throw new RateLimitExceededError(
-				intHeader(response.headers, 'Retry-After'),
+				retryAfterSeconds(response.headers),
 				rateLimit,
 				/concurrency limit exceeded/i.test(body),
 			);

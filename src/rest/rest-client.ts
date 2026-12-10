@@ -1,7 +1,7 @@
 import { UnexpectedResponseError } from '../errors.js';
 import { isGuid } from '../guid.js';
 import { AccessDeniedError, RateLimitExceededError } from '../soap/errors.js';
-import { intHeader, isRateLimitKnown, type RateLimit, rateLimitFromHeaders } from '../soap/rate-limit.js';
+import { isRateLimitKnown, type RateLimit, rateLimitFromHeaders, retryAfterSeconds } from '../soap/rate-limit.js';
 import { JsonReader } from './json-reader.js';
 import { NotFoundError, RestError, ValidationError, VersionConflictError } from './rest-errors.js';
 
@@ -115,7 +115,7 @@ export class RestClient {
 
 		if (response.status === 429) {
 			throw new RateLimitExceededError(
-				intHeader(response.headers, 'Retry-After'),
+				retryAfterSeconds(response.headers),
 				rateLimit,
 				/concurrency limit exceeded/i.test(body),
 			);

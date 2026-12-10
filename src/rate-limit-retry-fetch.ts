@@ -1,4 +1,4 @@
-import { intHeader } from './soap/rate-limit.js';
+import { retryAfterSeconds } from './soap/rate-limit.js';
 
 export interface RateLimitRetryOptions {
 	/** How often a request is sent at most, the first time included. Default 5. */
@@ -7,12 +7,15 @@ export interface RateLimitRetryOptions {
 	readonly maxWaitSeconds?: number;
 	/** Waits the given number of seconds; rejects when the signal aborts. Default: a timer. For tests. */
 	readonly sleep?: (seconds: number, signal: AbortSignal | undefined) => Promise<void>;
+	/** A number from 0 to 1 for the jitter. Default `Math.random`. For tests. */
+	readonly random?: () => number;
 }
 
 /**
  * A `fetch` that waits and sends a request again when Twinfield answers HTTP 429 Too Many Requests, with the
- * exponential backoff Twinfield recommends: the first wait is `Retry-After` (1 second without it, as for the
- * concurrency limit) and every next wait is doubled.
+ * exponential backoff Twinfield recommends: the first wait is `Retry-After` (seconds or an HTTP date; 1 second without
+ * it, as for the concurrency limit) and every next wait is doubled. Up to 10% is added at random, so clients that hit
+ * the limit together do not all come back at the same moment.
  *
  * ```ts
  * const twinfield = new Twinfield({ tokens, fetch: rateLimitRetryFetch() });
@@ -35,6 +38,7 @@ export function rateLimitRetryFetch(fetcher?: typeof fetch, options: RateLimitRe
 	const maxAttempts = options.maxAttempts ?? 5;
 	const maxWaitSeconds = options.maxWaitSeconds ?? 120;
 	const sleep = options.sleep ?? wait;
+	const random = options.random ?? Math.random;
 
 	if (!Number.isInteger(maxAttempts) || maxAttempts < 1) {
 		throw new RangeError(`The maximum number of attempts must be at least 1, ${maxAttempts} given.`);
@@ -59,11 +63,14 @@ export function rateLimitRetryFetch(fetcher?: typeof fetch, options: RateLimitRe
 				return response;
 			}
 
-			const seconds = (intHeader(response.headers, 'Retry-After') ?? 1) * factor;
+			const backoff = (retryAfterSeconds(response.headers) ?? 1) * factor;
 
-			if (waited + seconds > maxWaitSeconds) {
+			if (waited + backoff > maxWaitSeconds) {
 				return response;
 			}
+
+			// Never less than Retry-After, and the jitter stays within the maximum wait; milliseconds are enough.
+			const seconds = Math.min(Math.round(backoff * (1 + 0.1 * random()) * 1000) / 1000, maxWaitSeconds - waited);
 
 			// Free the connection: the body of the 429 is not needed.
 			await response.body?.cancel();
