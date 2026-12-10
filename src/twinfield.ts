@@ -25,6 +25,7 @@ import type { FinderType } from './finder/finder-type.js';
 import { FixedAssetResource } from './fixed-asset/fixed-asset-resource.js';
 import { GeneralLedgerAccountResource } from './general-ledger-account/general-ledger-account-resource.js';
 import { JournalTransactionResource } from './journal-transaction/journal-transaction-resource.js';
+import { MatchingResource } from './matching/matching-resource.js';
 import { OfficeResource } from './office/office-resource.js';
 import { type CompanyReference, type Organisation, sameOrganisation } from './organisation.js';
 import { PayAndCollectResource } from './pay-and-collect/pay-and-collect-resource.js';
@@ -134,6 +135,8 @@ export class Twinfield {
 	readonly reversalTransactions: ReversalTransactionResource;
 	/** Spreads of sales and purchase transactions over periods: read, spread and undo. */
 	readonly spreadTransactions: SpreadTransactionResource;
+	/** Match transaction lines with each other (afletteren), undo a match, and read the matching audit trail. */
+	readonly matching: MatchingResource;
 	/** Payment and direct debit runs: select open invoices, modify, authorise, post, and create the SEPA files. */
 	readonly payAndCollect: PayAndCollectResource;
 	/** Browse definitions (the fields of a browse code) and browse fields, to design a {@link browse} query. */
@@ -189,6 +192,7 @@ export class Twinfield {
 		this.spreadTransactions = new SpreadTransactionResource(this);
 		this.browseDefinitions = new BrowseDefinitionResource(this);
 		this.payAndCollect = new PayAndCollectResource(this);
+		this.matching = new MatchingResource(this);
 		this.deletedTransactions = new DeletedTransactionResource(this);
 		this.transactionBlockedValues = new TransactionBlockedValueResource(this);
 	}

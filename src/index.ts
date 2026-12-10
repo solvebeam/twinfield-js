@@ -323,6 +323,23 @@ export {
 } from './journal-transaction/journal-transaction.js';
 export { JournalTransactionResource } from './journal-transaction/journal-transaction-resource.js';
 export {
+	MatchCode,
+	type MatchInput,
+	type MatchInputLine,
+	type MatchingAuditTrailEvent,
+	type MatchingAuditTrailLine,
+	MatchingError,
+	type MatchingEventType,
+	MatchNotFoundError,
+	matchCodeDimensionType,
+	type UndoMatchMessage,
+	type UndoMatchMessageCode,
+	type UndoMatchMessageType,
+	type WriteOff,
+	type WriteOffType,
+} from './matching/matching.js';
+export { MatchingResource } from './matching/matching-resource.js';
+export {
 	type CreditManagement,
 	type DebitCredit,
 	type DimensionReference,

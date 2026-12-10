@@ -545,3 +545,29 @@ const runs = await payAndCollect.list(); // PayRunOverview[]
   `xsi:nil`: Pay & Collect is the first classic web service whose responses need that.
 - **Misuse throws before sending**: an unknown summary or detail, a zero value or one over the original, and a
   negative discount throw a `RangeError`; empty codes and invalid dates a `TypeError`.
+
+# API design: phase 16 (matching)
+
+## API
+
+```ts
+const matching = twinfield.company('1000').matching;
+
+await matching.match({ matchCode: MatchCode.Customers, matchDate: '2026-11-10', lines: [kas, invoice] });
+await matching.undo('DEB', '1000', 12);
+const events = await matching.auditTrail(new Date('2026-11-01T00:00:00Z')); // one page
+for await (const event of matching.auditTrailSince('2026-11-01T00:00:00Z')) console.log(event.matchNumber);
+```
+
+## Decisions
+
+- **`MatchInput` is a plain object** instead of PHP's builder; the checks are the same: at least two lines, no line
+  twice, no zero match value or write-off.
+- **A `TransactionLineReference` is a match line**: it has the same `dayBook`, `number` and `line`, and its `company`
+  must be the company of the client. A draft line (number `-1`) is refused. PHP's `lineReference()` is not needed.
+- **`MatchCode` is an `as const` object** with the codes, like `BrowseCode`; PHP's `dimensionType()` is
+  `matchCodeDimensionType()`, which gives the standard dimension type code `undo()` takes.
+- **The audit trail pages with an async generator**: `auditTrailSince()` repeats the inclusive `since` with the last
+  `logTimestamp` and skips the events it already gave, as PHP does. Timestamps stay strings in UTC.
+- **`undo()` reads the SOAP response with `ResultReader.fromSoapPayload()`**, as Pay & Collect does, for `xsi:nil`
+  parameters.

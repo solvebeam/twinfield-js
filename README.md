@@ -9,7 +9,7 @@ are parsed with [fast-xml-parser](https://github.com/NaturalIntelligence/fast-xm
 dependency.
 
 > **Status: early.** This version covers authentication, offices, periods, bank and cash books, budget totals,
-> budget lines (REST), electronic bank statements, transactions, browse data, pay and collect, deleted transactions, blocked values, the REST API, the company context, the Finder, the XML web services (ProcessXml) and the
+> budget lines (REST), electronic bank statements, transactions, browse data, pay and collect, matching, deleted transactions, blocked values, the REST API, the company context, the Finder, the XML web services (ProcessXml) and the
 > Command & Query web services. See [PORTING.md](PORTING.md) for what is ported and what is still to come.
 
 ## Install
@@ -539,6 +539,35 @@ await payAndCollect.finish(run, files.version);
 Every step that changes a run needs its version (`touched` and `modified`) and returns the new one, with its
 warnings; without a version, the version the run was read with is used. Twinfield refuses a step on a run that
 someone else changed in between: error messages throw a `PayAndCollectError`.
+
+## Matching
+
+[Matching](https://developers.twinfield.com/documentation/api/miscellaneous/matching/) (afletteren) links existing
+transaction lines with each other, e.g. a sales invoice and its payment: fully, partly, or with a discount, write-off
+or exchange rate difference:
+
+```ts
+import { MatchCode } from '@solvebeam/twinfield';
+
+const matching = twinfield.company('1000').matching;
+
+await matching.match({
+	matchCode: MatchCode.Customers,
+	matchDate: '2026-11-10',
+	lines: [
+		{ dayBook: 'KAS', number: 202600014, line: 2 },
+		{ dayBook: 'VRK', number: 202600070, line: 1, writeOff: { type: 'discount', amount: '2.00' } },
+	],
+});
+await matching.undo('DEB', '1000', 12); // the match number is in browse data and the audit trail
+
+for await (const event of matching.auditTrailSince('2026-11-01T00:00:00Z')) {
+	console.log(event.eventType, event.matchNumber, event.lines);
+}
+```
+
+A `TransactionLineReference` from browse data can be a line as it is. An unknown match number throws a
+`MatchNotFoundError`, other refusals a `MatchingError`.
 
 ## Deleted transactions and blocked values
 
