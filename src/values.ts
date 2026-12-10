@@ -29,6 +29,26 @@ export function toAmount(amount: string): string {
 	return `${sign}${whole.replace(/^0+(?=\d)/, '')}.${decimals.padEnd(2, '0')}`;
 }
 
+/**
+ * A price per unit as a string with four decimals: `'0.15'` → `'0.1500'`. Twinfield keeps the prices of sales
+ * articles and rates with four decimals, amounts with two.
+ *
+ * @throws TypeError For anything else, such as `'0,15'`, `'1e3'`, `'-1'` or `'0.12345'`.
+ */
+export function toUnitPrice(price: string): string {
+	const match = /^(\d+)(?:\.(\d{1,4}))?$/.exec(price);
+
+	if (match === null) {
+		throw new TypeError(
+			`"${price}" is not a unit price: use a string of 0 or more with at most 4 decimals, e.g. "0.15".`,
+		);
+	}
+
+	const [, whole = '', decimals = ''] = match;
+
+	return `${whole.replace(/^0+(?=\d)/, '')}.${decimals.padEnd(4, '0')}`;
+}
+
 /** ISO 13616: 2 letters, 2 check digits, up to 30 letters and digits; mod 97 of the rearranged number is 1. */
 export function isValidIban(iban: string): boolean {
 	if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(iban)) {

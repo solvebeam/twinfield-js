@@ -40,6 +40,7 @@ import { encodeJsonBody, type JsonBody } from './rest/json-body.js';
 import { RestClient, type RestResponse } from './rest/rest-client.js';
 import type { RestQueryValue } from './rest/rest-search.js';
 import { ReversalTransactionResource } from './reversal-transaction/reversal-transaction-resource.js';
+import { SalesArticleResource } from './sales-article/sales-article-resource.js';
 import { SalesInvoiceResource } from './sales-invoice/sales-invoice-resource.js';
 import { SalesTransactionResource } from './sales-transaction/sales-transaction-resource.js';
 import type { XmlFragment } from './soap/envelope.js';
@@ -123,6 +124,8 @@ export class Twinfield {
 	readonly articles: ArticleResource;
 	/** Sales invoices of the classic invoicing module: create, calculate, update, finalize. */
 	readonly salesInvoices: SalesInvoiceResource;
+	/** Sales articles of the REST API: search, create, update, delete, import and export. */
+	readonly salesArticles: SalesArticleResource;
 	/** Bank books of the company: search, read, create and change. */
 	readonly bankBooks: BankBookResource;
 	/** Cash books of the company: search, read, create and change. */
@@ -194,6 +197,7 @@ export class Twinfield {
 		this.declarations = new DeclarationResource(this);
 		this.articles = new ArticleResource(this);
 		this.salesInvoices = new SalesInvoiceResource(this);
+		this.salesArticles = new SalesArticleResource(this);
 		this.bankBooks = new BankBookResource(this);
 		this.cashBooks = new CashBookResource(this);
 		this.budgets = new BudgetResource(this);

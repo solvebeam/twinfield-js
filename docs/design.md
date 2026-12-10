@@ -680,3 +680,29 @@ for await (const type of invoices.invoiceTypes()) console.log(type.code);
 - **Misuse throws `TypeError`** instead of PHP's `LogicException`: changing or finalizing a final invoice, creating
   an input with a number, and asking the sales transaction of a concept invoice.
 - **`totals.vat` is computed** as `valueInc - valueExcl`, as PHP's `vat()` does.
+
+# API design: phase 21 (sales articles)
+
+## API
+
+```ts
+const articles = twinfield.company('1000').salesArticles;
+
+const bike = await articles.create({ name: 'Bike', vatCodeId, code: 'BIKE', netPrice: '825' });
+await articles.update(bike.id, { grossPrice: '998.25' });
+await articles.save({ ...salesArticleInput(await articles.get(bike.id)), name: 'City bike' });
+await articles.delete(bike.id);
+for await (const article of articles.search('Bike*').scope('anyTranslation')) console.log(article.name);
+```
+
+## Decisions
+
+- **Plain inputs**: `SalesArticleInput` is an object instead of PHP's immutable builder, with the same checks (a
+  name, one price, GUIDs, culture codes such as `nl-NL`). PHP's `withIdentity(id, version)` is the optional `id` and
+  `version`.
+- **`update(id, changes)` reads first**, as the other resources do, and saves with the version it read; a gross price
+  in the changes replaces the net price. For the optimistic lock over a longer time, `save()` an input from
+  `salesArticleInput(article)`: it sends the version of that read, as PHP's `update($article->edit())` does.
+- **Prices are strings with four decimals** (`'825.0000'`), as PHP's `UnitPrice`; the internal `toUnitPrice()` waits
+  for the rates.
+- **`import()` returns the rows as plain objects**, as Twinfield sends them.

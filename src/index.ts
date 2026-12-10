@@ -485,6 +485,16 @@ export type { FileType, RestFile } from './rest/rest-file.js';
 export { type RestItemMapper, type RestPage, type RestQueryValue, RestSearch } from './rest/rest-search.js';
 export { type Reversal, ReversalTransactionResource } from './reversal-transaction/reversal-transaction-resource.js';
 export {
+	type Culture,
+	type SalesArticle,
+	type SalesArticleChanges,
+	type SalesArticleInput,
+	type SearchScope,
+	salesArticleInput,
+} from './sales-article/sales-article.js';
+export { SalesArticleResource } from './sales-article/sales-article-resource.js';
+export { SalesArticleSearch } from './sales-article/sales-article-search.js';
+export {
 	type InvoiceTypeSummary,
 	isOneOffLine,
 	type PaymentMethod,

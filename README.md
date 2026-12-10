@@ -9,7 +9,7 @@ are parsed with [fast-xml-parser](https://github.com/NaturalIntelligence/fast-xm
 dependency.
 
 > **Status: early.** This version covers authentication, offices, periods, bank and cash books, budget totals,
-> budget lines (REST), electronic bank statements, transactions, browse data, pay and collect, matching, VAT codes, VAT returns, articles, sales invoices, deleted transactions, blocked values, the REST API, the company context, the Finder, the XML web services (ProcessXml) and the
+> budget lines (REST), electronic bank statements, transactions, browse data, pay and collect, matching, VAT codes, VAT returns, articles, sales invoices, sales articles (REST), deleted transactions, blocked values, the REST API, the company context, the Finder, the XML web services (ProcessXml) and the
 > Command & Query web services. See [PORTING.md](PORTING.md) for what is ported and what is still to come.
 
 ## Install
@@ -707,6 +707,42 @@ const transaction = await invoices.salesTransaction(invoice); // the booked VRK 
 
 `update()` keeps the lines you leave out of the changes; `lines` replaces them all. A line without `id` gets the
 next free line number. Article `0` (or `-`) is a one-off line with its own description and revenue account.
+
+## Sales articles
+
+[Sales articles](https://api.accounting.twinfield.com/Api/swagger/ui/index#!/Sales32Articles) of the REST API:
+products and services with a price, VAT code and revenue account, by GUID. Prices have four decimals. They are a
+separate list from the articles of the classic invoicing module above.
+
+```ts
+import { salesArticleInput } from '@solvebeam/twinfield';
+
+const articles = twinfield.company('1000').salesArticles;
+
+for await (const article of articles.search('Bike*').inCulture('nl-NL')) {
+	console.log(article.name, article.netPrice);
+}
+
+const bike = await articles.create({
+	name: 'Bike',
+	vatCodeId,
+	code: 'BIKE',
+	netPrice: '825',
+	translations: { 'en-GB': 'Bike' },
+});
+await articles.update(bike.id, { grossPrice: '998.25' }); // reads first; replaces the net price
+
+const current = await articles.get(bike.id);
+// VersionConflictError when it changed since the read
+const saved = await articles.save({ ...salesArticleInput(current), name: 'City bike' });
+await articles.delete(saved.id, saved.version);
+
+const file = await articles.export('xlsx');
+const rows = await articles.import(csv);
+const cultures = await articles.cultures(); // en-GB, nl-NL, …
+```
+
+Set the net or the gross price: Twinfield calculates the other with the VAT code.
 
 ## Deleted transactions and blocked values
 
