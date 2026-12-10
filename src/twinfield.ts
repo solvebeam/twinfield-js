@@ -129,101 +129,244 @@ export interface RestRequestOptions {
  * A client is immutable: `company()` returns a new client, which shares the token provider, the HTTP client and
  * {@link lastRateLimit} with this one.
  */
+/** The state `#with()` hands to the next client, so that it does not make its own SOAP and REST clients. */
+let inheritedState: SharedState | undefined;
+
 export class Twinfield {
 	/** Offices (companies) the user has access to: list, search and read their settings. */
-	readonly offices: OfficeResource;
+	get offices(): OfficeResource {
+		return this.#resource('offices', () => new OfficeResource(this));
+	}
+
 	/** Years and periods of the company: list, read, open, close and create. */
-	readonly periods: PeriodResource;
+	get periods(): PeriodResource {
+		return this.#resource('periods', () => new PeriodResource(this));
+	}
+
 	/** Balance sheet accounts (`BAS`) of the company: search, read, create, change and delete. */
-	readonly balanceSheetAccounts: GeneralLedgerAccountResource;
+	get balanceSheetAccounts(): GeneralLedgerAccountResource {
+		return this.#resource('balanceSheetAccounts', () => new GeneralLedgerAccountResource(this, 'BAS'));
+	}
+
 	/** Profit and loss accounts (`PNL`) of the company: search, read, create, change and delete. */
-	readonly profitAndLossAccounts: GeneralLedgerAccountResource;
+	get profitAndLossAccounts(): GeneralLedgerAccountResource {
+		return this.#resource('profitAndLossAccounts', () => new GeneralLedgerAccountResource(this, 'PNL'));
+	}
+
 	/** Dimension types of the company (`BAS`, `DEB`, `KPL`, …): search, read and change their name, mask and labels. */
-	readonly dimensionTypes: DimensionTypeResource;
+	get dimensionTypes(): DimensionTypeResource {
+		return this.#resource('dimensionTypes', () => new DimensionTypeResource(this));
+	}
+
 	/** Dimension groups of the company: search, read, create, change and delete. */
-	readonly dimensionGroups: DimensionGroupResource;
+	get dimensionGroups(): DimensionGroupResource {
+		return this.#resource('dimensionGroups', () => new DimensionGroupResource(this));
+	}
+
 	/** Customers (`DEB`) of the company, with their addresses, bank accounts and credit management. */
-	readonly customers: CustomerResource;
+	get customers(): CustomerResource {
+		return this.#resource('customers', () => new CustomerResource(this));
+	}
+
 	/** Suppliers (`CRD`) of the company, with their addresses and bank accounts. */
-	readonly suppliers: SupplierResource;
+	get suppliers(): SupplierResource {
+		return this.#resource('suppliers', () => new SupplierResource(this));
+	}
+
 	/** Cost centers (`KPL`) of the company: search, read, create, change and delete. */
-	readonly costCenters: CostCenterResource;
+	get costCenters(): CostCenterResource {
+		return this.#resource('costCenters', () => new CostCenterResource(this));
+	}
+
 	/** Projects (`PRJ`) of the company, with their time & expenses settings. */
-	readonly projects: ProjectResource;
+	get projects(): ProjectResource {
+		return this.#resource('projects', () => new ProjectResource(this));
+	}
+
 	/** Activities (`ACT`) of the company, with their time & expenses settings. */
-	readonly activities: ActivityResource;
+	get activities(): ActivityResource {
+		return this.#resource('activities', () => new ActivityResource(this));
+	}
+
 	/** Fixed assets of the new fixed assets module (REST API): assets, history, classes, groups and reports. */
-	readonly fixedAssets: FixedAssetResource;
+	get fixedAssets(): FixedAssetResource {
+		return this.#resource('fixedAssets', () => new FixedAssetResource(this));
+	}
+
 	/** Fixed assets of the classic module (`AST`): search, read, create, change and delete. */
-	readonly classicFixedAssets: ClassicFixedAssetResource;
+	get classicFixedAssets(): ClassicFixedAssetResource {
+		return this.#resource('classicFixedAssets', () => new ClassicFixedAssetResource(this));
+	}
+
 	/** Asset methods of the classic fixed assets module: search, read, create, change and delete. */
-	readonly classicAssetMethods: AssetMethodResource;
+	get classicAssetMethods(): AssetMethodResource {
+		return this.#resource('classicAssetMethods', () => new AssetMethodResource(this));
+	}
+
 	/** VAT codes of the company: `company('1000').vatCodes.get('VH')`. */
-	readonly vatCodes: VatCodeResource;
+	get vatCodes(): VatCodeResource {
+		return this.#resource('vatCodes', () => new VatCodeResource(this));
+	}
+
 	/** VAT, ICT and tax group returns: list, download (XBRL, XML), payment reference and status. */
-	readonly declarations: DeclarationResource;
+	get declarations(): DeclarationResource {
+		return this.#resource('declarations', () => new DeclarationResource(this));
+	}
+
 	/** Articles of the classic invoicing module, with their sub-articles. */
-	readonly articles: ArticleResource;
+	get articles(): ArticleResource {
+		return this.#resource('articles', () => new ArticleResource(this));
+	}
+
 	/** Sales invoices of the classic invoicing module: create, calculate, update, finalize. */
-	readonly salesInvoices: SalesInvoiceResource;
+	get salesInvoices(): SalesInvoiceResource {
+		return this.#resource('salesInvoices', () => new SalesInvoiceResource(this));
+	}
+
 	/** Sales articles of the REST API: search, create, update, delete, import and export. */
-	readonly salesArticles: SalesArticleResource;
+	get salesArticles(): SalesArticleResource {
+		return this.#resource('salesArticles', () => new SalesArticleResource(this));
+	}
+
 	/** Currencies of the company and their exchange rates. */
-	readonly currencies: CurrencyResource;
+	get currencies(): CurrencyResource {
+		return this.#resource('currencies', () => new CurrencyResource(this));
+	}
+
 	/** Rates of Time & Expenses: the price of an hour or a quantity per date range. */
-	readonly rates: RateResource;
+	get rates(): RateResource {
+		return this.#resource('rates', () => new RateResource(this));
+	}
+
 	/** Users of the organisation: who may log in, with which role, and to which companies. */
-	readonly users: UserResource;
+	get users(): UserResource {
+		return this.#resource('users', () => new UserResource(this));
+	}
+
 	/** Time entries of Time & Expenses: the hours and quantities of a user on a date. */
-	readonly timeEntries: TimeEntryResource;
+	get timeEntries(): TimeEntryResource {
+		return this.#resource('timeEntries', () => new TimeEntryResource(this));
+	}
+
 	/** Reporting structures: search, read, save, bind and unbind general ledger accounts, hide and delete. */
-	readonly hierarchies: HierarchyResource;
+	get hierarchies(): HierarchyResource {
+		return this.#resource('hierarchies', () => new HierarchyResource(this));
+	}
+
 	/** Bank feeds of the REST API: the PSD2 consents of the bank accounts and when they expire. */
-	readonly bankFeeds: BankFeedResource;
+	get bankFeeds(): BankFeedResource {
+		return this.#resource('bankFeeds', () => new BankFeedResource(this));
+	}
+
 	/** Ledger accounts of the REST API: general ledger accounts and other dimensions with their GUIDs. */
-	readonly ledgerAccounts: LedgerAccountResource;
+	get ledgerAccounts(): LedgerAccountResource {
+		return this.#resource('ledgerAccounts', () => new LedgerAccountResource(this));
+	}
+
 	/** Posting rules of the customers and suppliers on the REST API, changed since a moment. */
-	readonly postingRules: PostingRuleResource;
+	get postingRules(): PostingRuleResource {
+		return this.#resource('postingRules', () => new PostingRuleResource(this));
+	}
+
 	/** Bank books of the company: search, read, create and change. */
-	readonly bankBooks: BankBookResource;
+	get bankBooks(): BankBookResource {
+		return this.#resource('bankBooks', () => new BankBookResource(this));
+	}
+
 	/** Cash books of the company: search, read, create and change. */
-	readonly cashBooks: CashBookResource;
+	get cashBooks(): CashBookResource {
+		return this.#resource('cashBooks', () => new CashBookResource(this));
+	}
+
 	/** Budgets of the company: search, and budgeted versus actual amounts. */
-	readonly budgets: BudgetResource;
+	get budgets(): BudgetResource {
+		return this.#resource('budgets', () => new BudgetResource(this));
+	}
+
 	/** Spreading templates of budgets (REST API). */
-	readonly spreadingTemplates: SpreadingTemplateResource;
+	get spreadingTemplates(): SpreadingTemplateResource {
+		return this.#resource('spreadingTemplates', () => new SpreadingTemplateResource(this));
+	}
+
 	/** Electronic bank statements: import them, and read them with their allocations. */
-	readonly electronicBankStatements: ElectronicBankStatementResource;
+	get electronicBankStatements(): ElectronicBankStatementResource {
+		return this.#resource('electronicBankStatements', () => new ElectronicBankStatementResource(this));
+	}
+
 	/** Journal (memorial) transactions of the company: read, create, change, post and delete. */
-	readonly journalTransactions: JournalTransactionResource;
+	get journalTransactions(): JournalTransactionResource {
+		return this.#resource('journalTransactions', () => new JournalTransactionResource(this));
+	}
+
 	/** Sales transactions (invoices and credit notes): read, create, change, post, delete and open invoices. */
-	readonly salesTransactions: SalesTransactionResource;
+	get salesTransactions(): SalesTransactionResource {
+		return this.#resource('salesTransactions', () => new SalesTransactionResource(this));
+	}
+
 	/** Purchase transactions (invoices and credit notes): read, create, change, post, delete and open invoices. */
-	readonly purchaseTransactions: PurchaseTransactionResource;
+	get purchaseTransactions(): PurchaseTransactionResource {
+		return this.#resource('purchaseTransactions', () => new PurchaseTransactionResource(this));
+	}
+
 	/** Bank transactions (statements) of the company: read, create, change, post and delete. */
-	readonly bankTransactions: BankTransactionResource;
+	get bankTransactions(): BankTransactionResource {
+		return this.#resource('bankTransactions', () => new BankTransactionResource(this));
+	}
+
 	/** Cash transactions (statements) of the company: read, create, change, post and delete. */
-	readonly cashTransactions: CashTransactionResource;
+	get cashTransactions(): CashTransactionResource {
+		return this.#resource('cashTransactions', () => new CashTransactionResource(this));
+	}
+
 	/** Reversals of journal transactions: read, reverse and undo. */
-	readonly reversalTransactions: ReversalTransactionResource;
+	get reversalTransactions(): ReversalTransactionResource {
+		return this.#resource('reversalTransactions', () => new ReversalTransactionResource(this));
+	}
+
 	/** Spreads of sales and purchase transactions over periods: read, spread and undo. */
-	readonly spreadTransactions: SpreadTransactionResource;
+	get spreadTransactions(): SpreadTransactionResource {
+		return this.#resource('spreadTransactions', () => new SpreadTransactionResource(this));
+	}
+
 	/** Match transaction lines with each other (afletteren), undo a match, and read the matching audit trail. */
-	readonly matching: MatchingResource;
+	get matching(): MatchingResource {
+		return this.#resource('matching', () => new MatchingResource(this));
+	}
+
 	/** Payment and direct debit runs: select open invoices, modify, authorise, post, and create the SEPA files. */
-	readonly payAndCollect: PayAndCollectResource;
+	get payAndCollect(): PayAndCollectResource {
+		return this.#resource('payAndCollect', () => new PayAndCollectResource(this));
+	}
+
 	/** Browse definitions (the fields of a browse code) and browse fields, to design a {@link browse} query. */
-	readonly browseDefinitions: BrowseDefinitionResource;
+	get browseDefinitions(): BrowseDefinitionResource {
+		return this.#resource('browseDefinitions', () => new BrowseDefinitionResource(this));
+	}
+
 	/** Transactions deleted in the company, to keep a copy in sync. */
-	readonly deletedTransactions: DeletedTransactionResource;
+	get deletedTransactions(): DeletedTransactionResource {
+		return this.#resource('deletedTransactions', () => new DeletedTransactionResource(this));
+	}
+
 	/** Register and unregister blocked values of transaction lines. */
-	readonly transactionBlockedValues: TransactionBlockedValueResource;
+	get transactionBlockedValues(): TransactionBlockedValueResource {
+		return this.#resource('transactionBlockedValues', () => new TransactionBlockedValueResource(this));
+	}
 	#shared: SharedState;
+	/** The resources, made on first use: `company()` makes a new client for every company. */
+	readonly #resources = new Map<string, unknown>();
 	#companyCode: string | undefined;
 	/** The organisation of the office or company reference given to `company()`, checked on every call. */
 	#companyOrganisation: Organisation | undefined;
 
 	constructor(options: TwinfieldOptions) {
+		if (inheritedState !== undefined) {
+			this.#shared = inheritedState;
+			inheritedState = undefined;
+
+			return;
+		}
+
 		const onRateLimit = (rateLimit: RateLimit): void => {
 			shared.lastRateLimit = rateLimit;
 		};
@@ -240,50 +383,6 @@ export class Twinfield {
 		};
 
 		this.#shared = shared;
-		this.offices = new OfficeResource(this);
-		this.periods = new PeriodResource(this);
-		this.balanceSheetAccounts = new GeneralLedgerAccountResource(this, 'BAS');
-		this.profitAndLossAccounts = new GeneralLedgerAccountResource(this, 'PNL');
-		this.dimensionTypes = new DimensionTypeResource(this);
-		this.dimensionGroups = new DimensionGroupResource(this);
-		this.customers = new CustomerResource(this);
-		this.suppliers = new SupplierResource(this);
-		this.costCenters = new CostCenterResource(this);
-		this.projects = new ProjectResource(this);
-		this.activities = new ActivityResource(this);
-		this.fixedAssets = new FixedAssetResource(this);
-		this.classicFixedAssets = new ClassicFixedAssetResource(this);
-		this.classicAssetMethods = new AssetMethodResource(this);
-		this.vatCodes = new VatCodeResource(this);
-		this.declarations = new DeclarationResource(this);
-		this.articles = new ArticleResource(this);
-		this.salesInvoices = new SalesInvoiceResource(this);
-		this.salesArticles = new SalesArticleResource(this);
-		this.currencies = new CurrencyResource(this);
-		this.rates = new RateResource(this);
-		this.users = new UserResource(this);
-		this.timeEntries = new TimeEntryResource(this);
-		this.hierarchies = new HierarchyResource(this);
-		this.bankFeeds = new BankFeedResource(this);
-		this.ledgerAccounts = new LedgerAccountResource(this);
-		this.postingRules = new PostingRuleResource(this);
-		this.bankBooks = new BankBookResource(this);
-		this.cashBooks = new CashBookResource(this);
-		this.budgets = new BudgetResource(this);
-		this.spreadingTemplates = new SpreadingTemplateResource(this);
-		this.electronicBankStatements = new ElectronicBankStatementResource(this);
-		this.journalTransactions = new JournalTransactionResource(this);
-		this.salesTransactions = new SalesTransactionResource(this);
-		this.purchaseTransactions = new PurchaseTransactionResource(this);
-		this.bankTransactions = new BankTransactionResource(this);
-		this.cashTransactions = new CashTransactionResource(this);
-		this.reversalTransactions = new ReversalTransactionResource(this);
-		this.spreadTransactions = new SpreadTransactionResource(this);
-		this.browseDefinitions = new BrowseDefinitionResource(this);
-		this.payAndCollect = new PayAndCollectResource(this);
-		this.matching = new MatchingResource(this);
-		this.deletedTransactions = new DeletedTransactionResource(this);
-		this.transactionBlockedValues = new TransactionBlockedValueResource(this);
 	}
 
 	/**
@@ -651,9 +750,20 @@ export class Twinfield {
 		return requireCompanyCode(this, 'The client has no company');
 	}
 
+	#resource<T>(name: string, create: () => T): T {
+		let resource = this.#resources.get(name) as T | undefined;
+
+		if (resource === undefined) {
+			resource = create();
+			this.#resources.set(name, resource);
+		}
+
+		return resource;
+	}
+
 	#with(companyCode: string | undefined, companyOrganisation: Organisation | undefined): Twinfield {
+		inheritedState = this.#shared;
 		const client = new Twinfield({ tokens: this.#shared.tokens });
-		client.#shared = this.#shared;
 		client.#companyCode = companyCode;
 		client.#companyOrganisation = companyOrganisation;
 

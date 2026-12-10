@@ -30,6 +30,27 @@ describe('company context', () => {
 		expect(twinfield.companyCode).toBeUndefined();
 	});
 
+	it('makes a resource once per client, and one per company', () => {
+		const { twinfield } = client();
+		const company = twinfield.company('1000');
+
+		expect(twinfield.customers).toBe(twinfield.customers);
+		expect(company.customers).toBe(company.customers);
+		expect(company.customers).not.toBe(twinfield.customers);
+		expect(twinfield.company('1000').customers).not.toBe(company.customers);
+	});
+
+	it('shares the last rate limit between a client and its company clients', async () => {
+		const { twinfield } = client(
+			new Response(page2, { headers: { 'Content-Type': 'text/xml', 'X-RateLimit-Remaining': '7' } }),
+		);
+
+		await twinfield.company('1000').offices.search().get();
+
+		expect(twinfield.lastRateLimit).toBeDefined();
+		expect(twinfield.company('1001').lastRateLimit).toBe(twinfield.lastRateLimit);
+	});
+
 	it('takes an office or company reference', async () => {
 		const { twinfield } = client(xmlResponse(page1));
 		const [summary] = await twinfield.offices
