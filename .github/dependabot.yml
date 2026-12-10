@@ -11,6 +11,11 @@ updates:
       dev-dependencies:
         dependency-type: development
         update-types: [minor, patch]
+    ignore:
+      # The types match the lowest supported Node.js version (engines), so the typecheck catches newer APIs. Raise
+      # them together with engines.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: npm
     directory: /docs
