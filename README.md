@@ -1,6 +1,29 @@
-# @solvebeam/twinfield
+<p align="center">
+	<a href="https://github.com/solvebeam/twinfield-js">
+		<img src="https://raw.githubusercontent.com/solvebeam/twinfield-js/main/images/twinfield/twinfield-icon.svg" alt="Twinfield" width="96" height="96">
+	</a>
+</p>
 
-Modern JavaScript SDK for the Twinfield API, built on web standards.
+<h1 align="center">JavaScript Twinfield SDK</h1>
+
+<p align="center">
+	Modern JavaScript SDK for the Twinfield API, built on web standards.
+	<br>
+	<a href="examples/"><strong>Examples</strong></a>
+	·
+	<a href="PORTING.md">Porting status</a>
+	·
+	<a href="https://www.npmjs.com/package/@solvebeam/twinfield">npm</a>
+</p>
+
+<p align="center">
+	<a href="https://www.npmjs.com/package/@solvebeam/twinfield"><img src="https://img.shields.io/npm/v/@solvebeam/twinfield" alt="Latest version on npm"></a>
+	<a href="https://nodejs.org/"><img src="https://img.shields.io/badge/node-%3E%3D22-brightgreen" alt="Node.js 22+"></a>
+	<a href="https://github.com/solvebeam/twinfield-js/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/solvebeam/twinfield-js/ci.yml?branch=main&label=ci" alt="CI"></a>
+	<a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-strict-blue" alt="TypeScript strict"></a>
+	<a href="https://www.npmjs.com/package/@solvebeam/twinfield"><img src="https://img.shields.io/npm/dm/@solvebeam/twinfield" alt="Monthly downloads"></a>
+	<a href="LICENSE"><img src="https://img.shields.io/npm/l/@solvebeam/twinfield" alt="License"></a>
+</p>
 
 A port of [solvebeam/twinfield-php](https://github.com/solvebeam/twinfield-php) to TypeScript. It needs only
 `fetch`, `URL`, `TextEncoder` and Web Crypto, so the same code runs on Cloudflare Workers, Node.js 22+, Bun and
