@@ -1,10 +1,12 @@
 import { requireCompanyCode } from '../company-error.js';
+import { orUndefined } from '../errors.js';
 import { CodeNameSearch } from '../finder/code-name-search.js';
 import { codeNameSummaryMapper } from '../finder/code-name-summary.js';
 import { FinderType } from '../finder/finder-type.js';
 import { toGuid } from '../guid.js';
 import { jsonNumber } from '../rest/json-body.js';
 import { idFromLocation } from '../rest/rest-client.js';
+import { NotFoundError } from '../rest/rest-errors.js';
 import { FILE_CONTENT_TYPES, type FileType, type RestFile, restFileFromResponse } from '../rest/rest-file.js';
 import { CommandQueryFaultError } from '../soap/errors.js';
 import type { Twinfield } from '../twinfield.js';
@@ -159,11 +161,24 @@ export class BudgetResource {
 		return pattern === '*' ? search : search.pattern(pattern);
 	}
 
-	/** @throws NotFoundError When the company has no budget with this GUID. */
-	async getById(id: string, signal?: AbortSignal): Promise<Budget> {
+	/**
+	 * @param id GUID of the budget.
+	 * @throws NotFoundError When the company has no budget with this GUID.
+	 */
+	async get(id: string, signal?: AbortSignal): Promise<Budget> {
 		const response = await this.#twinfield.rest('GET', budgetPath(id), { signal });
 
 		return budgetFromJson(response.json(), await this.#twinfield.companyReference(signal));
+	}
+
+	/** The budget, or `undefined` when the company has no budget with this GUID. */
+	async find(id: string, signal?: AbortSignal): Promise<Budget | undefined> {
+		return orUndefined(this.get(id, signal), NotFoundError);
+	}
+
+	/** @deprecated Use {@link get}, which is the same. */
+	getById(id: string, signal?: AbortSignal): Promise<Budget> {
+		return this.get(id, signal);
 	}
 
 	/**
@@ -185,7 +200,7 @@ export class BudgetResource {
 			signal,
 		});
 
-		return this.getById(idFromLocation(response, 'budget'), signal);
+		return this.get(idFromLocation(response, 'budget'), signal);
 	}
 
 	/**
@@ -197,7 +212,7 @@ export class BudgetResource {
 			checkName(changes.name, 'name');
 		}
 
-		const current = await this.getById(id, signal);
+		const current = await this.get(id, signal);
 
 		await this.#twinfield.rest('PUT', budgetPath(id), {
 			body: {
@@ -208,7 +223,7 @@ export class BudgetResource {
 			signal,
 		});
 
-		return this.getById(id, signal);
+		return this.get(id, signal);
 	}
 
 	/** Deletes the budget with all its lines. */

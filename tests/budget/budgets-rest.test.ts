@@ -45,13 +45,26 @@ const budget = {
 };
 
 describe('budgets on the REST API', () => {
+	it('finds a budget, or no budget for an unknown GUID', async () => {
+		const { budgets } = client(json(getBudget), json('{"message":"Not found"}', { status: 404 }));
+
+		expect(await budgets.find(BUDGET_ID)).toEqual(budget);
+		expect(await budgets.find(BUDGET_ID)).toBeUndefined();
+	});
+
+	it('still has getById', async () => {
+		const { budgets } = client(json(getBudget));
+
+		expect(await budgets.getById(BUDGET_ID)).toEqual(budget);
+	});
+
 	it('lists and gets budgets', async () => {
 		const { budgets, requests } = client(json(list), json(getBudget));
 
 		const page = await budgets.list('2*').modifiedSince('2026-01-01T00:00:00Z').orderBy('code', false).get();
 
 		expect(page).toEqual({ items: [budget], total: 1, filteredTotal: 1, offset: 0, hasMore: false });
-		expect(await budgets.getById(BUDGET_ID.toUpperCase())).toEqual(budget);
+		expect(await budgets.get(BUDGET_ID.toUpperCase())).toEqual(budget);
 		expect(requests[0]?.url).toBe(
 			`${BASE}/budgets?searchPattern=2*&modifiedSince=2026-01-01T00%3A00%3A00Z&orderBy=code&asc=false`,
 		);
@@ -92,7 +105,7 @@ describe('budgets on the REST API', () => {
 		expect(requests[3]?.body).toBe('{"name":"Pglvum","description":"First draft","useSystemPeriods":true}');
 		await expect(budgets.create({ code: '', name: 'X' })).rejects.toThrow('Budget code must not be empty.');
 		await expect(budgets.update(BUDGET_ID, { name: '' })).rejects.toThrow('Budget name must not be empty.');
-		await expect(budgets.getById('208')).rejects.toThrow('Budget ID "208" is not a GUID');
+		await expect(budgets.get('208')).rejects.toThrow('Budget ID "208" is not a GUID');
 	});
 
 	it('refuses a created budget without GUID in Location', async () => {

@@ -1,6 +1,7 @@
-import { UnexpectedResponseError } from '../errors.js';
+import { orUndefined, UnexpectedResponseError } from '../errors.js';
 import { toGuid } from '../guid.js';
 import { type PeriodInput, toPeriod } from '../period/period.js';
+import { NotFoundError } from '../rest/rest-errors.js';
 import { type RestFile, restFileFromResponse } from '../rest/rest-file.js';
 import type { Twinfield } from '../twinfield.js';
 import {
@@ -84,6 +85,11 @@ export class FixedAssetResource {
 		const response = await this.#twinfield.rest('GET', path, { query: ALL_FIELDS, signal });
 
 		return fixedAssetFromJson(response.json(), await this.#twinfield.companyReference(signal));
+	}
+
+	/** The asset, or `undefined` when the company has no asset with this GUID. */
+	async find(id: string, signal?: AbortSignal): Promise<FixedAsset | undefined> {
+		return orUndefined(this.get(id, signal), NotFoundError);
 	}
 
 	/**

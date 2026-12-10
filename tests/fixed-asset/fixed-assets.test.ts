@@ -173,6 +173,12 @@ describe('fixedAssets', () => {
 		await expect(fixedAssets.get(ASSET_ID)).rejects.toThrow(NotFoundError);
 	});
 
+	it('finds no asset for an unknown GUID', async () => {
+		const { fixedAssets } = client(json('{"message":"Not found"}', { status: 404 }));
+
+		await expect(fixedAssets.find(ASSET_ID)).resolves.toBeUndefined();
+	});
+
 	it('reads the history of a fixed asset', async () => {
 		const { fixedAssets, requests } = client(json(actions), json(actionsDisposed));
 
