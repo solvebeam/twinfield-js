@@ -1,7 +1,9 @@
 name: Publish
 
-# Publishes a GitHub release to npm, with provenance: npm shows that the package was built here, from the tagged
+# Stages a GitHub release on npm, with provenance: npm shows that the package was built here, from the tagged
 # commit. Needs a trusted publisher for this workflow on npmjs.com (package settings), so no npm token is stored.
+# The trusted publisher may only stage: a maintainer approves the staged version with 2FA, on npmjs.com or with
+# `npm stage approve <stage-id>`, before it is published.
 
 on:
   release:
@@ -25,5 +27,8 @@ jobs:
       - run: npm ci
       - name: Version of the tag
         run: test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
-      # prepublishOnly runs lint, typecheck, tests with coverage, build and the package checks.
-      - run: npm publish --provenance --access public
+      # Lint, typecheck, tests with coverage, build and the package checks.
+      - run: npm run prepublishOnly
+      # npm stage needs npm 12 or newer; Node 24 comes with npm 11.
+      - run: npm install --global npm@12
+      - run: npm stage publish --provenance --access public
