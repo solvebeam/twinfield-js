@@ -46,7 +46,7 @@ describe('processXml', () => {
 		const result = await twinfield.company('1000').processXml('<list><type>offices</type></list>');
 
 		expect(result.successful).toBe(true);
-		expect(requests[0]?.url).toBe('https://example.test/webservices/processxml.asmx');
+		expect(requests[0]?.url).toBe('https://example.twinfield.com/webservices/processxml.asmx');
 		expect(requests[0]?.headers.get('SOAPAction')).toBe('http://www.twinfield.com/ProcessXmlString');
 		expect(requests[0]?.body).toContain(
 			'<Header><AccessToken>token-123</AccessToken><CompanyCode>1000</CompanyCode></Header>',

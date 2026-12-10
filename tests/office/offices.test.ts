@@ -50,7 +50,7 @@ describe('offices', () => {
 		]);
 
 		expect(requests).toHaveLength(2);
-		expect(requests[0]?.url).toBe('https://example.test/webservices/finder.asmx');
+		expect(requests[0]?.url).toBe('https://example.twinfield.com/webservices/finder.asmx');
 		expect(requests[0]?.headers.get('SOAPAction')).toBe('http://www.twinfield.com/Search');
 		expect(requests[0]?.body).toContain(
 			'<soap:Header><Header><AccessToken>token-123</AccessToken></Header></soap:Header>',

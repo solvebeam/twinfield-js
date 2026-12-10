@@ -99,7 +99,7 @@ describe('RefreshTokenProvider', () => {
 		cache.get = async () => ({
 			accessToken: 'old',
 			expiresAt: NOW + 30_000,
-			clusterUrl: 'https://example.test',
+			clusterUrl: 'https://example.twinfield.com',
 			userCode: 'JDOE',
 			organisation: { id: 'id', code: 'EXAMPLE' },
 		});

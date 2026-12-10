@@ -14,7 +14,7 @@ const COMPANY_ID = 'ffe2c8b3-e7f0-4793-a059-ffbfe3c154a9';
 const ASSET_ID = 'e14c0b05-3f46-de68-d605-f12a857fd49d';
 const CLASS_ID = '40872dec-7eec-9c33-3fc0-66bf17f5e736';
 const GROUP_ID = '16fd2706-8baf-433b-82eb-8c7fada847da';
-const BASE = `https://example.test/Api/organisations/${organisation.id}/companies/${COMPANY_ID}/fixedassets`;
+const BASE = `https://example.twinfield.com/Api/organisations/${organisation.id}/companies/${COMPANY_ID}/fixedassets`;
 
 function json(text: string, init: ResponseInit = {}): Response {
 	return new Response(text, { status: 200, ...init, headers: { 'Content-Type': 'application/json', ...init.headers } });

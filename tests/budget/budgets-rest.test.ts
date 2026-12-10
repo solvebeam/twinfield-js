@@ -14,7 +14,7 @@ const BUDGET_ID = '0b729034-5138-6060-bd10-ad455c6d995c';
 const ACCOUNT_ID = 'db528b85-21be-2de8-d376-f0a376a626ec';
 const COST_CENTER_ID = '6f1c7b4e-0d3a-4c55-9a8e-1b2c3d4e5f60';
 const TEMPLATE_ID = '7a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d';
-const BASE = `https://example.test/Api/organisations/${organisation.id}/companies/${COMPANY_ID}/budgeting`;
+const BASE = `https://example.twinfield.com/Api/organisations/${organisation.id}/companies/${COMPANY_ID}/budgeting`;
 
 function json(text: string, init: ResponseInit = {}): Response {
 	return new Response(text, { status: 200, ...init, headers: { 'Content-Type': 'application/json', ...init.headers } });

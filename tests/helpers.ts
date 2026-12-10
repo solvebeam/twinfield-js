@@ -53,7 +53,7 @@ export function staticTokens(): StaticAccessTokenProvider {
 	return new StaticAccessTokenProvider({
 		accessToken: 'token-123',
 		expiresAt: Date.now() + 3_600_000,
-		clusterUrl: 'https://example.test/',
+		clusterUrl: 'https://example.twinfield.com/',
 		userCode: 'JDOE',
 		organisation,
 	});

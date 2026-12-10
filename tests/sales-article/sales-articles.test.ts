@@ -18,7 +18,7 @@ const ARTICLE_ID = 'c8399ffa-1ace-d26b-0e98-d06f96dc3691';
 const VAT_CODE_ID = '439518ff-cec0-3268-535d-dc208afe8f62';
 const OTHER_VAT_CODE_ID = '0f8fad5b-d9cb-469f-a165-70867728950e';
 const REVENUE_TYPE_ID = '8b0dd650-9456-377b-9a27-1b2749e8de54';
-const BASE = `https://example.test/Api/organisations/${organisation.id}/companies/${COMPANY_ID}/sales`;
+const BASE = `https://example.twinfield.com/Api/organisations/${organisation.id}/companies/${COMPANY_ID}/sales`;
 
 function json(text: string, init: ResponseInit = {}): Response {
 	return new Response(text, { status: 200, ...init, headers: { 'Content-Type': 'application/json', ...init.headers } });

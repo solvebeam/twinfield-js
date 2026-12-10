@@ -56,7 +56,7 @@ describe('payAndCollect', () => {
 
 		expect(await payAndCollect.list()).toEqual([]);
 		expect(requests[0]?.headers.get('SOAPAction')).toBe('http://www.twinfield.com/GetRuns');
-		expect(requests[0]?.url).toBe('https://example.test/webservices/payandcollect.asmx');
+		expect(requests[0]?.url).toBe('https://example.twinfield.com/webservices/payandcollect.asmx');
 		expect(body(requests[0])).toBe('<GetRuns><office>1000</office></GetRuns>');
 		expect(requests[0]?.body).toContain('<CompanyCode>1000</CompanyCode>');
 	});

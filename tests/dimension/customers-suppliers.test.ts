@@ -321,7 +321,7 @@ describe('customers', () => {
 		const page = await customers.changes('2026-03-01T00:00:00Z').get();
 
 		expect(requests[0]?.url).toBe(
-			`https://example.test/Api/organisations/${organisation.id}/companies/${COMPANY_ID}/sales/customers/changes` +
+			`https://example.twinfield.com/Api/organisations/${organisation.id}/companies/${COMPANY_ID}/sales/customers/changes` +
 				'?modifiedSince=2026-03-01T00%3A00%3A00Z',
 		);
 		expect(page.items[0]).toEqual({

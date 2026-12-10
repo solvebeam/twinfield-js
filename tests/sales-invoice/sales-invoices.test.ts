@@ -296,7 +296,7 @@ describe('salesInvoices', () => {
 
 		const page = await invoices.invoiceTypes().get();
 
-		expect(requests[0]?.url).toBe('https://example.test/webservices/finder.asmx');
+		expect(requests[0]?.url).toBe('https://example.twinfield.com/webservices/finder.asmx');
 		expect(requests[0]?.body).toContain('<type>INV</type>');
 		expect(page.items).toEqual([
 			{ company, code: 'FACTUUR', name: 'Factuur' },

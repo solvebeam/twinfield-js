@@ -237,6 +237,10 @@ When Twinfield refuses an access token before it expires, e.g. because it was re
 with the next session. `RefreshTokenProvider` and the Node.js `ProfileTokenProvider` then refresh, also when a cache
 or the credentials file still holds the refused token. Without `invalidate()` the error is thrown as it is.
 
+The client only sends the access token to a cluster URL with `https` on `twinfield.com` or a subdomain of it, so a
+provider or cache that hands out another URL cannot leak the token. To go through a proxy, pass your own check:
+`new Twinfield({ tokens, isTrustedClusterUrl: (url) => url.host === 'twinfield-proxy.internal' })`.
+
 ## Periods
 
 ```ts

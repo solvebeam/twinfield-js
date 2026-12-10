@@ -18,7 +18,7 @@ import { encodeJsonBody } from '../../src/rest/json-body.js';
 import { jsonResponse, mockFetch, organisation, staticTokens } from '../helpers.js';
 
 const COMPANY_ID = 'ffe2c8b3-e7f0-4793-a059-ffbfe3c154a9';
-const BASE = `https://example.test/Api/organisations/${organisation.id}/companies/${COMPANY_ID}`;
+const BASE = `https://example.twinfield.com/Api/organisations/${organisation.id}/companies/${COMPANY_ID}`;
 
 function client(...responses: Response[]) {
 	const { fetch, requests } = mockFetch(...responses);
@@ -46,7 +46,7 @@ describe('twinfield.rest', () => {
 		expect(requests[0]?.headers.get('Authorization')).toBe('Bearer token-123');
 		expect(requests[0]?.headers.get('Accept')).toBe('application/json');
 		expect(requests[0]?.headers.get('Content-Type')).toBeNull();
-		expect(requests[1]?.url).toBe(`https://example.test/Api/organisations/${organisation.id}/y`);
+		expect(requests[1]?.url).toBe(`https://example.twinfield.com/Api/organisations/${organisation.id}/y`);
 		expect(requests[1]?.headers.get('Content-Type')).toBe('application/json');
 		expect(requests[1]?.body).toBe('{"amount":1.50}');
 	});

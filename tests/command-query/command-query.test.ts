@@ -34,7 +34,7 @@ describe('query', () => {
 		const result = await twinfield.company('1000').query('PeriodService', { type: 'GetYears' }, 'GetYearsResult');
 
 		expect(result.ints('Years')).toEqual([2023, 2024, 2025]);
-		expect(requests[0]?.url).toBe('https://example.test/webservices/PeriodService.svc');
+		expect(requests[0]?.url).toBe('https://example.twinfield.com/webservices/PeriodService.svc');
 		expect(requests[0]?.headers.get('SOAPAction')).toBe('"http://www.twinfield.com/PeriodService/Query"');
 		expect(requests[0]?.body).toBe(
 			'<?xml version="1.0" encoding="UTF-8"?>' +

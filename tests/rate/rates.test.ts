@@ -65,7 +65,7 @@ describe('rates', () => {
 
 		const page = await rates.search('K*').inCode().rateType('quantity').limit(10).get();
 
-		expect(requests[0]?.url).toBe('https://example.test/webservices/finder.asmx');
+		expect(requests[0]?.url).toBe('https://example.twinfield.com/webservices/finder.asmx');
 		expect(requests[0]?.body).toContain('<type>TRT</type>');
 		expect(requests[0]?.body).toContain('<pattern>K*</pattern>');
 		expect(requests[0]?.body).toContain('<field>1</field>');

@@ -141,7 +141,7 @@ describe('company context', () => {
 		const tokens = new StaticAccessTokenProvider({
 			accessToken: 'token',
 			expiresAt: Date.now() + 60_000,
-			clusterUrl: 'https://example.test',
+			clusterUrl: 'https://example.twinfield.com',
 			userCode: 'JDOE',
 			organisation,
 		});
@@ -149,5 +149,45 @@ describe('company context', () => {
 
 		expect(await twinfield.organisation()).toEqual(organisation);
 		expect(await twinfield.userCode()).toBe('JDOE');
+	});
+});
+
+describe('cluster URL', () => {
+	function tokens(clusterUrl: string): StaticAccessTokenProvider {
+		return new StaticAccessTokenProvider({
+			accessToken: 'token-123',
+			expiresAt: Date.now() + 3_600_000,
+			clusterUrl,
+			userCode: 'JDOE',
+			organisation,
+		});
+	}
+
+	it('does not send the access token to a cluster URL outside twinfield.com or without https', async () => {
+		for (const clusterUrl of [
+			'https://evil.example',
+			'http://api.accounting.twinfield.com',
+			'https://twinfield.com.evil.example',
+			'not a url',
+		]) {
+			const { fetch, requests } = mockFetch();
+			const twinfield = new Twinfield({ tokens: tokens(clusterUrl), fetch });
+
+			await expect(twinfield.offices.list()).rejects.toThrow(`The access token is not sent to cluster URL`);
+			expect(requests).toHaveLength(0);
+		}
+	});
+
+	it('sends it to a cluster URL that isTrustedClusterUrl allows', async () => {
+		const { fetch, requests } = mockFetch(xmlResponse(page1), xmlResponse(page2));
+		const twinfield = new Twinfield({
+			tokens: tokens('http://proxy.internal:8080/'),
+			fetch,
+			isTrustedClusterUrl: (url) => url.host === 'proxy.internal:8080',
+		});
+
+		await twinfield.company('1000').companyId();
+
+		expect(requests[0]?.url).toBe('http://proxy.internal:8080/webservices/finder.asmx');
 	});
 });

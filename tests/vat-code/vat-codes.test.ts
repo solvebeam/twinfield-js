@@ -32,7 +32,7 @@ import saveError from '../fixtures/soap/vat-save-error.xml?raw';
 import { mockFetch, organisation, processXmlRequest, staticTokens, xmlResponse } from '../helpers.js';
 
 const COMPANY_ID = 'ffe2c8b3-e7f0-4793-a059-ffbfe3c154a9';
-const BASE = `https://example.test/Api/organisations/${organisation.id}/companies/${COMPANY_ID}/vat/vatcodes`;
+const BASE = `https://example.twinfield.com/Api/organisations/${organisation.id}/companies/${COMPANY_ID}/vat/vatcodes`;
 
 function client(...responses: Response[]) {
 	const { fetch, requests } = mockFetch(...responses);

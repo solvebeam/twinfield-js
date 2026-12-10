@@ -4,7 +4,7 @@ import psd2 from '../fixtures/rest/bank-feeds-psd2.json?raw';
 import { mockFetch, organisation, staticTokens } from '../helpers.js';
 
 const COMPANY_ID = 'ffe2c8b3-e7f0-4793-a059-ffbfe3c154a9';
-const FEEDS = `https://example.test/Api/organisations/${organisation.id}/companies/${COMPANY_ID}/banks/feeds/psd2`;
+const FEEDS = `https://example.twinfield.com/Api/organisations/${organisation.id}/companies/${COMPANY_ID}/banks/feeds/psd2`;
 
 function json(text: string): Response {
 	return new Response(text, { status: 200, headers: { 'Content-Type': 'application/json' } });

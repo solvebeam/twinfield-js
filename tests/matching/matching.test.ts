@@ -21,7 +21,7 @@ import reversalUndo from '../fixtures/soap/reversal-transaction-undo.xml?raw';
 import { mockFetch, organisation, processXmlRequest, staticTokens, xmlResponse } from '../helpers.js';
 
 const COMPANY_ID = 'ffe2c8b3-e7f0-4793-a059-ffbfe3c154a9';
-const AUDIT_TRAIL = `https://example.test/Api/organisations/${organisation.id}/companies/${COMPANY_ID}/bookkeeping/audittrails/matching`;
+const AUDIT_TRAIL = `https://example.twinfield.com/Api/organisations/${organisation.id}/companies/${COMPANY_ID}/bookkeeping/audittrails/matching`;
 const company = { organisation, code: '1000' };
 
 function client(...responses: Response[]) {
@@ -141,7 +141,7 @@ describe('matching.undo', () => {
 		await matching.undo('DEB', '1000', 12);
 
 		expect(requests[0]?.headers.get('SOAPAction')).toBe('http://www.twinfield.com/UndoMatch');
-		expect(requests[0]?.url).toBe('https://example.test/webservices/matching.asmx');
+		expect(requests[0]?.url).toBe('https://example.twinfield.com/webservices/matching.asmx');
 		expect(body(requests[0])).toBe(
 			'<UndoMatch><office>1000</office><dimensionType>DEB</dimensionType><dimension>1000</dimension>' +
 				'<matchNumber>12</matchNumber></UndoMatch>',

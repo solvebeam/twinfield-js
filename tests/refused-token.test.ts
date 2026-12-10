@@ -19,7 +19,7 @@ class RotatingTokens implements AccessTokenProvider {
 		return {
 			accessToken: `token-${this.#current}`,
 			expiresAt: Date.now() + 3_600_000,
-			clusterUrl: 'https://example.test',
+			clusterUrl: 'https://example.twinfield.com',
 			userCode: 'JDOE',
 			organisation,
 		};

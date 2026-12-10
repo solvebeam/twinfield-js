@@ -67,7 +67,7 @@ describe('currencies', () => {
 
 		const page = await currencies.search('U*').inName().limit(10).offset(20).get();
 
-		expect(requests[0]?.url).toBe('https://example.test/webservices/finder.asmx');
+		expect(requests[0]?.url).toBe('https://example.twinfield.com/webservices/finder.asmx');
 		expect(requests[0]?.body).toContain('<type>CUR</type>');
 		expect(requests[0]?.body).toContain('<pattern>U*</pattern>');
 		expect(requests[0]?.body).toContain('<field>2</field>');

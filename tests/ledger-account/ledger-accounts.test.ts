@@ -6,7 +6,7 @@ import { mockFetch, organisation, staticTokens } from '../helpers.js';
 
 const COMPANY_ID = 'ffe2c8b3-e7f0-4793-a059-ffbfe3c154a9';
 const ACCOUNT_ID = 'eaa7d23d-3182-ebbc-32f3-b62b55b1e3ba';
-const ACCOUNTS = `https://example.test/Api/organisations/${organisation.id}/companies/${COMPANY_ID}/bookkeeping/accounts`;
+const ACCOUNTS = `https://example.twinfield.com/Api/organisations/${organisation.id}/companies/${COMPANY_ID}/bookkeeping/accounts`;
 
 function json(body: unknown, status = 200): Response {
 	return new Response(typeof body === 'string' ? body : JSON.stringify(body), {

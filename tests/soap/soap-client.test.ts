@@ -19,7 +19,7 @@ import periodFault from '../fixtures/soap/period-fault-year-not-found.xml?raw';
 import { mockFetch, xmlResponse } from '../helpers.js';
 
 const call = {
-	url: 'https://example.test/webservices/finder.asmx',
+	url: 'https://example.twinfield.com/webservices/finder.asmx',
 	action: 'http://www.twinfield.com/Search',
 	body: element('Search', element('type', 'OFF')),
 	header: { accessToken: 'token-123' },

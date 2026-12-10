@@ -204,7 +204,7 @@ describe('browse', () => {
 		const result = await query.get();
 
 		expect(processXmlRequest(requests[0]?.body)).toBe(query.toXml());
-		expect(requests[0]?.url).toBe('https://example.test/webservices/processxml.asmx');
+		expect(requests[0]?.url).toBe('https://example.twinfield.com/webservices/processxml.asmx');
 		expect(result.length).toBe(3);
 		expect(result.columns.map((column) => column.field)).toEqual(COLUMNS);
 		expect(result.columns.map((column) => column.type)).toEqual([

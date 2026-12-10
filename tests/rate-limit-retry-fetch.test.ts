@@ -28,7 +28,7 @@ describe('rateLimitRetryFetch', () => {
 	it('waits for Retry-After and sends the request again', async () => {
 		const { retry, requests, waits } = retrying([rateLimited(2), new Response('ok')]);
 
-		const response = await retry('https://example.test/', { method: 'POST', body: '<request/>' });
+		const response = await retry('https://example.twinfield.com/', { method: 'POST', body: '<request/>' });
 
 		expect(response.status).toBe(200);
 		expect(waits).toEqual([2]);
@@ -38,7 +38,7 @@ describe('rateLimitRetryFetch', () => {
 	it('sends a Request object again with its body', async () => {
 		const { retry, requests } = retrying([rateLimited(1), new Response('ok')]);
 
-		await retry(new Request('https://example.test/', { method: 'POST', body: '<request/>' }));
+		await retry(new Request('https://example.twinfield.com/', { method: 'POST', body: '<request/>' }));
 
 		expect(requests.map((request) => request.body)).toEqual(['<request/>', '<request/>']);
 	});
@@ -46,7 +46,7 @@ describe('rateLimitRetryFetch', () => {
 	it('doubles the wait on every next attempt', async () => {
 		const { retry, requests, waits } = retrying([rateLimited(2), rateLimited(2), rateLimited(2), new Response('ok')]);
 
-		expect((await retry('https://example.test/')).status).toBe(200);
+		expect((await retry('https://example.twinfield.com/')).status).toBe(200);
 		expect(waits).toEqual([2, 4, 8]);
 		expect(requests).toHaveLength(4);
 	});
@@ -55,7 +55,7 @@ describe('rateLimitRetryFetch', () => {
 		const concurrency = () => new Response('Concurrency limit exceeded.', { status: 429 });
 		const { retry, waits } = retrying([concurrency(), concurrency(), concurrency(), new Response('ok')]);
 
-		await retry('https://example.test/');
+		await retry('https://example.twinfield.com/');
 
 		expect(waits).toEqual([1, 2, 4]);
 	});
@@ -63,7 +63,7 @@ describe('rateLimitRetryFetch', () => {
 	it('returns the last 429 after the maximum number of attempts', async () => {
 		const { retry, requests, waits } = retrying([rateLimited(1), rateLimited(1), rateLimited(1)], { maxAttempts: 3 });
 
-		expect((await retry('https://example.test/')).status).toBe(429);
+		expect((await retry('https://example.twinfield.com/')).status).toBe(429);
 		expect(waits).toEqual([1, 2]);
 		expect(requests).toHaveLength(3);
 	});
@@ -106,7 +106,7 @@ describe('rateLimitRetryFetch', () => {
 			maxWaitSeconds: 80,
 		});
 
-		expect((await retry('https://example.test/')).status).toBe(429);
+		expect((await retry('https://example.twinfield.com/')).status).toBe(429);
 		expect(waits).toEqual([30]);
 		expect(requests).toHaveLength(2);
 	});
@@ -114,7 +114,7 @@ describe('rateLimitRetryFetch', () => {
 	it('does not retry with a maximum wait of zero', async () => {
 		const { retry, waits } = retrying([rateLimited(1), new Response('ok')], { maxWaitSeconds: 0 });
 
-		expect((await retry('https://example.test/')).status).toBe(429);
+		expect((await retry('https://example.twinfield.com/')).status).toBe(429);
 		expect(waits).toEqual([]);
 	});
 
@@ -122,7 +122,7 @@ describe('rateLimitRetryFetch', () => {
 		for (const status of [200, 401, 500, 503]) {
 			const { retry, requests, waits } = retrying([new Response(null, { status }), new Response('ok')]);
 
-			expect((await retry('https://example.test/')).status).toBe(status);
+			expect((await retry('https://example.twinfield.com/')).status).toBe(status);
 			expect(requests).toHaveLength(1);
 			expect(waits).toEqual([]);
 		}
@@ -137,7 +137,11 @@ describe('rateLimitRetryFetch', () => {
 			},
 		});
 
-		const response = await retry('https://example.test/', { method: 'POST', body, duplex: 'half' } as RequestInit);
+		const response = await retry('https://example.twinfield.com/', {
+			method: 'POST',
+			body,
+			duplex: 'half',
+		} as RequestInit);
 
 		expect(response.status).toBe(429);
 		expect(waits).toEqual([]);
@@ -150,7 +154,7 @@ describe('rateLimitRetryFetch', () => {
 		global.mockResolvedValueOnce(rateLimited(2)).mockResolvedValueOnce(new Response('ok'));
 
 		try {
-			const pending = rateLimitRetryFetch()('https://example.test/');
+			const pending = rateLimitRetryFetch()('https://example.twinfield.com/');
 
 			await vi.advanceTimersByTimeAsync(2000);
 
@@ -165,7 +169,7 @@ describe('rateLimitRetryFetch', () => {
 	it('stops waiting when the signal aborts', async () => {
 		const { fetch } = mockFetch(rateLimited(60));
 		const controller = new AbortController();
-		const pending = rateLimitRetryFetch(fetch)('https://example.test/', { signal: controller.signal });
+		const pending = rateLimitRetryFetch(fetch)('https://example.twinfield.com/', { signal: controller.signal });
 
 		setTimeout(() => controller.abort(new Error('Stopped')), 10);
 
@@ -180,9 +184,9 @@ describe('rateLimitRetryFetch', () => {
 			return rateLimited(60);
 		}) as unknown as typeof globalThis.fetch;
 
-		await expect(rateLimitRetryFetch(fetch)('https://example.test/', { signal: controller.signal })).rejects.toThrow(
-			'Aborted in between',
-		);
+		await expect(
+			rateLimitRetryFetch(fetch)('https://example.twinfield.com/', { signal: controller.signal }),
+		).rejects.toThrow('Aborted in between');
 	});
 
 	it('takes the signal of a Request object', async () => {
@@ -194,7 +198,7 @@ describe('rateLimitRetryFetch', () => {
 		}) as unknown as typeof globalThis.fetch;
 
 		await expect(
-			rateLimitRetryFetch(fetch)(new Request('https://example.test/', { signal: controller.signal })),
+			rateLimitRetryFetch(fetch)(new Request('https://example.twinfield.com/', { signal: controller.signal })),
 		).rejects.toThrow('Request aborted');
 	});
 

@@ -24,6 +24,7 @@ import { DeletedTransactionResource } from './deleted-transaction/deleted-transa
 import { DimensionGroupResource } from './dimension-group/dimension-group-resource.js';
 import { DimensionTypeResource } from './dimension-type/dimension-type-resource.js';
 import { ElectronicBankStatementResource } from './electronic-bank-statement/electronic-bank-statement-resource.js';
+import { TwinfieldError } from './errors.js';
 import { FinderQuery } from './finder/finder.js';
 import type { FinderType } from './finder/finder-type.js';
 import { FixedAssetResource } from './fixed-asset/fixed-asset-resource.js';
@@ -66,6 +67,17 @@ export interface TwinfieldOptions {
 	tokens: AccessTokenProvider;
 	/** Defaults to the global `fetch`. Pass one to add logging, retries or a test double. */
 	fetch?: typeof fetch | undefined;
+	/**
+	 * Whether to send the access token to this cluster URL. By default only `https` on `twinfield.com` or one of its
+	 * subdomains, e.g. `https://api.accounting.twinfield.com`: a provider or cache that hands out another URL would
+	 * leak the token. Pass your own check for a proxy, e.g. `(url) => url.host === 'twinfield-proxy.internal'`.
+	 */
+	isTrustedClusterUrl?: ((url: URL) => boolean) | undefined;
+}
+
+/** `https` on `twinfield.com` or a subdomain of it. */
+function isTwinfieldUrl(url: URL): boolean {
+	return url.protocol === 'https:' && (url.hostname === 'twinfield.com' || url.hostname.endsWith('.twinfield.com'));
 }
 
 /** Shared by a client and all clients that come from it with `company()` and `withoutCompany()`. */
@@ -78,6 +90,9 @@ interface SharedState {
 	/** A running lookup of the company GUIDs, shared by concurrent callers. */
 	companyIdsLookup: Promise<void> | undefined;
 	lastRateLimit: RateLimit | undefined;
+	readonly isTrustedClusterUrl: (url: URL) => boolean;
+	/** Cluster URLs that passed the check, without trailing slash. */
+	readonly trustedClusterUrls: Set<string>;
 }
 
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -212,6 +227,8 @@ export class Twinfield {
 			companyIds: new Map(),
 			companyIdsLookup: undefined,
 			lastRateLimit: undefined,
+			isTrustedClusterUrl: options.isTrustedClusterUrl ?? isTwinfieldUrl,
+			trustedClusterUrls: new Set(),
 		};
 
 		this.#shared = shared;
@@ -467,7 +484,7 @@ export class Twinfield {
 	async call(service: string, action: string, body: XmlFragment, signal?: AbortSignal): Promise<SoapPayload> {
 		return this.#authorized(signal, (session) =>
 			this.#shared.soap.send({
-				url: `${session.clusterUrl.replace(/\/+$/, '')}/webservices/${service}.asmx`,
+				url: `${session.clusterUrl}/webservices/${service}.asmx`,
 				action,
 				body,
 				header: { accessToken: session.accessToken, companyCode: this.#companyCode },
@@ -512,7 +529,7 @@ export class Twinfield {
 		}
 
 		const query = queryString(options.query ?? {});
-		const url = `${session.clusterUrl.replace(/\/+$/, '')}/Api${resolved}`;
+		const url = `${session.clusterUrl}/Api${resolved}`;
 		const body = options.body;
 
 		return this.#shared.rest.send({
@@ -541,7 +558,7 @@ export class Twinfield {
 
 		return this.#authorized(signal, (session) =>
 			this.#shared.soap.exchange({
-				url: `${session.clusterUrl.replace(/\/+$/, '')}/webservices/${service}.svc`,
+				url: `${session.clusterUrl}/webservices/${service}.svc`,
 				action: commandQueryAction(service, kind),
 				envelope: buildCommandQueryEnvelope(service, kind, message, {
 					accessToken: session.accessToken,
@@ -580,9 +597,13 @@ export class Twinfield {
 		}
 	}
 
-	/** The session, after checking that the company of the client belongs to its organisation. */
+	/**
+	 * The session, after checking that its cluster URL is trusted and that the company of the client belongs to its
+	 * organisation. The cluster URL is without trailing slash.
+	 */
 	async #session(signal: AbortSignal | undefined): Promise<Session> {
-		const session = await this.#shared.tokens.getSession(signal);
+		const provided = await this.#shared.tokens.getSession(signal);
+		const session = { ...provided, clusterUrl: this.#trustedClusterUrl(provided.clusterUrl) };
 		const expected = this.#companyOrganisation;
 
 		if (expected !== undefined && !sameOrganisation(expected, session.organisation)) {
@@ -593,6 +614,27 @@ export class Twinfield {
 		}
 
 		return session;
+	}
+
+	/** @throws TwinfieldError When the access token must not be sent to the cluster URL. */
+	#trustedClusterUrl(clusterUrl: string): string {
+		const normalized = clusterUrl.replace(/\/+$/, '');
+		const { isTrustedClusterUrl, trustedClusterUrls } = this.#shared;
+
+		if (trustedClusterUrls.has(normalized)) {
+			return normalized;
+		}
+
+		if (!URL.canParse(normalized) || !isTrustedClusterUrl(new URL(normalized))) {
+			throw new TwinfieldError(
+				`The access token is not sent to cluster URL "${clusterUrl}": not https on twinfield.com. ` +
+					'Pass isTrustedClusterUrl to new Twinfield() to allow it.',
+			);
+		}
+
+		trustedClusterUrls.add(normalized);
+
+		return normalized;
 	}
 
 	#requireCompany(): string {

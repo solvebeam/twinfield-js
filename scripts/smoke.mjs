@@ -29,7 +29,7 @@ const twinfield = new Twinfield({
 	tokens: new StaticAccessTokenProvider({
 		accessToken: 'token',
 		expiresAt: Date.now() + 3_600_000,
-		clusterUrl: 'https://example.test',
+		clusterUrl: 'https://example.twinfield.com',
 		userCode: 'JDOE',
 		organisation: { id: '0b6a5f6e-1111-2222-3333-444455556666', code: 'EXAMPLE' },
 	}),

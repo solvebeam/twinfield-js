@@ -4,7 +4,7 @@ import list from '../fixtures/rest/posting-rules-list.json?raw';
 import { mockFetch, organisation, staticTokens } from '../helpers.js';
 
 const COMPANY_ID = 'ffe2c8b3-e7f0-4793-a059-ffbfe3c154a9';
-const RULES = `https://example.test/Api/organisations/${organisation.id}/companies/${COMPANY_ID}/bookkeeping/postingrule`;
+const RULES = `https://example.twinfield.com/Api/organisations/${organisation.id}/companies/${COMPANY_ID}/bookkeeping/postingrule`;
 
 function client(...responses: Response[]) {
 	const { fetch, requests } = mockFetch(...responses);
