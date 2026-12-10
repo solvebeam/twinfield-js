@@ -734,3 +734,38 @@ await currencies.delete('GBP');
 - **Rates are normalised strings** (`'1.085'`), as PHP's `ExchangeRate`; dates are `yyyy-mm-dd`.
 - **Two rates on one start date in a response** throw `UnexpectedResponseError`; PHP's constructor threw
   `InvalidArgumentException`.
+
+# API design: phase 23 (rates)
+
+## API
+
+```ts
+const rates = twinfield.company('1000').rates;
+
+const consult = await rates.get('CONSULT');
+const price = ratePriceOn(consult, '2026-03-15')?.external;
+await rates.create({
+	code: 'KM',
+	name: 'Kilometres',
+	type: 'quantity',
+	prices: [{ from: '2026-01-01', internal: '0.15', external: '0.23' }],
+});
+await rates.update('CONSULT', { newPrice: { from: '2026-07-01', internal: '60', external: '105' } });
+await rates.save(newRatePriceFrom(rateInput(consult), { from: '2026-07-01', internal: '60', external: '105' }));
+await rates.delete('KM'); // 'deleted' or 'hidden'
+for await (const summary of rates.search().rateType('time')) console.log(summary.code);
+```
+
+## Decisions
+
+- **Plain inputs**: `RateInput` is an object instead of PHP's immutable builder. A price has an optional line `id`
+  (PHP's `existingPrice()`) and `status: 'deleted'` (PHP's `removePrice()`); a later price with the same start date
+  replaces an earlier one and keeps its ID, as PHP's `price()` does. The checks run when the input is sent:
+  lengths, a unit of 1 or more, at least one price, no overlapping prices, no price that ends before it starts.
+- **`update(code, changes)` reads once and merges**, as the other resources do: `prices` adds or replaces by start
+  date, `newPrice` ends the open price the day before (PHP's `newPriceFrom()`, also as `newRatePriceFrom()`), and
+  `removePrices` deletes a saved price or leaves out a new one.
+- **`delete()` and `activate()` do not read first**, as in PHP: a `<projectrate>` with a status for an unknown code
+  gives the not-found error instead of creating a rate.
+- **`hide` is `hidden`**, as for articles; `delete()` returns `'deleted'` or `'hidden'`.
+- **`rateType()` is on `CodeNameSearch`**, the last Finder helper that waited for an enum of a later resource.

@@ -476,6 +476,23 @@ export {
 	purchaseTransactionToInput,
 } from './purchase-transaction/purchase-transaction.js';
 export { PurchaseTransactionResource } from './purchase-transaction/purchase-transaction-resource.js';
+export {
+	latestRatePrice,
+	type NewRatePrice,
+	newRatePriceFrom,
+	type Rate,
+	type RateChanges,
+	type RateInput,
+	type RatePrice,
+	type RatePriceInput,
+	type RateStatus,
+	type RateSummary,
+	type RateType,
+	rateInput,
+	ratePriceOn,
+} from './rate/rate.js';
+export { RateAlreadyExistsError, RateNotFoundError } from './rate/rate-errors.js';
+export { RateResource } from './rate/rate-resource.js';
 export type { Address, AddressInput, AddressType } from './relation/address.js';
 export type { Bank, BankInput, PayAddress, WayOfPayment } from './relation/bank.js';
 export type { PostingRule, PostingRuleInput, PostingRuleLine, PostingRuleLineInput } from './relation/posting-rule.js';

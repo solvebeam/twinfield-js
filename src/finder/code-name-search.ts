@@ -1,6 +1,7 @@
 import type { ArticleVat } from '../article/article.js';
 import { UnexpectedResponseError } from '../errors.js';
 import type { CompanyReference, Organisation } from '../organisation.js';
+import type { RateType } from '../rate/rate.js';
 import type { VatCodeType } from '../vat-code/vat-code-reference.js';
 import type { FinderQuery } from './finder.js';
 import { FinderType } from './finder-type.js';
@@ -228,6 +229,11 @@ export class CodeNameSearch<T> implements AsyncIterable<T> {
 	 */
 	articleVat(vat: ArticleVat): CodeNameSearch<T> {
 		return this.option('vat', vat);
+	}
+
+	/** Only rates for hours or for quantities (Finder option `ratetype`). Rate searches only. */
+	rateType(type: RateType): CodeNameSearch<T> {
+		return this.option('ratetype', type);
 	}
 
 	/** Any other Finder option of the type, e.g. `option('group', 'GRP1')`. */

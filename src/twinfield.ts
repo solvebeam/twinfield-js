@@ -37,6 +37,7 @@ import { ProcessXmlResult } from './process-xml/process-xml.js';
 import { processXmlString } from './process-xml/process-xml-string.js';
 import { ProjectResource } from './project/project-resource.js';
 import { PurchaseTransactionResource } from './purchase-transaction/purchase-transaction-resource.js';
+import { RateResource } from './rate/rate-resource.js';
 import { encodeJsonBody, type JsonBody } from './rest/json-body.js';
 import { RestClient, type RestResponse } from './rest/rest-client.js';
 import type { RestQueryValue } from './rest/rest-search.js';
@@ -129,6 +130,8 @@ export class Twinfield {
 	readonly salesArticles: SalesArticleResource;
 	/** Currencies of the company and their exchange rates. */
 	readonly currencies: CurrencyResource;
+	/** Rates of Time & Expenses: the price of an hour or a quantity per date range. */
+	readonly rates: RateResource;
 	/** Bank books of the company: search, read, create and change. */
 	readonly bankBooks: BankBookResource;
 	/** Cash books of the company: search, read, create and change. */
@@ -202,6 +205,7 @@ export class Twinfield {
 		this.salesInvoices = new SalesInvoiceResource(this);
 		this.salesArticles = new SalesArticleResource(this);
 		this.currencies = new CurrencyResource(this);
+		this.rates = new RateResource(this);
 		this.bankBooks = new BankBookResource(this);
 		this.cashBooks = new CashBookResource(this);
 		this.budgets = new BudgetResource(this);
