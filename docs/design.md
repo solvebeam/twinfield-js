@@ -834,3 +834,41 @@ const result = await timeEntries.saveMany([monday, tuesday]);
 - **`containsNode()`** moved from the transaction client to `xml-node.ts`, so both find the messages of their own
   element.
 - **Save only**: Twinfield has no read or delete for time entries on the XML web services, so neither has the SDK.
+
+# API design: phase 26 (reporting structures)
+
+## API
+
+```ts
+const hierarchies = twinfield.company('1000').hierarchies;
+
+const page = await hierarchies.search('RGS*').get();
+const nodes = await hierarchies.searchNodes('RGS').toArray();
+const rgs = await hierarchies.get('RGS');
+console.log(hierarchyTree(rgs).join('\n'));
+const node = findHierarchyNode(rgs, 'A1');
+if (node) await hierarchies.bind(node, [{ type: 'BAS', code: '1100' }]);
+await hierarchies.save(addHierarchyNode({ code: 'MGMT', name: 'Management report' }, { code: 'R', name: 'Revenue' }));
+await hierarchies.update('MGMT', (input) => changeHierarchyNode(input, 'R', (node) => ({ ...node, name: 'Sales' })));
+await hierarchies.hide('MGMT');
+await hierarchies.delete('MGMT');
+```
+
+## Decisions
+
+- **Plain inputs with tree functions**: PHP's immutable builders (`HierarchyInput::create()->addNode()`) become
+  plain objects and pure functions: `addHierarchyNode()`, `changeHierarchyNode()` and `removeHierarchyNode()` return
+  a new input. A missing root node is one with the code and name of the structure, as in PHP's `create()`.
+  `hierarchyInput()` is PHP's `edit()`: it keeps node IDs and `touched` values.
+- **`update(code, change)` takes a function**: the changes to a tree are structural, so instead of a changes object
+  `update()` reads the structure, passes `hierarchyInput()` to `change`, and saves the result. `find()` is new, as
+  for the other resources.
+- **Functions instead of iterators**: PHP's recursive iterators become `allHierarchyNodes()`,
+  `allHierarchyAccounts()` and `hierarchyTree()`, which draws the lines of PHP's `RecursiveTreeIterator`.
+- **Readable unions for data, WSDL values for messages**: balance and access types become `balance`/`debit`/`credit`
+  and `none`/`use`/`bind`/`edit`. Message types and codes keep the WSDL values (`Error`, `Touched`,
+  `BindingNotUnique`), as `DeclarationMessage` does: they are what Twinfield documents.
+- **Arrays instead of variadics**: `bind(node, accounts, signal)` and `unbind()` take an array, so the signal can
+  follow. The account type is the existing `GeneralLedgerAccountType` (`BAS`, `PNL`).
+- **A company is required**: Twinfield needs one in the SOAP header, so `search()` and `searchNodes()` throw
+  `CompanyError` at once and the other methods reject with it before sending.

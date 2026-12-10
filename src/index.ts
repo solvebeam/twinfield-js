@@ -361,6 +361,43 @@ export {
 export { GeneralLedgerAccountResource } from './general-ledger-account/general-ledger-account-resource.js';
 export { EMPTY_GUID, isGuid, toGuid } from './guid.js';
 export {
+	allHierarchyAccounts,
+	allHierarchyNodes,
+	findHierarchyNode,
+	type Hierarchy,
+	type HierarchyAccess,
+	type HierarchyAccessType,
+	type HierarchyAccount,
+	type HierarchyBalanceType,
+	type HierarchyNode,
+	type HierarchyNodeSummary,
+	type HierarchySummary,
+	hierarchyTree,
+} from './hierarchy/hierarchy.js';
+export {
+	type HierarchyAccessMessage,
+	type HierarchyBindMessage,
+	HierarchyError,
+	type HierarchyLoadMessage,
+	type HierarchyMessage,
+	type HierarchyMessageCode,
+	type HierarchyNodeMessage,
+	HierarchyNotFoundError,
+	type HierarchySaveMessage,
+	type HierarchyUnbindMessage,
+} from './hierarchy/hierarchy-errors.js';
+export {
+	addHierarchyNode,
+	changeHierarchyNode,
+	type HierarchyAccessInput,
+	type HierarchyAccountInput,
+	type HierarchyInput,
+	type HierarchyNodeInput,
+	hierarchyInput,
+	removeHierarchyNode,
+} from './hierarchy/hierarchy-input.js';
+export { HierarchyResource } from './hierarchy/hierarchy-resource.js';
+export {
 	type JournalLineInput,
 	type JournalTransaction,
 	type JournalTransactionChanges,

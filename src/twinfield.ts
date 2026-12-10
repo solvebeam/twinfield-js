@@ -27,6 +27,7 @@ import { FinderQuery } from './finder/finder.js';
 import type { FinderType } from './finder/finder-type.js';
 import { FixedAssetResource } from './fixed-asset/fixed-asset-resource.js';
 import { GeneralLedgerAccountResource } from './general-ledger-account/general-ledger-account-resource.js';
+import { HierarchyResource } from './hierarchy/hierarchy-resource.js';
 import { JournalTransactionResource } from './journal-transaction/journal-transaction-resource.js';
 import { MatchingResource } from './matching/matching-resource.js';
 import { OfficeResource } from './office/office-resource.js';
@@ -138,6 +139,8 @@ export class Twinfield {
 	readonly users: UserResource;
 	/** Time entries of Time & Expenses: the hours and quantities of a user on a date. */
 	readonly timeEntries: TimeEntryResource;
+	/** Reporting structures: search, read, save, bind and unbind general ledger accounts, hide and delete. */
+	readonly hierarchies: HierarchyResource;
 	/** Bank books of the company: search, read, create and change. */
 	readonly bankBooks: BankBookResource;
 	/** Cash books of the company: search, read, create and change. */
@@ -214,6 +217,7 @@ export class Twinfield {
 		this.rates = new RateResource(this);
 		this.users = new UserResource(this);
 		this.timeEntries = new TimeEntryResource(this);
+		this.hierarchies = new HierarchyResource(this);
 		this.bankBooks = new BankBookResource(this);
 		this.cashBooks = new CashBookResource(this);
 		this.budgets = new BudgetResource(this);
