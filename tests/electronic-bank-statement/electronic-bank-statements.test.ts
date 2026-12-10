@@ -300,7 +300,9 @@ describe('electronicBankStatements.create', () => {
 		await expect(resource.create({ iban: 'X', bankBook: 'BNK', lines: [line] })).rejects.toThrow('exactly one');
 		await expect(resource.create({ iban: ' ', lines: [line] })).rejects.toThrow('IBAN must not be empty');
 		await expect(resource.create({ iban: 'X', lines: [] })).rejects.toThrow('at least one line');
-		await expect(resource.create({ iban: 'X', number: 0, lines: [line] })).rejects.toThrow('number must be 1 or more');
+		await expect(resource.create({ iban: 'X', number: 0, lines: [line] })).rejects.toThrow(
+			'number must be a whole number of 1 or more',
+		);
 		await expect(resource.create({ iban: 'X', date: '9-11-2026', lines: [line] })).rejects.toThrow(
 			'Bank statement date must be a date yyyy-mm-dd',
 		);

@@ -237,7 +237,7 @@ describe('classicFixedAssets', () => {
 			'Residual value must not be negative, -1.00 given.',
 		);
 		await expect(fixedAssets.create({ name: 'Van', periods: 0 })).rejects.toThrow(
-			'Number of periods must be 1 or more, 0 given.',
+			'Number of periods must be a whole number of 1 or more, 0 given.',
 		);
 		await expect(fixedAssets.create({ name: 'Van', percentage: '120' })).rejects.toThrow(/Percentage must be/);
 		await expect(fixedAssets.create({ name: 'Van', purchaseDate: '15-03-2026' })).rejects.toThrow(

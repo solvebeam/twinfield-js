@@ -1,6 +1,6 @@
 import { requireCompanyCode } from '../company-error.js';
 import type { Twinfield } from '../twinfield.js';
-import { toAmount } from '../values.js';
+import { checkInteger, toAmount } from '../values.js';
 
 const SERVICE = 'TransactionBlockedValueService';
 
@@ -100,11 +100,7 @@ function checkLine(dayBook: string, number: number, line: number): void {
 		throw new TypeError('Day book code must not be empty.');
 	}
 
-	if (!Number.isSafeInteger(number) || number < 1) {
-		throw new TypeError(`Transaction number must be a positive whole number, got ${number}.`);
-	}
+	checkInteger(number, 'Transaction number', 1);
 
-	if (!Number.isSafeInteger(line) || line < 1) {
-		throw new TypeError(`Transaction line id must be a positive whole number, got ${line}.`);
-	}
+	checkInteger(line, 'Transaction line id', 1);
 }

@@ -278,7 +278,7 @@ describe('RestSearch', () => {
 
 		expect(all).toEqual(['1000:1']);
 		expect(new URL(requests[1]?.url ?? '').search).toBe('?limit=250');
-		expect(() => search.limit(0)).toThrow('Limit must be 1 or more, 0 given.');
-		expect(() => search.offset(-1)).toThrow('Offset must be 0 or more, -1 given.');
+		expect(() => search.limit(0)).toThrow('Limit must be a whole number of 1 or more, 0 given.');
+		expect(() => search.offset(-1)).toThrow('Offset must be a whole number of 0 or more, -1 given.');
 	});
 });

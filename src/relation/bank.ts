@@ -1,6 +1,6 @@
 import type { XmlReader } from '../process-xml/xml-reader.js';
 import { element, elementWithAttributes, optionalElement, type XmlFragment } from '../soap/envelope.js';
-import { checkMaxLength, emptyToNull, isValidIban } from '../values.js';
+import { checkInteger, checkMaxLength, emptyToNull, isValidIban } from '../values.js';
 
 /**
  * How a supplier is paid to this bank account (`bank/wayofpayment`): `normal` (`0`), `cheque` (`1`) or `basis`
@@ -150,8 +150,8 @@ function codedFromXml<T extends string>(bank: XmlReader, name: string, values: r
 export function bankXml(bank: BankInput, storedIban?: string | null): XmlFragment {
 	const id = bank.id ?? null;
 
-	if (id !== null && (!Number.isSafeInteger(id) || id < 1)) {
-		throw new TypeError(`Bank id must be 1 or more, ${id} given.`);
+	if (id !== null) {
+		checkInteger(id, 'Bank id', 1);
 	}
 
 	const iban = normalizeIban(emptyToNull(bank.iban), storedIban);

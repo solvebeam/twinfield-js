@@ -288,7 +288,9 @@ describe('customers', () => {
 		await expect(
 			customers.save({ name, paymentConditions: [{ discountDays: 8, discountPercentage: '101' }] }),
 		).rejects.toThrow('is not a discount percentage');
-		await expect(customers.save({ name, financials: { dueDays: -1 } })).rejects.toThrow('Due days must be 0 or more');
+		await expect(customers.save({ name, financials: { dueDays: -1 } })).rejects.toThrow(
+			'Due days must be a whole number of 0 or more',
+		);
 		await expect(customers.save({ name, postingRules: [{ deleted: true }] })).rejects.toThrow(
 			'Only an existing posting rule (with an id) can be deleted.',
 		);

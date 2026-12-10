@@ -222,7 +222,7 @@ describe('classicAssetMethods', () => {
 		await expect(assetMethods.create({ code: 'M', name: '' })).rejects.toThrow('Asset method name must not be empty.');
 		await expect(
 			assetMethods.create({ code: 'M', name: 'M', calculation: { method: 'linear', periods: 0 } }),
-		).rejects.toThrow('Number of periods must be 1 or more, 0 given.');
+		).rejects.toThrow('Number of periods must be a whole number of 1 or more, 0 given.');
 		await expect(
 			assetMethods.create({ code: 'M', name: 'M', calculation: { method: 'linearPercentage', percentage: '12,5' } }),
 		).rejects.toThrow(/Percentage must be a number above 0 and at most 100/);

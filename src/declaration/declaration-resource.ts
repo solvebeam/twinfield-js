@@ -4,6 +4,7 @@ import { toMoment } from '../dates.js';
 import { UnexpectedResponseError } from '../errors.js';
 import { element, type XmlContent } from '../soap/envelope.js';
 import type { Twinfield } from '../twinfield.js';
+import { checkInteger } from '../values.js';
 import {
 	DeclarationError,
 	type DeclarationSummary,
@@ -194,16 +195,12 @@ export class DeclarationResource {
 	): Promise<DeclarationSummary[]> {
 		const { offset = 0, limit = 100, year, modifiedSince } = options;
 
-		if (!Number.isSafeInteger(offset) || offset < 0) {
-			throw new RangeError(`Offset must be 0 or more, ${offset} given.`);
-		}
+		checkInteger(offset, 'Offset', 0);
 
-		if (!Number.isSafeInteger(limit) || limit < 1) {
-			throw new RangeError(`Limit must be 1 or more, ${limit} given.`);
-		}
+		checkInteger(limit, 'Limit', 1);
 
-		if (year !== undefined && (!Number.isSafeInteger(year) || year < 1)) {
-			throw new RangeError(`Year ${year} is not a valid year.`);
+		if (year !== undefined) {
+			checkInteger(year, 'Year', 1);
 		}
 
 		const moment = modifiedSince === undefined ? undefined : toMoment(modifiedSince, 'Modified since');
@@ -312,9 +309,7 @@ export class DeclarationResource {
 }
 
 function documentId(id: number): string {
-	if (!Number.isSafeInteger(id) || id < 1) {
-		throw new RangeError(`Document ID ${id} is not valid.`);
-	}
+	checkInteger(id, 'Document ID', 1);
 
 	return String(id);
 }

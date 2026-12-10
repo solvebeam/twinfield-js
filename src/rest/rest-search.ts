@@ -1,5 +1,6 @@
 import type { CompanyReference } from '../organisation.js';
 import type { Twinfield } from '../twinfield.js';
+import { checkInteger } from '../values.js';
 import type { JsonReader } from './json-reader.js';
 
 /** A query parameter: a list repeats the parameter; `undefined` and `null` leave it out. */
@@ -55,18 +56,14 @@ export class RestSearch<T> {
 
 	/** Skip the first matches, e.g. `offset(100)` for the third page of 50. */
 	offset(offset: number): this {
-		if (!Number.isSafeInteger(offset) || offset < 0) {
-			throw new TypeError(`Offset must be 0 or more, ${offset} given.`);
-		}
+		checkInteger(offset, 'Offset', 0);
 
 		return this.with('offset', offset);
 	}
 
 	/** Items per page; Twinfield gives 50 without a limit and refuses more than its maximum with a `ValidationError`. */
 	limit(limit: number): this {
-		if (!Number.isSafeInteger(limit) || limit < 1) {
-			throw new TypeError(`Limit must be 1 or more, ${limit} given.`);
-		}
+		checkInteger(limit, 'Limit', 1);
 
 		return this.with('limit', limit);
 	}

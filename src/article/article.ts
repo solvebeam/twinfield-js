@@ -6,7 +6,7 @@ import { namedReference } from '../process-xml/named-reference.js';
 import type { XmlReader } from '../process-xml/xml-reader.js';
 import { element, elementWithAttributes, type XmlFragment } from '../soap/envelope.js';
 import type { PerformanceType } from '../transaction/transaction.js';
-import { checkMaxLength, checkVatCode, toAmount } from '../values.js';
+import { checkInteger, checkMaxLength, checkVatCode, toAmount } from '../values.js';
 
 /** Status of an article. Twinfield hides an article instead of deleting it when an invoice uses it. */
 export type ArticleStatus = 'active' | 'deleted' | 'hidden';
@@ -340,9 +340,7 @@ function subArticleXml(line: SubArticleInput): XmlFragment {
 
 	const units = line.units ?? 1;
 
-	if (!Number.isSafeInteger(units) || units < 1) {
-		throw new RangeError(`Sub-article units must be 1 or more, ${units} given.`);
-	}
+	checkInteger(units, 'Sub-article units', 1);
 
 	if (line.generalLedgerAccount === '') {
 		throw new TypeError('Sub-article general ledger account must not be empty.');

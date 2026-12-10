@@ -17,7 +17,15 @@ import {
 	requiredDate,
 	requiredDimension,
 } from '../transaction/transaction.js';
-import { amountToCents, centsToAmount, checkCode, checkMaxLength, checkVatCode, toAmount } from '../values.js';
+import {
+	amountToCents,
+	centsToAmount,
+	checkCode,
+	checkInteger,
+	checkMaxLength,
+	checkVatCode,
+	toAmount,
+} from '../values.js';
 
 /** Status of a sales invoice. `default` is only returned when reading; save an invoice as `concept` or `final`. */
 export type SalesInvoiceStatus = 'default' | 'concept' | 'final';
@@ -525,8 +533,8 @@ function date(what: string, value: string | undefined): string | undefined {
 }
 
 function positive(what: string, value: number | undefined): void {
-	if (value !== undefined && (!Number.isSafeInteger(value) || value < 1)) {
-		throw new RangeError(`${what} must be 1 or more, ${value} given.`);
+	if (value !== undefined) {
+		checkInteger(value, `${what}`, 1);
 	}
 }
 

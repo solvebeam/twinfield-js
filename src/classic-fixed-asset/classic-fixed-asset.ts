@@ -7,7 +7,7 @@ import type { Organisation } from '../organisation.js';
 import { formatPeriod, type Period, type PeriodInput, parsePeriod, toPeriod } from '../period/period.js';
 import type { XmlReader } from '../process-xml/xml-reader.js';
 import { element, type XmlFragment } from '../soap/envelope.js';
-import { checkCode, checkMaxLength, checkVatCode, toAmount } from '../values.js';
+import { checkCode, checkInteger, checkMaxLength, checkVatCode, toAmount } from '../values.js';
 import type { FreeTextId } from './asset-method.js';
 
 /**
@@ -429,9 +429,7 @@ export function classicFixedAssetXml(asset: ClassicFixedAssetInput, company: str
 		value('purchasedate', asset.purchaseDate, (date) => toXmlDate(date, 'Purchase date')),
 		...FREE_TEXT_IDS.map((id) => value(`freetext${id}`, asset.freeTexts?.[id], (text) => text)),
 		value('nrofperiods', asset.periods, (periods) => {
-			if (!Number.isSafeInteger(periods) || periods < 1) {
-				throw new TypeError(`Number of periods must be 1 or more, ${periods} given.`);
-			}
+			checkInteger(periods, 'Number of periods', 1);
 
 			return String(periods);
 		}),

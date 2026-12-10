@@ -5,7 +5,7 @@ import type { CompanyReference } from '../organisation.js';
 import type { ProcessXmlMessage } from '../process-xml/process-xml.js';
 import type { XmlReader } from '../process-xml/xml-reader.js';
 import { element, elementWithAttributes, optionalElement, type XmlFragment } from '../soap/envelope.js';
-import { amountToCents, centsToAmount, checkCode, toAmount } from '../values.js';
+import { amountToCents, centsToAmount, checkCode, checkInteger, toAmount } from '../values.js';
 import type { BankStatementDebitCredit } from './bank-statement.js';
 
 /**
@@ -162,8 +162,8 @@ export function electronicBankStatementXml(input: ElectronicBankStatementInput, 
 		}
 	}
 
-	if (input.number !== undefined && (!Number.isSafeInteger(input.number) || input.number < 1)) {
-		throw new TypeError(`Bank statement number must be 1 or more, got ${input.number}.`);
+	if (input.number !== undefined) {
+		checkInteger(input.number, 'Bank statement number', 1);
 	}
 
 	if (input.lines.length === 0) {

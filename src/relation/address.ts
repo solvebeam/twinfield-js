@@ -1,6 +1,6 @@
 import type { XmlReader } from '../process-xml/xml-reader.js';
 import { element, elementWithAttributes, type XmlFragment } from '../soap/envelope.js';
-import { checkMaxLength, emptyToNull, toEmailAddress } from '../values.js';
+import { checkInteger, checkMaxLength, emptyToNull, toEmailAddress } from '../values.js';
 
 /** Type of an address of a customer or supplier (`address/@type`). */
 export type AddressType = 'invoice' | 'postal' | 'contact';
@@ -130,8 +130,8 @@ export function addressFromXml(address: XmlReader): Address {
 export function addressXml(address: AddressInput): XmlFragment {
 	const id = address.id ?? null;
 
-	if (id !== null && (!Number.isSafeInteger(id) || id < 1)) {
-		throw new TypeError(`Address id must be 1 or more, ${id} given.`);
+	if (id !== null) {
+		checkInteger(id, 'Address id', 1);
 	}
 
 	if (!ADDRESS_TYPES.includes(address.type)) {

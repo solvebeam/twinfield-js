@@ -542,8 +542,18 @@ describe('user input', () => {
 			'Federation domain must not be empty.',
 		],
 		['an empty password', { ...JDOE, password: '' }, TypeError, 'Password must not be empty.'],
-		['a negative quota', { ...JDOE, fileManagerQuota: -1 }, RangeError, 'File Manager quota must be 0 or more'],
-		['too many week hours', { ...JDOE, weekHours: 169 }, RangeError, 'Week hours must be 0 to 168, 169 given.'],
+		[
+			'a negative quota',
+			{ ...JDOE, fileManagerQuota: -1 },
+			RangeError,
+			'File Manager quota must be a whole number of 0 or more',
+		],
+		[
+			'too many week hours',
+			{ ...JDOE, weekHours: 169 },
+			RangeError,
+			'Week hours must be a whole number from 0 to 168, 169 given.',
+		],
 		['no companies', { ...JDOE, companies: [] }, TypeError, 'Give at least one company.'],
 		['an empty company', { ...JDOE, defaultCompany: '' }, TypeError, 'Company code must not be empty.'],
 		[

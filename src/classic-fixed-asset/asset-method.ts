@@ -3,7 +3,7 @@ import type { CodeNameSummary } from '../finder/code-name-summary.js';
 import type { CompanyReference, Organisation } from '../organisation.js';
 import type { XmlReader } from '../process-xml/xml-reader.js';
 import { element, elementWithAttributes, type XmlFragment } from '../soap/envelope.js';
-import { checkCode } from '../values.js';
+import { checkCode, checkInteger } from '../values.js';
 
 /** Status of an asset method. Twinfield hides an asset method instead of deleting it when it is in use. */
 export type AssetMethodStatus = 'active' | 'deleted' | 'hidden';
@@ -428,9 +428,7 @@ function calculationXml(calculation: AssetMethodCalculation | undefined): XmlFra
 		case 'none':
 			return [method];
 		case 'linear':
-			if (!Number.isSafeInteger(calculation.periods) || calculation.periods < 1) {
-				throw new TypeError(`Number of periods must be 1 or more, ${calculation.periods} given.`);
-			}
+			checkInteger(calculation.periods, 'Number of periods', 1);
 
 			return [method, element('nrofperiods', String(calculation.periods))];
 		default: {

@@ -94,7 +94,7 @@ export function emptyToNull(value: string | null | undefined): string | null {
  * @throws RangeError E.g. `Limit must be a whole number of 1 or more, 0 given.`
  */
 export function checkInteger(value: number, label: string, min: number, max = Number.POSITIVE_INFINITY): void {
-	if (!Number.isInteger(value) || value < min || value > max) {
+	if (!Number.isSafeInteger(value) || value < min || value > max) {
 		const range = max === Number.POSITIVE_INFINITY ? `of ${min} or more` : `from ${min} to ${max}`;
 
 		throw new RangeError(`${label} must be a whole number ${range}, ${value} given.`);

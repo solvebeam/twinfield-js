@@ -1,7 +1,7 @@
 import { toDateTime, toXmlDate } from '../dates.js';
 import type { Organisation } from '../organisation.js';
 import { element, type XmlFragment } from '../soap/envelope.js';
-import { checkCode, checkMaxLength, toEmailAddress } from '../values.js';
+import { checkCode, checkInteger, checkMaxLength, toEmailAddress } from '../values.js';
 import {
 	INVITATION_STATUSES,
 	SINGLE_SIGN_ON,
@@ -374,17 +374,15 @@ function password(value: string): string {
 }
 
 function quota(what: string, value: number | undefined): string | undefined {
-	if (value !== undefined && (!Number.isSafeInteger(value) || value < 0)) {
-		throw new RangeError(`${what} must be 0 or more, ${value} given.`);
+	if (value !== undefined) {
+		checkInteger(value, `${what}`, 0);
 	}
 
 	return value === undefined ? undefined : String(value);
 }
 
 function weekHours(hours: number): string {
-	if (!Number.isSafeInteger(hours) || hours < 0 || hours > 168) {
-		throw new RangeError(`Week hours must be 0 to 168, ${hours} given.`);
-	}
+	checkInteger(hours, 'Week hours', 0, 168);
 
 	return String(hours);
 }

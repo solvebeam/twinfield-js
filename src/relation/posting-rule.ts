@@ -1,6 +1,6 @@
 import type { XmlReader } from '../process-xml/xml-reader.js';
 import { element, elementWithAttributes, type XmlFragment } from '../soap/envelope.js';
-import { checkCode, checkMaxLength, checkVatCode, emptyToNull, toAmount } from '../values.js';
+import { checkCode, checkInteger, checkMaxLength, checkVatCode, emptyToNull, toAmount } from '../values.js';
 
 /**
  * A line of a posting rule: the share (ratio) of the amount that goes to a general ledger account, optionally with a
@@ -133,8 +133,8 @@ export function postingRuleToInput(rule: PostingRule): PostingRuleInput {
 export function postingRuleXml(rule: PostingRuleInput): XmlFragment {
 	const id = rule.id ?? null;
 
-	if (id !== null && (!Number.isSafeInteger(id) || id < 1)) {
-		throw new TypeError(`Posting rule id must be 1 or more, ${id} given.`);
+	if (id !== null) {
+		checkInteger(id, 'Posting rule id', 1);
 	}
 
 	if (rule.deleted === true && id === null) {

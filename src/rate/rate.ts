@@ -4,7 +4,7 @@ import type { CodeNameSummary } from '../finder/code-name-summary.js';
 import type { CompanyReference } from '../organisation.js';
 import type { XmlReader } from '../process-xml/xml-reader.js';
 import { element, elementWithAttributes, type XmlFragment } from '../soap/envelope.js';
-import { checkCode, checkMaxLength, toUnitPrice } from '../values.js';
+import { checkCode, checkInteger, checkMaxLength, toUnitPrice } from '../values.js';
 
 /** What a rate is for (`projectrate/type`): hours in a timesheet, or quantities such as kilometres. */
 export type RateType = 'time' | 'quantity';
@@ -236,9 +236,7 @@ export function rateXml(rate: RateInput, company: string): XmlFragment {
 
 	const unit = rate.unit ?? 1;
 
-	if (!Number.isSafeInteger(unit) || unit < 1) {
-		throw new RangeError(`Rate unit must be 1 or more, ${unit} given.`);
-	}
+	checkInteger(unit, 'Rate unit', 1);
 
 	if (isSet(rate.currency)) {
 		checkCode(rate.currency);

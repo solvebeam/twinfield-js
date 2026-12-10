@@ -13,7 +13,15 @@ import type { JsonReader } from '../rest/json-reader.js';
 import { RestSearch } from '../rest/rest-search.js';
 import { element, type XmlContent, type XmlFragment } from '../soap/envelope.js';
 import type { Twinfield } from '../twinfield.js';
-import { checkCode, checkMaxLength, checkVatCode, definedOnly, emptyToNull, toEmailAddress } from '../values.js';
+import {
+	checkCode,
+	checkInteger,
+	checkMaxLength,
+	checkVatCode,
+	definedOnly,
+	emptyToNull,
+	toEmailAddress,
+} from '../values.js';
 import { type Address, type AddressInput, addressFromXml, addressXml } from './address.js';
 import { type Bank, type BankInput, bankFromXml, bankXml } from './bank.js';
 import {
@@ -153,9 +161,7 @@ function paymentConditionFromXml(condition: XmlReader): PaymentCondition {
 function checkPaymentCondition(condition: PaymentCondition): PaymentCondition {
 	const { discountDays, discountPercentage } = condition;
 
-	if (!Number.isSafeInteger(discountDays) || discountDays < 0) {
-		throw new TypeError(`Discount days must be 0 or more, ${discountDays} given.`);
-	}
+	checkInteger(discountDays, 'Discount days', 0);
 
 	if (!PERCENTAGE.test(discountPercentage) || Number(discountPercentage) > 100) {
 		throw new TypeError(
@@ -415,9 +421,7 @@ export function dueDaysXml(dueDays: number | undefined): XmlFragment | undefined
 		return undefined;
 	}
 
-	if (!Number.isSafeInteger(dueDays) || dueDays < 0) {
-		throw new TypeError(`Due days must be 0 or more, ${dueDays} given.`);
-	}
+	checkInteger(dueDays, 'Due days', 0);
 
 	return element('duedays', String(dueDays));
 }

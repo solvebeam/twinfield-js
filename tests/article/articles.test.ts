@@ -518,7 +518,7 @@ describe('articles', () => {
 			'units 0',
 			{ code: 'BIKE', name: 'Bike', subArticles: [{ ...sub, units: 0 }] },
 			RangeError,
-			'Sub-article units must be 1 or more, 0 given.',
+			'Sub-article units must be a whole number of 1 or more, 0 given.',
 		],
 		[
 			'an invalid price',

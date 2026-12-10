@@ -7,6 +7,7 @@ import { ProcessXmlError } from '../process-xml/process-xml.js';
 import type { SalesTransaction } from '../sales-transaction/sales-transaction.js';
 import { element } from '../soap/envelope.js';
 import type { Twinfield } from '../twinfield.js';
+import { checkInteger } from '../values.js';
 import {
 	type InvoiceTypeSummary,
 	mergeSalesInvoice,
@@ -59,9 +60,7 @@ export class SalesInvoiceResource {
 	 * @throws SalesInvoiceNotFoundError When there is no such invoice, or no such invoice type.
 	 */
 	async get(invoiceType: string, invoiceNumber: number, signal?: AbortSignal): Promise<SalesInvoice> {
-		if (!Number.isSafeInteger(invoiceNumber) || invoiceNumber < 1) {
-			throw new RangeError(`Sales invoice number must be 1 or more, ${invoiceNumber} given.`);
-		}
+		checkInteger(invoiceNumber, 'Sales invoice number', 1);
 
 		const request = element(
 			'read',

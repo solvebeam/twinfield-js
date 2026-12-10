@@ -449,7 +449,7 @@ describe('rate input', () => {
 		['an empty name', { ...CONSULT, name: '' }, TypeError, 'Rate name must not be empty.'],
 		['a long name', { ...CONSULT, name: 'x'.repeat(41) }, TypeError, 'Rate name must be at most 40'],
 		['a long short name', { ...CONSULT, shortName: 'x'.repeat(21) }, TypeError, 'Rate short name must be at most 20'],
-		['unit 0', { ...CONSULT, unit: 0 }, RangeError, 'Rate unit must be 1 or more, 0 given.'],
+		['unit 0', { ...CONSULT, unit: 0 }, RangeError, 'Rate unit must be a whole number of 1 or more, 0 given.'],
 		['an invalid currency', { ...CONSULT, currency: 'eur' }, TypeError, '"eur" is not a code'],
 		[
 			'a price with comma',

@@ -144,7 +144,9 @@ describe('salesInvoices', () => {
 	it('refuses an invoice number that is not a whole number of 1 or more', async () => {
 		const { invoices, requests } = client();
 
-		await expect(invoices.get('FACTUUR', 0)).rejects.toThrow('Sales invoice number must be 1 or more, 0 given.');
+		await expect(invoices.get('FACTUUR', 0)).rejects.toThrow(
+			'Sales invoice number must be a whole number of 1 or more, 0 given.',
+		);
 		await expect(invoices.find('FACTUUR', 1.5)).rejects.toThrow(RangeError);
 		await expect(invoices.finalize('FACTUUR', Number.NaN)).rejects.toThrow(RangeError);
 		expect(requests).toHaveLength(0);
