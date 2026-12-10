@@ -930,3 +930,27 @@ const patient = new Twinfield({ tokens, fetch: rateLimitRetryFetch(myFetch, { ma
   the request, so aborting stops the wait as well as the request.
 - **Bodies**: a `Request` object is cloned for every attempt; a `ReadableStream` body is sent once, as PHP does with
   a body that cannot be rewound. The SDK itself sends strings and `FormData`, which can be sent again.
+
+# API design: phase 30 (OAuth extras)
+
+## API
+
+```ts
+const { url, state, nonce, codeVerifier } = await oauth.createAuthorizationUrl();
+const tokens = await oauth.exchangeCode(code, { codeVerifier, nonce });
+const { subject, userCode, organisationId, claims } = await oauth.userInfo(tokens.accessToken);
+const idClaims = idTokenClaims(tokens.idToken ?? '');
+```
+
+## Decisions
+
+- **`userInfo()` on `OAuthClient`**: PHP's `TwinfieldResourceOwner` comes from league/oauth2-client's
+  `getResourceOwner()`; the SDK has no such base, so it is a method next to `validateAccessToken()`, with the same
+  names (`userCode`) and the same error for a missing claim. The endpoint is a new `OAuthEndpoints.userInfo`, always
+  Twinfield's own, as for the access token validation.
+- **An opt-in nonce check**: `createAuthorizationUrl()` already sent a random nonce; `exchangeCode()` now checks the
+  `nonce` claim of the ID token when you pass the nonce, and throws `OAuthError` (`invalid_id_token`) otherwise. It
+  is opt-in, so existing logins keep working.
+- **No signature check**: the ID token comes straight from the token endpoint over TLS, which OpenID Connect Core
+  3.1.3.7 allows instead of checking the signature. Checking it would need the JWKS of Twinfield and of
+  twinfield-connect, and crypto that differs per runtime. `idTokenClaims()` says so in its documentation.

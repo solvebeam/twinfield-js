@@ -93,16 +93,23 @@ import { OAuthClient } from '@solvebeam/twinfield';
 const oauth = OAuthClient.connect({ clientId, clientSecret, redirectUri: 'https://app.example/callback' });
 // or: new OAuthClient({ clientId, clientSecret, redirectUri })
 
-// 1. Send the user to Twinfield. Store state and codeVerifier, e.g. in an HttpOnly cookie.
-const { url, state, codeVerifier } = await oauth.createAuthorizationUrl();
+// 1. Send the user to Twinfield. Store state, nonce and codeVerifier, e.g. in an HttpOnly cookie.
+const { url, state, nonce, codeVerifier } = await oauth.createAuthorizationUrl();
 
-// 2. On the callback: check the state, then exchange the code (valid for 5 minutes).
-const tokens = await oauth.exchangeCode(code, { codeVerifier });
+// 2. On the callback: check the state, then exchange the code (valid for 5 minutes). With the nonce, the SDK checks
+//    that the ID token belongs to this login.
+const tokens = await oauth.exchangeCode(code, { codeVerifier, nonce });
 // tokens.accessToken (one hour), tokens.refreshToken: store the refresh token.
 
 // 3. Optional: who logged in, and which cluster serves the organisation.
 const { organisation, userCode, clusterUrl } = await oauth.validateAccessToken(tokens.accessToken);
+const { subject, claims } = await oauth.userInfo(tokens.accessToken);
 ```
+
+`exchangeCode()` with a `nonce` throws `OAuthError` (`invalid_id_token`) when the ID token has another nonce. It
+reads the ID token without checking its signature, which is fine for a token straight from the token endpoint;
+`idTokenClaims(tokens.idToken)` gives its claims the same way. `userInfo()` and `validateAccessToken()` always ask
+Twinfield itself, also through twinfield-connect.
 
 `createAuthorizationUrl()` asks for the identity scopes by default:
 `openid twf.user twf.organisation twf.organisationUser offline_access`. The REST API also needs REST scopes

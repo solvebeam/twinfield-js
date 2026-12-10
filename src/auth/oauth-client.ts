@@ -1,15 +1,19 @@
 import { UnexpectedResponseError } from '../errors.js';
 import { type AccessTokenValidation, accessTokenValidationFromResponse } from './access-token-validation.js';
+import { checkNonce } from './id-token.js';
 import { OAuthError } from './oauth-error.js';
 import { codeChallenge, randomToken } from './pkce.js';
 import { IDENTITY_SCOPES } from './scopes.js';
 import { type TokenSet, tokenSetFromResponse } from './token-set.js';
+import { type UserInfo, userInfoFromResponse } from './user-info.js';
 
 export interface OAuthEndpoints {
 	authorize: string;
 	token: string;
 	/** Always Twinfield's own endpoint, also when logging in through twinfield-connect. */
 	accessTokenValidation: string;
+	/** Always Twinfield's own endpoint, also when logging in through twinfield-connect. */
+	userInfo: string;
 }
 
 const TWINFIELD_LOGIN = 'https://login.twinfield.com/auth/authentication/connect';
@@ -19,6 +23,7 @@ export const TWINFIELD_ENDPOINTS: Readonly<OAuthEndpoints> = {
 	authorize: `${TWINFIELD_LOGIN}/authorize`,
 	token: `${TWINFIELD_LOGIN}/token`,
 	accessTokenValidation: `${TWINFIELD_LOGIN}/accesstokenvalidation`,
+	userInfo: `${TWINFIELD_LOGIN}/userinfo`,
 };
 
 export const TWINFIELD_CONNECT_URL = 'https://connect.twinfield.solvebeam.com';
@@ -34,6 +39,7 @@ export function connectEndpoints(baseUrl: string = TWINFIELD_CONNECT_URL): OAuth
 		authorize: `${base}/authorize`,
 		token: `${base}/token`,
 		accessTokenValidation: TWINFIELD_ENDPOINTS.accessTokenValidation,
+		userInfo: TWINFIELD_ENDPOINTS.userInfo,
 	};
 }
 
@@ -58,7 +64,7 @@ export interface AuthorizationUrlOptions {
 	scopes?: readonly string[] | undefined;
 	/** Defaults to a random value. */
 	state?: string | undefined;
-	/** Defaults to a random value. Compare it with the `nonce` claim of the ID token. */
+	/** Defaults to a random value. Pass it to {@link OAuthClient.exchangeCode} to check the ID token. */
 	nonce?: string | undefined;
 	/** Overrides the client's `pkce` setting. */
 	pkce?: boolean | undefined;
@@ -69,6 +75,7 @@ export interface AuthorizationRequest {
 	url: string;
 	/** Store it (e.g. in a cookie) and compare it with the `state` of the callback. */
 	state: string;
+	/** Store it with the state and pass it to {@link OAuthClient.exchangeCode}, which checks the ID token. */
 	nonce: string;
 	/** Store it with the state and pass it to {@link OAuthClient.exchangeCode}; set when PKCE is on. */
 	codeVerifier: string | undefined;
@@ -80,6 +87,11 @@ export interface RequestOptions {
 
 export interface ExchangeCodeOptions extends RequestOptions {
 	codeVerifier?: string | undefined;
+	/**
+	 * The `nonce` of the authorization request: the ID token must have it, against replayed tokens. Needs the
+	 * `openid` scope.
+	 */
+	nonce?: string | undefined;
 }
 
 /**
@@ -149,7 +161,13 @@ export class OAuthClient {
 			);
 		}
 
-		return this.#tokenRequest(params, options.signal);
+		const tokens = await this.#tokenRequest(params, options.signal);
+
+		if (options.nonce !== undefined) {
+			checkNonce(tokens.idToken, options.nonce);
+		}
+
+		return tokens;
 	}
 
 	/**
@@ -180,6 +198,25 @@ export class OAuthClient {
 		});
 
 		return accessTokenValidationFromResponse(await readJson(response));
+	}
+
+	/**
+	 * Asks Twinfield who the user of the access token is (`userinfo`, OpenID Connect).
+	 *
+	 * @throws OAuthError When Twinfield refuses the token.
+	 * @throws UnexpectedResponseError When a claim is missing, e.g. because a scope was not requested.
+	 */
+	async userInfo(accessToken: string, options: RequestOptions = {}): Promise<UserInfo> {
+		if (accessToken === '') {
+			throw new OAuthError('Access token is missing', 'token_missing');
+		}
+
+		const response = await this.#fetch(this.endpoints.userInfo, {
+			headers: { Accept: 'application/json', Authorization: `Bearer ${accessToken}` },
+			signal: options.signal ?? null,
+		});
+
+		return userInfoFromResponse(await readJson(response));
 	}
 
 	async #tokenRequest(params: Record<string, string>, signal: AbortSignal | undefined): Promise<TokenSet> {

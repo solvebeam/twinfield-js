@@ -26,6 +26,7 @@ export { ArticleAlreadyExistsError, ArticleNotFoundError } from './article/artic
 export { ArticleResource } from './article/article-resource.js';
 export type { AccessTokenProvider, Session } from './auth/access-token-provider.js';
 export type { AccessTokenValidation } from './auth/access-token-validation.js';
+export { idTokenClaims } from './auth/id-token.js';
 export {
 	type AuthorizationRequest,
 	type AuthorizationUrlOptions,
@@ -53,6 +54,7 @@ export {
 export { IDENTITY_SCOPES, Scope } from './auth/scopes.js';
 export { StaticAccessTokenProvider } from './auth/static-access-token-provider.js';
 export type { TokenSet } from './auth/token-set.js';
+export type { UserInfo } from './auth/user-info.js';
 export {
 	type AutomaticBankProcessing,
 	type AutomaticBankProcessingSignUpState,
