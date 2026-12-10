@@ -1,4 +1,4 @@
-import { CompanyError } from '../company-error.js';
+import { requireCompanyCode } from '../company-error.js';
 import { CodeNameSearch } from '../finder/code-name-search.js';
 import { codeNameSummaryMapper } from '../finder/code-name-summary.js';
 import { FinderType } from '../finder/finder-type.js';
@@ -116,9 +116,7 @@ export class BudgetResource {
 		const dimension3 = codeRange(options.dimension3);
 		const transactions = options.transactions ?? 'all';
 
-		if (this.#twinfield.companyCode === undefined) {
-			throw new CompanyError("Budgets belong to a company: use company('1000') first.");
-		}
+		requireCompanyCode(this.#twinfield, 'Budgets belong to a company');
 
 		// Field order follows the WSDL; ranges that are not set are left out.
 		const fields = {

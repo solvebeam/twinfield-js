@@ -1,4 +1,4 @@
-import { CompanyError } from '../company-error.js';
+import { requireCompanyCode } from '../company-error.js';
 import { CodeNameSearch } from '../finder/code-name-search.js';
 import { codeNameSummaryMapper } from '../finder/code-name-summary.js';
 import { FinderType } from '../finder/finder-type.js';
@@ -117,12 +117,6 @@ export class DimensionTypeResource {
 	}
 
 	#companyCode(): string {
-		const code = this.#twinfield.companyCode;
-
-		if (code === undefined) {
-			throw new CompanyError("Dimension types belong to a company: use company('1000') first.");
-		}
-
-		return code;
+		return requireCompanyCode(this.#twinfield, 'Dimension types belong to a company');
 	}
 }

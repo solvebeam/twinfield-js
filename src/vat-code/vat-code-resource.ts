@@ -1,4 +1,4 @@
-import { CompanyError } from '../company-error.js';
+import { requireCompanyCode } from '../company-error.js';
 import type { DeleteResult } from '../dimension/dimension.js';
 import { UnexpectedResponseError } from '../errors.js';
 import { CodeNameSearch } from '../finder/code-name-search.js';
@@ -189,12 +189,6 @@ export class VatCodeResource {
 	}
 
 	#companyCode(): string {
-		const code = this.#twinfield.companyCode;
-
-		if (code === undefined) {
-			throw new CompanyError("VAT codes belong to a company: use company('1000') first.");
-		}
-
-		return code;
+		return requireCompanyCode(this.#twinfield, 'VAT codes belong to a company');
 	}
 }

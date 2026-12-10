@@ -1,4 +1,4 @@
-import { CompanyError } from '../company-error.js';
+import { requireCompanyCode } from '../company-error.js';
 import { isValidDateTime, toXmlDate } from '../dates.js';
 import type { SortOrder } from '../office/office.js';
 import { formatPeriod, type Period } from '../period/period.js';
@@ -237,9 +237,7 @@ export class BrowseQuery {
 			throw new TypeError("Ask for at least one column, e.g. columns('fin.trs.head.code').");
 		}
 
-		if (this.#twinfield.companyCode === undefined) {
-			throw new CompanyError("Browse data belongs to a company: use company('1000') first.");
-		}
+		requireCompanyCode(this.#twinfield, 'Browse data belongs to a company');
 
 		const company = await this.#twinfield.companyReference(signal);
 		const result = await this.#twinfield.processXml(this.toXml(), signal);

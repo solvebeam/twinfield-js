@@ -1,5 +1,5 @@
 import { ResultReader } from '../command-query/result-reader.js';
-import { CompanyError } from '../company-error.js';
+import { requireCompanyCode } from '../company-error.js';
 import { UnexpectedResponseError } from '../errors.js';
 import { CodeNameSearch } from '../finder/code-name-search.js';
 import { FinderType } from '../finder/finder-type.js';
@@ -252,13 +252,7 @@ export class HierarchyResource {
 	}
 
 	#companyCode(): string {
-		const code = this.#twinfield.companyCode;
-
-		if (code === undefined) {
-			throw new CompanyError("Reporting structures need a company in the request header: use company('1000') first.");
-		}
-
-		return code;
+		return requireCompanyCode(this.#twinfield, 'Reporting structures need a company in the request header');
 	}
 }
 

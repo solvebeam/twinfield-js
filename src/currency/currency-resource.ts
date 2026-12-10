@@ -1,4 +1,4 @@
-import { CompanyError } from '../company-error.js';
+import { requireCompanyCode } from '../company-error.js';
 import { UnexpectedResponseError } from '../errors.js';
 import { CodeNameSearch } from '../finder/code-name-search.js';
 import { codeNameSummaryMapper } from '../finder/code-name-summary.js';
@@ -163,13 +163,7 @@ export class CurrencyResource {
 	}
 
 	#companyCode(): string {
-		const code = this.#twinfield.companyCode;
-
-		if (code === undefined) {
-			throw new CompanyError("Currencies belong to a company: use company('1000') first.");
-		}
-
-		return code;
+		return requireCompanyCode(this.#twinfield, 'Currencies belong to a company');
 	}
 }
 

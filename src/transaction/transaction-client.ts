@@ -1,4 +1,4 @@
-import { CompanyError } from '../company-error.js';
+import { requireCompanyCode } from '../company-error.js';
 import { UnexpectedResponseError } from '../errors.js';
 import type { Organisation } from '../organisation.js';
 import { ProcessXmlError, type ProcessXmlMessage, type ProcessXmlResult } from '../process-xml/process-xml.js';
@@ -215,13 +215,7 @@ export class TransactionClient<TTransaction, TInput> {
 	}
 
 	companyCode(): string {
-		const code = this.#twinfield.companyCode;
-
-		if (code === undefined) {
-			throw new CompanyError(`${this.#kind} belong to a company: use company('1000') first.`);
-		}
-
-		return code;
+		return requireCompanyCode(this.#twinfield, `${this.#kind} belong to a company`);
 	}
 
 	async #action(

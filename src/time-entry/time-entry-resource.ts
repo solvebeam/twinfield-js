@@ -1,4 +1,4 @@
-import { CompanyError } from '../company-error.js';
+import { requireCompanyCode } from '../company-error.js';
 import { UnexpectedResponseError } from '../errors.js';
 import { ProcessXmlError, type ProcessXmlMessage, type ProcessXmlResult } from '../process-xml/process-xml.js';
 import { containsNode, localName } from '../process-xml/xml-node.js';
@@ -160,12 +160,6 @@ export class TimeEntryResource {
 	}
 
 	#companyCode(): string {
-		const code = this.#twinfield.companyCode;
-
-		if (code === undefined) {
-			throw new CompanyError("Time entries belong to a company: use company('1000') first.");
-		}
-
-		return code;
+		return requireCompanyCode(this.#twinfield, 'Time entries belong to a company');
 	}
 }

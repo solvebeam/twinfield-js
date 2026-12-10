@@ -1,5 +1,5 @@
 import type { CommandQueryFields } from '../command-query/command-query.js';
-import { CompanyError } from '../company-error.js';
+import { requireCompanyCode } from '../company-error.js';
 import { parseIsoDate, toDateTime } from '../dates.js';
 import { UnexpectedResponseError } from '../errors.js';
 import { ProcessXmlError, type ProcessXmlMessage, type ProcessXmlResult } from '../process-xml/process-xml.js';
@@ -202,9 +202,7 @@ export class ElectronicBankStatementResource {
 	}
 
 	async #query(type: string, fields: CommandQueryFields, signal: AbortSignal | undefined): Promise<BankStatement[]> {
-		if (this.#twinfield.companyCode === undefined) {
-			throw new CompanyError("Command & Query web services need a company: use company('1000') first.");
-		}
+		requireCompanyCode(this.#twinfield, 'Command & Query web services need a company');
 
 		const result = await this.#twinfield.query(
 			'BankStatementService',

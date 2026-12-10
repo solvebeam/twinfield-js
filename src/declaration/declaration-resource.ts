@@ -1,5 +1,5 @@
 import { ResultReader } from '../command-query/result-reader.js';
-import { CompanyError } from '../company-error.js';
+import { requireCompanyCode } from '../company-error.js';
 import { toMoment } from '../dates.js';
 import { UnexpectedResponseError } from '../errors.js';
 import { element, type XmlContent } from '../soap/envelope.js';
@@ -307,13 +307,7 @@ export class DeclarationResource {
 	}
 
 	#companyCode(): string {
-		const code = this.#twinfield.companyCode;
-
-		if (code === undefined) {
-			throw new CompanyError("Declarations need a company in the request header: use company('1000') first.");
-		}
-
-		return code;
+		return requireCompanyCode(this.#twinfield, 'Declarations need a company in the request header');
 	}
 }
 

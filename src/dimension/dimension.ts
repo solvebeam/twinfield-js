@@ -1,4 +1,4 @@
-import { CompanyError } from '../company-error.js';
+import { requireCompanyCode } from '../company-error.js';
 import { UnexpectedResponseError } from '../errors.js';
 import { CodeNameSearch, type RowMapper } from '../finder/code-name-search.js';
 import { FinderType } from '../finder/finder-type.js';
@@ -174,13 +174,7 @@ export class DimensionRequests {
 	 * @throws CompanyError When the client has no company.
 	 */
 	companyCode(): string {
-		const code = this.#twinfield.companyCode;
-
-		if (code === undefined) {
-			throw new CompanyError(`${this.#plural} belong to a company: use company('1000') first.`);
-		}
-
-		return code;
+		return requireCompanyCode(this.#twinfield, `${this.#plural} belong to a company`);
 	}
 
 	/** The organisation of the access token, for the objects of the responses. */

@@ -1,4 +1,4 @@
-import { CompanyError } from '../company-error.js';
+import { requireCompanyCode } from '../company-error.js';
 import { UnexpectedResponseError } from '../errors.js';
 import { type CompanyReference, sameOrganisation } from '../organisation.js';
 import { ProcessXmlError } from '../process-xml/process-xml.js';
@@ -68,9 +68,7 @@ export async function sendOnOriginal(
 	content: XmlContent[],
 	signal: AbortSignal | undefined,
 ): Promise<{ readonly response: XmlReader; readonly company: CompanyReference }> {
-	if (twinfield.companyCode === undefined) {
-		throw new CompanyError(`${kind} belong to a company: use company('1000') first.`);
-	}
+	requireCompanyCode(twinfield, `${kind} belong to a company`);
 
 	checkCode(dayBook);
 

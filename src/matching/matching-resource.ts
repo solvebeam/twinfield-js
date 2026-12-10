@@ -1,5 +1,5 @@
 import { ResultReader } from '../command-query/result-reader.js';
-import { CompanyError } from '../company-error.js';
+import { requireCompanyCode } from '../company-error.js';
 import { toMoment } from '../dates.js';
 import type { DimensionTypeCode } from '../dimension-type/dimension-type.js';
 import { UnexpectedResponseError } from '../errors.js';
@@ -87,11 +87,7 @@ export class MatchingResource {
 			throw new RangeError(`Match number must be 1 or more, ${matchNumber} given.`);
 		}
 
-		const office = this.#twinfield.companyCode;
-
-		if (office === undefined) {
-			throw new CompanyError("Matching needs a company: use company('1000') first.");
-		}
+		const office = requireCompanyCode(this.#twinfield, 'Matching needs a company');
 
 		const payload = await this.#twinfield.call(
 			'matching',

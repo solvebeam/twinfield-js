@@ -1,4 +1,4 @@
-import { CompanyError } from '../company-error.js';
+import { requireCompanyCode } from '../company-error.js';
 import type { Twinfield } from '../twinfield.js';
 import { toAmount } from '../values.js';
 
@@ -91,13 +91,7 @@ export class TransactionBlockedValueResource {
 
 	/** Twinfield reads the company from the command, so it is always the company of the client. */
 	#companyCode(): string {
-		const code = this.#twinfield.companyCode;
-
-		if (code === undefined) {
-			throw new CompanyError("Command & Query web services need a company: use company('1000') first.");
-		}
-
-		return code;
+		return requireCompanyCode(this.#twinfield, 'Command & Query web services need a company');
 	}
 }
 

@@ -1,4 +1,4 @@
-import { CompanyError } from '../company-error.js';
+import { requireCompanyCode } from '../company-error.js';
 import { UnexpectedResponseError } from '../errors.js';
 import type { CompanyReference } from '../organisation.js';
 import { ProcessXmlResult } from '../process-xml/process-xml.js';
@@ -122,9 +122,7 @@ export class BrowseDefinitionResource {
 			throw new TypeError('Browse code must not be empty.');
 		}
 
-		if (this.#twinfield.companyCode === undefined) {
-			throw new CompanyError("Browse definitions belong to a company: use company('1000') first.");
-		}
+		requireCompanyCode(this.#twinfield, 'Browse definitions belong to a company');
 
 		const company = await this.#twinfield.companyReference(signal);
 		const request = element('read', element('type', 'browse'), element('office', company.code), element('code', code));

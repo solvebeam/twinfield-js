@@ -1,5 +1,5 @@
 import { ResultReader } from '../command-query/result-reader.js';
-import { CompanyError } from '../company-error.js';
+import { requireCompanyCode } from '../company-error.js';
 import { UnexpectedResponseError } from '../errors.js';
 import { element, type XmlContent } from '../soap/envelope.js';
 import type { Twinfield } from '../twinfield.js';
@@ -251,11 +251,7 @@ export class PayAndCollectResource {
 	}
 
 	#office(): string {
-		const office = this.#twinfield.companyCode;
-
-		if (office === undefined) {
-			throw new CompanyError("Pay & Collect needs a company: use company('1000') first.");
-		}
+		const office = requireCompanyCode(this.#twinfield, 'Pay & Collect needs a company');
 
 		return office;
 	}

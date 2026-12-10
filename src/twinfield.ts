@@ -16,7 +16,7 @@ import { AssetMethodResource } from './classic-fixed-asset/asset-method-resource
 import { ClassicFixedAssetResource } from './classic-fixed-asset/classic-fixed-asset-resource.js';
 import { buildCommandQueryEnvelope, type CommandQuery, commandQueryAction } from './command-query/command-query.js';
 import { ResultReader } from './command-query/result-reader.js';
-import { CompanyError } from './company-error.js';
+import { CompanyError, requireCompanyCode } from './company-error.js';
 import { CostCenterResource } from './cost-center/cost-center-resource.js';
 import { CurrencyResource } from './currency/currency-resource.js';
 import { CustomerResource } from './customer/customer-resource.js';
@@ -564,11 +564,7 @@ export class Twinfield {
 		message: CommandQuery,
 		signal: AbortSignal | undefined,
 	): Promise<{ xml: string }> {
-		const companyCode = this.#companyCode;
-
-		if (companyCode === undefined) {
-			throw new CompanyError("Command & Query web services need a company: use company('1000') first.");
-		}
+		const companyCode = requireCompanyCode(this, 'Command & Query web services need a company');
 
 		return this.#authorized(signal, (session, attempt) =>
 			this.#shared.soap.exchange({
@@ -652,11 +648,7 @@ export class Twinfield {
 	}
 
 	#requireCompany(): string {
-		if (this.#companyCode === undefined) {
-			throw new CompanyError("The client has no company: use company('1000') first.");
-		}
-
-		return this.#companyCode;
+		return requireCompanyCode(this, 'The client has no company');
 	}
 
 	#with(companyCode: string | undefined, companyOrganisation: Organisation | undefined): Twinfield {

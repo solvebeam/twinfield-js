@@ -1,4 +1,4 @@
-import { CompanyError } from '../company-error.js';
+import { requireCompanyCode } from '../company-error.js';
 import { parseIsoDate } from '../dates.js';
 import type { Twinfield } from '../twinfield.js';
 import {
@@ -54,11 +54,7 @@ export class DeletedTransactionResource {
 			throw new TypeError(`From date ${from} is after to date ${to}.`);
 		}
 
-		const companyCode = this.#twinfield.companyCode;
-
-		if (companyCode === undefined) {
-			throw new CompanyError("Command & Query web services need a company: use company('1000') first.");
-		}
+		const companyCode = requireCompanyCode(this.#twinfield, 'Command & Query web services need a company');
 
 		// Field order follows the WSDL. Twinfield reads the company from this field, not from the header. The dates
 		// are sent at midnight, so the request shows that only the date counts.
