@@ -375,7 +375,7 @@ function password(value: string): string {
 
 function quota(what: string, value: number | undefined): string | undefined {
 	if (value !== undefined) {
-		checkInteger(value, `${what}`, 0);
+		checkInteger(value, what, 0);
 	}
 
 	return value === undefined ? undefined : String(value);

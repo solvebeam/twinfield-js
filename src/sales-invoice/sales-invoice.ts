@@ -534,7 +534,7 @@ function date(what: string, value: string | undefined): string | undefined {
 
 function positive(what: string, value: number | undefined): void {
 	if (value !== undefined) {
-		checkInteger(value, `${what}`, 1);
+		checkInteger(value, what, 1);
 	}
 }
 
