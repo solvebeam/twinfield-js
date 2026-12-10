@@ -545,4 +545,3 @@ const runs = await payAndCollect.list(); // PayRunOverview[]
   `xsi:nil`: Pay & Collect is the first classic web service whose responses need that.
 - **Misuse throws before sending**: an unknown summary or detail, a zero value or one over the original, and a
   negative discount throw a `RangeError`; empty codes and invalid dates a `TypeError`.
-
