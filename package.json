@@ -1,6 +1,6 @@
 {
 	"name": "@solvebeam/twinfield",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Modern JavaScript SDK for the Twinfield API, built on web standards.",
 	"keywords": [
 		"twinfield",

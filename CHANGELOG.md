@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-10
+
 ### Added
 
 - `twinfield.postingRules.modifiedSince()`: the REST posting rules, ported from twinfield-php.
@@ -47,5 +49,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 First release: a port of [twinfield-php](https://github.com/solvebeam/twinfield-php) on web standards, for Node.js, Deno, Bun and Cloudflare Workers.
 
-[unreleased]: https://github.com/solvebeam/twinfield-js/compare/26b6482...HEAD
-[0.1.0]: https://www.npmjs.com/package/@solvebeam/twinfield/v/0.1.0
+[unreleased]: https://github.com/solvebeam/twinfield-js/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/solvebeam/twinfield-js/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/solvebeam/twinfield-js/releases/tag/v0.1.0
