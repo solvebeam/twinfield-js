@@ -9,7 +9,7 @@ are parsed with [fast-xml-parser](https://github.com/NaturalIntelligence/fast-xm
 dependency.
 
 > **Status: early.** This version covers authentication, offices, periods, bank and cash books, budget totals,
-> budget lines (REST), electronic bank statements, transactions, browse data, pay and collect, matching, VAT codes, VAT returns, articles, sales invoices, sales articles (REST), deleted transactions, blocked values, the REST API, the company context, the Finder, the XML web services (ProcessXml) and the
+> budget lines (REST), electronic bank statements, transactions, browse data, pay and collect, matching, VAT codes, VAT returns, articles, sales invoices, sales articles (REST), currencies, deleted transactions, blocked values, the REST API, the company context, the Finder, the XML web services (ProcessXml) and the
 > Command & Query web services. See [PORTING.md](PORTING.md) for what is ported and what is still to come.
 
 ## Install
@@ -743,6 +743,38 @@ const cultures = await articles.cultures(); // en-GB, nl-NL, …
 ```
 
 Set the net or the gross price: Twinfield calculates the other with the VAT code.
+
+## Currencies
+
+[Currencies](https://developers.twinfield.com/documentation/api/master-data/currencies/) of the company with their
+exchange rates. Rates are strings without trailing zeros (`'1.085'`).
+
+```ts
+import { currencyRateOn, latestCurrencyRate } from '@solvebeam/twinfield';
+
+const currencies = twinfield.company('1000').currencies;
+
+for await (const summary of currencies.search()) console.log(summary.code, summary.name);
+
+const usd = await currencies.get('USD');
+console.log(currencyRateOn(usd, '2026-03-15')?.rate, latestCurrencyRate(usd)?.startDate);
+
+await currencies.create({
+	code: 'GBP',
+	name: 'Pound sterling',
+	shortName: '£',
+	rates: [{ startDate: '2026-01-01', rate: '0.8650' }],
+});
+await currencies.update('USD', {
+	rates: [{ startDate: '2026-10-01', rate: '1.1' }],
+	removeRates: ['2026-07-01'],
+});
+await currencies.delete('GBP');
+```
+
+Twinfield has no read for currencies, and saving an unknown code creates it. So `get()`, `update()` and `delete()`
+first check in the Finder that the code exists, and `create()` that it does not. `update()` keeps the rates you
+leave out.
 
 ## Deleted transactions and blocked values
 

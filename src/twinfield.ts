@@ -16,6 +16,7 @@ import { buildCommandQueryEnvelope, type CommandQuery, commandQueryAction } from
 import { ResultReader } from './command-query/result-reader.js';
 import { CompanyError } from './company-error.js';
 import { CostCenterResource } from './cost-center/cost-center-resource.js';
+import { CurrencyResource } from './currency/currency-resource.js';
 import { CustomerResource } from './customer/customer-resource.js';
 import { DeclarationResource } from './declaration/declaration-resource.js';
 import { DeletedTransactionResource } from './deleted-transaction/deleted-transaction-resource.js';
@@ -126,6 +127,8 @@ export class Twinfield {
 	readonly salesInvoices: SalesInvoiceResource;
 	/** Sales articles of the REST API: search, create, update, delete, import and export. */
 	readonly salesArticles: SalesArticleResource;
+	/** Currencies of the company and their exchange rates. */
+	readonly currencies: CurrencyResource;
 	/** Bank books of the company: search, read, create and change. */
 	readonly bankBooks: BankBookResource;
 	/** Cash books of the company: search, read, create and change. */
@@ -198,6 +201,7 @@ export class Twinfield {
 		this.articles = new ArticleResource(this);
 		this.salesInvoices = new SalesInvoiceResource(this);
 		this.salesArticles = new SalesArticleResource(this);
+		this.currencies = new CurrencyResource(this);
 		this.bankBooks = new BankBookResource(this);
 		this.cashBooks = new CashBookResource(this);
 		this.budgets = new BudgetResource(this);

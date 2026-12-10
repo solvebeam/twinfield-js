@@ -706,3 +706,31 @@ for await (const article of articles.search('Bike*').scope('anyTranslation')) co
 - **Prices are strings with four decimals** (`'825.0000'`), as PHP's `UnitPrice`; the internal `toUnitPrice()` waits
   for the rates.
 - **`import()` returns the rows as plain objects**, as Twinfield sends them.
+
+# API design: phase 22 (currencies)
+
+## API
+
+```ts
+const currencies = twinfield.company('1000').currencies;
+
+const usd = await currencies.get('USD');
+const rate = currencyRateOn(usd, '2026-03-15')?.rate;
+await currencies.create({ code: 'GBP', name: 'Pound sterling', rates: [{ startDate: '2026-01-01', rate: '0.865' }] });
+await currencies.update('USD', { rates: [{ startDate: '2026-10-01', rate: '1.1' }], removeRates: ['2026-07-01'] });
+await currencies.save({ ...currencyInput(usd), name: 'Dollar' });
+await currencies.delete('GBP');
+```
+
+## Decisions
+
+- **The Finder check stays**: Twinfield has no `<read>` for currencies and creates a currency for an unknown code,
+  so `get()`, `update()` and `delete()` check that the code exists first, and `create()` that it does not, as in PHP.
+- **Plain inputs**: `CurrencyInput` is an object instead of PHP's immutable builder. A rate with `status: 'deleted'`
+  replaces PHP's `removeRate()`; a later rate with the same start date replaces an earlier one, as PHP's `rate()`
+  does.
+- **`update(code, changes)` reads once and merges**, as the other resources do: `rates` adds or replaces by start
+  date, `removeRates` deletes and sends the current value of the rate, as PHP's `edit()->removeRate()` does.
+- **Rates are normalised strings** (`'1.085'`), as PHP's `ExchangeRate`; dates are `yyyy-mm-dd`.
+- **Two rates on one start date in a response** throw `UnexpectedResponseError`; PHP's constructor threw
+  `InvalidArgumentException`.

@@ -188,6 +188,21 @@ export type {
 	CostCenterSummary,
 } from './cost-center/cost-center.js';
 export { CostCenterResource } from './cost-center/cost-center-resource.js';
+export {
+	type Currency,
+	type CurrencyChanges,
+	type CurrencyInput,
+	type CurrencyRate,
+	type CurrencyRateInput,
+	type CurrencyStatus,
+	type CurrencySummary,
+	currencyInput,
+	currencyRateOn,
+	latestCurrencyRate,
+	toExchangeRate,
+} from './currency/currency.js';
+export { CurrencyAlreadyExistsError, CurrencyNotFoundError } from './currency/currency-errors.js';
+export { CurrencyResource } from './currency/currency-resource.js';
 export type {
 	CollectionSchema,
 	CollectMandate,
