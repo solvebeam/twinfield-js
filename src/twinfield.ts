@@ -2,6 +2,9 @@ import { ActivityResource } from './activity/activity-resource.js';
 import type { AccessTokenProvider, Session } from './auth/access-token-provider.js';
 import { BankBookResource } from './bank-book/bank-book-resource.js';
 import { BankTransactionResource } from './bank-transaction/bank-transaction-resource.js';
+import type { BrowseCode } from './browse-data/browse-code.js';
+import { BrowseDefinitionResource } from './browse-data/browse-definition.js';
+import { BrowseQuery } from './browse-data/browse-query.js';
 import { BudgetResource } from './budget/budget-resource.js';
 import { SpreadingTemplateResource } from './budget/spreading-template.js';
 import { CashBookResource } from './cash-book/cash-book-resource.js';
@@ -17,7 +20,6 @@ import { DeletedTransactionResource } from './deleted-transaction/deleted-transa
 import { DimensionGroupResource } from './dimension-group/dimension-group-resource.js';
 import { DimensionTypeResource } from './dimension-type/dimension-type-resource.js';
 import { ElectronicBankStatementResource } from './electronic-bank-statement/electronic-bank-statement-resource.js';
-import { UnexpectedResponseError } from './errors.js';
 import { FinderQuery } from './finder/finder.js';
 import type { FinderType } from './finder/finder-type.js';
 import { FixedAssetResource } from './fixed-asset/fixed-asset-resource.js';
@@ -26,7 +28,8 @@ import { JournalTransactionResource } from './journal-transaction/journal-transa
 import { OfficeResource } from './office/office-resource.js';
 import { type CompanyReference, type Organisation, sameOrganisation } from './organisation.js';
 import { PeriodResource } from './period/period-resource.js';
-import { normalizeProcessXmlRequest, ProcessXmlResult } from './process-xml/process-xml.js';
+import { ProcessXmlResult } from './process-xml/process-xml.js';
+import { processXmlString } from './process-xml/process-xml-string.js';
 import { ProjectResource } from './project/project-resource.js';
 import { PurchaseTransactionResource } from './purchase-transaction/purchase-transaction-resource.js';
 import { encodeJsonBody, type JsonBody } from './rest/json-body.js';
@@ -34,10 +37,9 @@ import { RestClient, type RestResponse } from './rest/rest-client.js';
 import type { RestQueryValue } from './rest/rest-search.js';
 import { ReversalTransactionResource } from './reversal-transaction/reversal-transaction-resource.js';
 import { SalesTransactionResource } from './sales-transaction/sales-transaction-resource.js';
-import { element, type XmlFragment } from './soap/envelope.js';
+import type { XmlFragment } from './soap/envelope.js';
 import type { RateLimit } from './soap/rate-limit.js';
 import { SoapClient, type SoapPayload } from './soap/soap-client.js';
-import { child, text } from './soap/xml.js';
 import { SpreadTransactionResource } from './spread-transaction/spread-transaction-resource.js';
 import { SupplierResource } from './supplier/supplier-resource.js';
 import { TransactionBlockedValueResource } from './transaction-blocked-value/transaction-blocked-value-resource.js';
@@ -131,6 +133,8 @@ export class Twinfield {
 	readonly reversalTransactions: ReversalTransactionResource;
 	/** Spreads of sales and purchase transactions over periods: read, spread and undo. */
 	readonly spreadTransactions: SpreadTransactionResource;
+	/** Browse definitions (the fields of a browse code) and browse fields, to design a {@link browse} query. */
+	readonly browseDefinitions: BrowseDefinitionResource;
 	/** Transactions deleted in the company, to keep a copy in sync. */
 	readonly deletedTransactions: DeletedTransactionResource;
 	/** Register and unregister blocked values of transaction lines. */
@@ -180,6 +184,7 @@ export class Twinfield {
 		this.cashTransactions = new CashTransactionResource(this);
 		this.reversalTransactions = new ReversalTransactionResource(this);
 		this.spreadTransactions = new SpreadTransactionResource(this);
+		this.browseDefinitions = new BrowseDefinitionResource(this);
 		this.deletedTransactions = new DeletedTransactionResource(this);
 		this.transactionBlockedValues = new TransactionBlockedValueResource(this);
 	}
@@ -301,6 +306,24 @@ export class Twinfield {
 		return id;
 	}
 
+	/**
+	 * A query on browse data: transaction lines, balances, open items, … of the company.
+	 *
+	 * ```ts
+	 * const result = await twinfield.company('1000').browse(BrowseCode.GeneralLedgerDetailsV3)
+	 *   .columns('fin.trs.head.code', 'fin.trs.head.number', 'fin.trs.line.valuesigned')
+	 *   .between('fin.trs.head.yearperiod', '2026/00', '2026/55')
+	 *   .equal('fin.trs.head.status', 'normal')
+	 *   .get();
+	 * ```
+	 *
+	 * @param code A browse code, or a string for codes the SDK does not know yet.
+	 * @throws TypeError When the code is empty.
+	 */
+	browse(code: BrowseCode | string): BrowseQuery {
+		return new BrowseQuery(this, code);
+	}
+
 	/** A Finder search of any type, for what has no resource yet. */
 	finder(type: FinderType): FinderQuery {
 		return new FinderQuery(this, type);
@@ -323,20 +346,7 @@ export class Twinfield {
 	 * @see https://developers.twinfield.com/documentation/api/types/xml-web-services/
 	 */
 	async processXml(request: string | XmlFragment, signal?: AbortSignal): Promise<ProcessXmlResult> {
-		const body = element('ProcessXmlString', element('xmlRequest', normalizeProcessXmlRequest(request)));
-		const payload = await this.call('processxml', 'http://www.twinfield.com/ProcessXmlString', body, signal);
-
-		if (payload.name !== 'ProcessXmlStringResponse') {
-			throw new UnexpectedResponseError(`Expected <ProcessXmlStringResponse>, got <${payload.name}>.`);
-		}
-
-		const result = child(payload.value, 'ProcessXmlStringResult');
-
-		if (result === undefined) {
-			throw new UnexpectedResponseError('ProcessXmlStringResponse/ProcessXmlStringResult is missing.');
-		}
-
-		return ProcessXmlResult.fromXml(text(result)).throwIfFailed();
+		return ProcessXmlResult.fromXml(await processXmlString(this, request, signal)).throwIfFailed();
 	}
 
 	/**

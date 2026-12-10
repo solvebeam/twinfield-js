@@ -118,3 +118,46 @@ export async function sendOnOriginal(
 
 	return { response, company };
 }
+
+/**
+ * Points to one line of a transaction: the company, day book, number and line number, e.g. the `<key>` of a row in
+ * browse data. Together they identify a transaction line, e.g. in a shadow database.
+ *
+ * Browse data also lists draft transactions, which have no number yet: Twinfield gives them number `-1`, so several
+ * drafts in a day book share the same reference. See {@link isDraftLine}.
+ */
+export interface TransactionLineReference {
+	/** The company (office) with its organisation. */
+	readonly company: CompanyReference;
+	/** Day book (transaction type) code, e.g. `VRK`. */
+	readonly dayBook: string;
+	/** Transaction number, e.g. `202600003`, or `-1` for a draft transaction. */
+	readonly number: number;
+	/** Line number within the transaction, from 1. */
+	readonly line: number;
+}
+
+/** Whether the line is of a draft transaction, which has no number yet (`-1`): then the reference is not unique. */
+export function isDraftLine(line: TransactionLineReference): boolean {
+	return line.number === -1;
+}
+
+/**
+ * The transaction of a line, e.g. to read it with `journalTransactions.get()`.
+ *
+ * @throws TypeError For a line of a draft transaction, which has no number yet.
+ */
+export function transactionOfLine(line: TransactionLineReference): TransactionReference {
+	if (isDraftLine(line)) {
+		throw new TypeError(
+			`Line ${line.line} of a draft transaction in day book ${line.dayBook} has no transaction number yet.`,
+		);
+	}
+
+	return { company: line.company, dayBook: line.dayBook, number: line.number };
+}
+
+/** Whether two references point to the same line: the same company, day book, number and line number. */
+export function sameTransactionLine(a: TransactionLineReference, b: TransactionLineReference): boolean {
+	return sameTransaction(a, b) && a.line === b.line;
+}

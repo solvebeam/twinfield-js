@@ -54,6 +54,22 @@ export {
 	bankTransactionToInput,
 } from './bank-transaction/bank-transaction.js';
 export { BankTransactionResource } from './bank-transaction/bank-transaction-resource.js';
+export { BrowseCode, browseCodeLabel } from './browse-data/browse-code.js';
+export {
+	type BrowseDefinition,
+	type BrowseDefinitionColumn,
+	BrowseDefinitionResource,
+	type BrowseField,
+	type BrowseFieldDataType,
+	type BrowseFieldOption,
+} from './browse-data/browse-definition.js';
+export {
+	type BrowseCriterion,
+	type BrowseOperator,
+	BrowseQuery,
+	type BrowseValue,
+} from './browse-data/browse-query.js';
+export { BrowseResult, type BrowseResultColumn, BrowseRow, type BrowseValueType } from './browse-data/browse-result.js';
 export {
 	type BudgetAmounts,
 	BudgetServiceFaultCode,
@@ -464,7 +480,14 @@ export type {
 	TransactionInputBase,
 	VatLineInput,
 } from './transaction/transaction-input.js';
-export { sameTransaction, type TransactionReference } from './transaction/transaction-reference.js';
+export {
+	isDraftLine,
+	sameTransaction,
+	sameTransactionLine,
+	type TransactionLineReference,
+	type TransactionReference,
+	transactionOfLine,
+} from './transaction/transaction-reference.js';
 export { TransactionResource } from './transaction/transaction-resource.js';
 export {
 	TransactionBlockedValueResource,

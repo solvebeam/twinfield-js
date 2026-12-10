@@ -478,4 +478,42 @@ await company.spreadTransactions.postProvisional('INK', 202600001, {
 - **A missing original throws `TransactionNotFoundError`** for reversals and spreads too: one error, on
   `<original>`. PHP throws its generic ProcessXml exception there.
 - **`TransactionReference` is a plain object**; `sameTransaction()` is PHP's `equals()`.
-  `TransactionLineReference` waits for browse data.
+  `TransactionLineReference` came with browse data in phase 14.
+
+# API design: phase 14 (browse data)
+
+## API
+
+```ts
+const company = twinfield.company('1000');
+
+const result = await company
+	.browse(BrowseCode.GeneralLedgerDetailsV3) // a BrowseQuery, immutable
+	.columns('fin.trs.head.code', 'fin.trs.head.number', 'fin.trs.line.valuesigned')
+	.between('fin.trs.head.yearperiod', '2026/00', '2026/55')
+	.equal('fin.trs.head.status', 'normal')
+	.get(); // a BrowseResult: columns and rows
+const amount = result.rows[0]?.amount('fin.trs.line.valuesigned'); // '-121.00'
+
+const definition = await company.browseDefinitions.get('030_3'); // plain data
+const fields = await company.browseDefinitions.fields();
+```
+
+## Decisions
+
+- **`browse()` is a method, `browseDefinitions` a resource**, as in PHP. The query follows `FinderQuery`: a class
+  with private state, every method returns a new query.
+- **Rows are classes with typed readers**, like PHP's `BrowseRow`, because the type of a cell comes from the column
+  header. The readers return what the rest of the SDK returns: amounts as strings with two decimals, dates as
+  `yyyy-mm-dd`, periods as `Period`. A date and time is `yyyy-mm-ddThh:mm:ssZ`: unlike other responses, browse data
+  is in UTC, so the string says so.
+- **Misuse throws `TypeError`, a bad response `UnexpectedResponseError`**: an unknown field or a reader of the wrong
+  type is a bug in the caller, an empty amount is Twinfield's.
+- **Moments are a `Date` or an ISO string with time zone**: a moment without time zone could be read in two ways.
+- **`BrowseDefinition` is plain data**: PHP's `criteria()` and `column()` are one array method each.
+- **`<browsefields>` has no `result` attribute**, so `fields()` reads the text of the response itself;
+  `processXmlString()` is now the shared first half of `twinfield.processXml()`.
+- **`TransactionLineReference` is a plain object**, with `isDraftLine()`, `transactionOfLine()` and
+  `sameTransactionLine()` for PHP's methods.
+- **The definition files are test fixtures**: each one is read with `browseDefinitions.get()`, so a change by
+  Twinfield shows up in the tests. They are not shipped; the README points to twinfield-php for them.
