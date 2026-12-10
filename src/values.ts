@@ -18,15 +18,32 @@ export function checkCode(code: string): string {
  * @throws TypeError For anything else, such as `'1,50'`, `'1e3'` or `'0.125'`.
  */
 export function toAmount(amount: string): string {
-	const match = /^(-?)(\d+)(?:\.(\d{1,2}))?$/.exec(amount);
+	const normalized = parseAmount(amount);
 
-	if (match === null) {
+	if (normalized === null) {
 		throw new TypeError(`"${amount}" is not an amount: use a string with at most 2 decimals, e.g. "121.00".`);
 	}
 
-	const [, sign = '', whole = '', decimals = ''] = match;
+	return normalized;
+}
 
-	return `${sign}${whole.replace(/^0+(?=\d)/, '')}.${decimals.padEnd(2, '0')}`;
+/**
+ * An amount with two decimals, or `null` when `amount` is not one: `-007.5` → `'-7.50'`, `-0` → `'0.00'`.
+ *
+ * @internal
+ */
+export function parseAmount(amount: string): string | null {
+	const match = /^(-?)(\d+)(?:\.(\d{1,2}))?$/.exec(amount);
+
+	if (match === null) {
+		return null;
+	}
+
+	const [, sign = '', whole = '', decimals = ''] = match;
+	const normalized = `${whole.replace(/^0+(?=\d)/, '')}.${decimals.padEnd(2, '0')}`;
+
+	// Like twinfield-php: there is no negative zero.
+	return sign === '' || normalized === '0.00' ? normalized : `-${normalized}`;
 }
 
 /**

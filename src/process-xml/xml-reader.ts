@@ -1,5 +1,6 @@
 import { isValidDateTime } from '../dates.js';
 import { UnexpectedResponseError } from '../errors.js';
+import { parseAmount } from '../values.js';
 import { childElements, localName, textContent, type XmlNode } from './xml-node.js';
 
 /**
@@ -90,15 +91,13 @@ export class XmlReader {
 	/** An amount, e.g. `12.5` → `'12.50'`: a string with two decimals, so no precision is lost. */
 	amount(name: string): string {
 		const child = this.child(name);
-		const match = /^(-?)(\d+)(?:\.(\d{1,2}))?$/.exec(child.text());
+		const amount = parseAmount(child.text());
 
-		if (match === null) {
+		if (amount === null) {
 			throw child.invalid('an amount with at most 2 decimals');
 		}
 
-		const [, sign = '', whole = '', decimals = ''] = match;
-
-		return `${sign}${whole.replace(/^0+(?=\d)/, '')}.${decimals.padEnd(2, '0')}`;
+		return amount;
 	}
 
 	/** A date `yyyymmdd`, as `yyyy-mm-dd`, or `null` for an empty element. */

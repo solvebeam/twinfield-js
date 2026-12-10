@@ -132,7 +132,7 @@ describe('ResultReader', () => {
 	it('reads values strictly, with the path in errors', async () => {
 		const result = await read(
 			'<x:S> text </x:S><x:Empty/><x:Nil xsi:nil="true"/><x:I>7</x:I><x:B>true</x:B>' +
-				'<x:D>474.3600</x:D><x:W>202600045.0</x:W><x:A>4843.9600</x:A><x:T>2021-02-28T00:00:00</x:T>' +
+				'<x:D>474.3600</x:D><x:W>202600045.0</x:W><x:A>4843.9600</x:A><x:Z>-000.0000</x:Z><x:Lead>-025.1800</x:Lead><x:T>2021-02-28T00:00:00</x:T>' +
 				'<x:E>Active</x:E><x:Bad>4843.9650</x:Bad><x:BadDate>2021-02-30T00:00:00</x:BadDate>' +
 				'<x:L><x:Item><x:N>1</x:N></x:Item><x:Item><x:N>2</x:N></x:Item></x:L><x:M><x:Item/><x:Other/></x:M>',
 		);
@@ -149,6 +149,8 @@ describe('ResultReader', () => {
 		expect(result.nullableWholeNumber('Nil')).toBeNull();
 		expect(result.amount('A')).toBe('4843.96');
 		expect(result.amount('I')).toBe('7.00');
+		expect(result.amount('Z')).toBe('0.00');
+		expect(result.amount('Lead')).toBe('-25.18');
 		expect(result.nullableAmount('Nil')).toBeNull();
 		expect(result.dateTime('T')).toBe('2021-02-28T00:00:00');
 		expect(result.nullableDateTime('Nil')).toBeNull();

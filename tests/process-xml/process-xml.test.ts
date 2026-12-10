@@ -166,7 +166,7 @@ describe('XmlReader', () => {
 	it('reads values strictly, with the path in errors', () => {
 		const root = reader(
 			'<x result="1" status="active" n="-3" b="true"><s>text</s><e/><i>42</i><bool>false</bool>' +
-				'<date>20250131</date><dt>20250131235959</dt><amount>12.5</amount><neg>-7</neg></x>',
+				'<date>20250131</date><dt>20250131235959</dt><amount>12.5</amount><neg>-7</neg><zero>-0.00</zero></x>',
 		);
 
 		expect(root.string('s')).toBe('text');
@@ -181,6 +181,7 @@ describe('XmlReader', () => {
 		expect(root.nullableDateTime('e')).toBeNull();
 		expect(root.amount('amount')).toBe('12.50');
 		expect(root.amount('neg')).toBe('-7.00');
+		expect(root.amount('zero')).toBe('0.00');
 		expect(root.enumAttribute('status', ['active', 'deleted'] as const)).toBe('active');
 		expect(root.enum('s', ['text'] as const)).toBe('text');
 		expect(root.nullableEnum('e', ['text'] as const)).toBeNull();

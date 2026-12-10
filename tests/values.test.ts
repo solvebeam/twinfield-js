@@ -14,6 +14,8 @@ describe('values', () => {
 		expect(toAmount('2000')).toBe('2000.00');
 		expect(toAmount('-007.5')).toBe('-7.50');
 		expect(toAmount('0.05')).toBe('0.05');
+		expect(toAmount('-0')).toBe('0.00');
+		expect(toAmount('-00.00')).toBe('0.00');
 		expect(() => toAmount('1,00')).toThrow(TypeError);
 	});
 

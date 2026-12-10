@@ -140,7 +140,8 @@ function timeLineFromXml(line: XmlReader): TimeLine {
 function quantityLineFromXml(line: XmlReader): QuantityLine {
 	const value = line.child('value1');
 
-	if (!/^\d+(\.\d+)?$/.test(value.text())) {
+	// A correction can be negative.
+	if (!/^-?\d+(\.\d+)?$/.test(value.text())) {
 		throw value.invalid('a quantity');
 	}
 

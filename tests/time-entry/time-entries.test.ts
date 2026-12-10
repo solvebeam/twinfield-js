@@ -168,6 +168,21 @@ describe('timeEntries.save', () => {
 		expect(entry.user).toEqual({ code: 'JDOE', name: null, shortName: null });
 	});
 
+	it('reads a negative quantity, as twinfield-php does', async () => {
+		const { timeEntries } = client(
+			xmlResponse(
+				save.replace(
+					'value1 internal="15.00" external="30.00"&gt;1.5&lt;',
+					'value1 internal="15.00" external="30.00"&gt;-1.5&lt;',
+				),
+			),
+		);
+
+		const entry = await timeEntries.save(MONDAY);
+
+		expect(entry.quantityLines[0]?.quantity).toBe('-1.5');
+	});
+
 	it('saves an entry without project', async () => {
 		const { timeEntries, requests } = client(xmlResponse(saveIndirect));
 

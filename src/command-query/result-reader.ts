@@ -2,6 +2,7 @@ import { isValidDateTime } from '../dates.js';
 import { UnexpectedResponseError } from '../errors.js';
 import { childElements, localName, parseXmlDocument, textContent, type XmlNode } from '../process-xml/xml-node.js';
 import type { SoapPayload } from '../soap/soap-client.js';
+import { toAmount } from '../values.js';
 import { XSI_NAMESPACE } from './command-query.js';
 
 /** Namespace URIs by prefix, from the `xmlns:…` attributes in scope. */
@@ -233,7 +234,7 @@ export class ResultReader {
 		}
 
 		// Twinfield sometimes sends leading zeros, e.g. `-025.1800`.
-		return `${whole.replace(/^(-?)0+(?=\d)/, '$1')}.${fraction.slice(0, 2).padEnd(2, '0')}`;
+		return toAmount(`${whole}.${fraction.slice(0, 2).padEnd(2, '0')}`);
 	}
 
 	nullableAmount(name: string): string | null {
