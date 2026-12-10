@@ -1,5 +1,5 @@
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
-import { escapeXml } from '../soap/xml.js';
+import { escapeXml, isXmlCharacter } from '../soap/xml.js';
 
 /**
  * An element of an XML document, with its attributes and its children in document order. Text (also CDATA) is a
@@ -91,12 +91,19 @@ export function parseXmlDocument(xml: string): XmlNode {
 	}
 
 	// XML only knows five named entities; like libxml in twinfield-php, refuse others instead of decoding `&nbsp;`.
-	const entity = /&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[\da-fA-F]+);)[^;\s<]*;?/.exec(
-		xml.replaceAll(/<!\[CDATA\[[\s\S]*?\]\]>/g, ''),
-	);
+	const withoutCdata = xml.replaceAll(/<!\[CDATA\[[\s\S]*?\]\]>/g, '');
+	const entity = /&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[\da-fA-F]+);)[^;\s<]*;?/.exec(withoutCdata);
 
 	if (entity !== null) {
 		throw new SyntaxError(`entity ${entity[0]} is not defined in XML`);
+	}
+
+	for (const [reference, decimal, hex] of withoutCdata.matchAll(/&#(?:(\d+)|x([\da-fA-F]+));/g)) {
+		const codePoint = decimal === undefined ? Number.parseInt(hex ?? '', 16) : Number(decimal);
+
+		if (codePoint > 0x10ffff || !isXmlCharacter(String.fromCodePoint(codePoint))) {
+			throw new SyntaxError(`character reference ${reference} is not a character XML allows`);
+		}
 	}
 
 	const parsed: unknown = orderedParser.parse(xml);

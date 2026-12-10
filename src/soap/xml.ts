@@ -79,8 +79,33 @@ export function text(value: XmlValue | undefined): string {
 	return '';
 }
 
-/** Escapes text for use in element content and attribute values. */
-export function escapeXml(value: string): string {
+/** Characters that XML 1.0 does not allow, also escaped: control characters other than tab and newlines, lone surrogates. */
+const NOT_IN_XML = /[^\t\n\r\x20-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/u;
+
+/** Whether XML 1.0 allows this one character. @internal */
+export function isXmlCharacter(character: string): boolean {
+	return !NOT_IN_XML.test(character);
+}
+
+/**
+ * Escapes text for use in element content and attribute values.
+ *
+ * @param where Where the text goes, for the error, e.g. `<name>`.
+ * @throws TypeError When the text has a character that XML does not allow, e.g. U+0001 from a copied text: Twinfield
+ *   would refuse the whole request.
+ */
+export function escapeXml(value: string, where = 'Text'): string {
+	const invalid = NOT_IN_XML.exec(value);
+
+	if (invalid !== null) {
+		const codePoint = invalid[0].codePointAt(0) ?? 0;
+
+		throw new TypeError(
+			`${where} has a character that XML does not allow: U+${codePoint.toString(16).toUpperCase().padStart(4, '0')} ` +
+				`at position ${invalid.index} of ${JSON.stringify(value)}.`,
+		);
+	}
+
 	return value
 		.replaceAll('&', '&amp;')
 		.replaceAll('<', '&lt;')

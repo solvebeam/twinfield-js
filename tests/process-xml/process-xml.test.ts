@@ -169,6 +169,10 @@ describe('parseXmlDocument', () => {
 		);
 		expect(() => parseXmlDocument('<a>x&nbsp;y</a>')).toThrow('entity &nbsp; is not defined in XML');
 		expect(() => normalizeProcessXmlRequest('<a b="&eacute;"/>')).toThrow(TypeError);
+		expect(textContent(parseXmlDocument('<a>&#x1F600;&#9;</a>'))).toBe('😀\t');
+		expect(() => normalizeProcessXmlRequest('<a>&#1;</a>')).toThrow(
+			'character reference &#1; is not a character XML allows',
+		);
 	});
 });
 

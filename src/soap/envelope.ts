@@ -16,7 +16,7 @@ export type XmlContent = string | number | XmlFragment | null | undefined | read
  * elements can be written inline: `element('Search', element('options', options && …))`.
  */
 export function element(name: string, ...content: XmlContent[]): XmlFragment {
-	const inner = serialize(content);
+	const inner = serialize(content, name);
 
 	return { xml: inner === '' ? `<${name}/>` : `<${name}>${inner}</${name}>` };
 }
@@ -32,9 +32,9 @@ export function elementWithAttributes(
 ): XmlFragment {
 	const attributesXml = Object.entries(attributes)
 		.filter((entry): entry is [string, string] => entry[1] !== undefined && entry[1] !== null)
-		.map(([attribute, value]) => ` ${attribute}="${escapeXml(value)}"`)
+		.map(([attribute, value]) => ` ${attribute}="${escapeXml(value, `Attribute ${attribute} of <${name}>`)}"`)
 		.join('');
-	const inner = serialize(content);
+	const inner = serialize(content, name);
 
 	return { xml: inner === '' ? `<${name}${attributesXml}/>` : `<${name}${attributesXml}>${inner}</${name}>` };
 }
@@ -44,13 +44,13 @@ export function optionalElement(name: string, value: XmlContent): XmlFragment | 
 	return value === undefined || value === null ? undefined : element(name, value);
 }
 
-function serialize(content: XmlContent): string {
+function serialize(content: XmlContent, name: string): string {
 	if (content === null || content === undefined) {
 		return '';
 	}
 
 	if (typeof content === 'string') {
-		return escapeXml(content);
+		return escapeXml(content, `<${name}>`);
 	}
 
 	if (typeof content === 'number') {
@@ -58,7 +58,7 @@ function serialize(content: XmlContent): string {
 	}
 
 	if (isFragmentList(content)) {
-		return content.map(serialize).join('');
+		return content.map((item) => serialize(item, name)).join('');
 	}
 
 	return content.xml;

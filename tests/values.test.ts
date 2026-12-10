@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { toDateTime, toXmlDate } from '../src/dates.js';
-import { elementWithAttributes } from '../src/index.js';
+import { element, elementWithAttributes } from '../src/index.js';
 import { amountToCents, centsToAmount, checkCode, emptyToNull, isValidIban, toAmount } from '../src/values.js';
 
 describe('values', () => {
@@ -46,6 +46,15 @@ describe('values', () => {
 		expect(() => toDateTime('2026-11-01T24:00:00', 'Date')).toThrow(TypeError);
 		expect(toXmlDate('2026-11-09', 'Date')).toBe('20261109');
 		expect(() => toXmlDate('2026-02-30', 'Date')).toThrow('Date must be a date yyyy-mm-dd, "2026-02-30" given.');
+	});
+
+	it('refuses characters that XML does not allow, with where they are', () => {
+		expect(element('name', 'tab\tand\nnewline é 😀').xml).toBe('<name>tab\tand\nnewline é 😀</name>');
+		expect(() => element('name', 'Bad\u0001name')).toThrow(
+			'<name> has a character that XML does not allow: U+0001 at position 3 of "Bad\\u0001name".',
+		);
+		expect(() => element('name', 'lone \uD800')).toThrow('U+D800');
+		expect(() => elementWithAttributes('line', { id: '\uFFFF' })).toThrow('Attribute id of <line>');
 	});
 
 	it('builds elements with attributes', () => {

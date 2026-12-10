@@ -113,7 +113,7 @@ function fieldsXml(fields: CommandQueryFields): string {
 				);
 			}
 
-			return `<a:${name}>${escapeXml(String(value))}</a:${name}>`;
+			return `<a:${name}>${escapeXml(String(value), `<${name}>`)}</a:${name}>`;
 		})
 		.join('');
 }
