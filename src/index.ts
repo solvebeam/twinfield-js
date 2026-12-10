@@ -498,6 +498,13 @@ export {
 export { PeriodNotFoundError } from './period/period-not-found-error.js';
 export { PeriodResource } from './period/period-resource.js';
 export {
+	type AccountPostingRule,
+	type AccountPostingRuleLine,
+	AccountPostingRuleSearch,
+	type AccountPostingRuleType,
+} from './posting-rule/posting-rule.js';
+export { PostingRuleResource } from './posting-rule/posting-rule-resource.js';
+export {
 	ProcessXmlError,
 	type ProcessXmlMessage,
 	type ProcessXmlMessageType,

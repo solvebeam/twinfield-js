@@ -36,6 +36,7 @@ import { OfficeResource } from './office/office-resource.js';
 import { type CompanyReference, type Organisation, sameOrganisation } from './organisation.js';
 import { PayAndCollectResource } from './pay-and-collect/pay-and-collect-resource.js';
 import { PeriodResource } from './period/period-resource.js';
+import { PostingRuleResource } from './posting-rule/posting-rule-resource.js';
 import { ProcessXmlResult } from './process-xml/process-xml.js';
 import { processXmlString } from './process-xml/process-xml-string.js';
 import { ProjectResource } from './project/project-resource.js';
@@ -147,6 +148,8 @@ export class Twinfield {
 	readonly bankFeeds: BankFeedResource;
 	/** Ledger accounts of the REST API: general ledger accounts and other dimensions with their GUIDs. */
 	readonly ledgerAccounts: LedgerAccountResource;
+	/** Posting rules of the customers and suppliers on the REST API, changed since a moment. */
+	readonly postingRules: PostingRuleResource;
 	/** Bank books of the company: search, read, create and change. */
 	readonly bankBooks: BankBookResource;
 	/** Cash books of the company: search, read, create and change. */
@@ -226,6 +229,7 @@ export class Twinfield {
 		this.hierarchies = new HierarchyResource(this);
 		this.bankFeeds = new BankFeedResource(this);
 		this.ledgerAccounts = new LedgerAccountResource(this);
+		this.postingRules = new PostingRuleResource(this);
 		this.bankBooks = new BankBookResource(this);
 		this.cashBooks = new CashBookResource(this);
 		this.budgets = new BudgetResource(this);
