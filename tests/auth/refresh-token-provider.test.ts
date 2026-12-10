@@ -74,6 +74,23 @@ describe('RefreshTokenProvider', () => {
 		expect(second.requests).toHaveLength(0);
 	});
 
+	it('refreshes after invalidate(), also when the cache still has the refused token', async () => {
+		const cache = mapCache();
+		const first = provider([jsonResponse(token), jsonResponse(validation)], { cache });
+		const refused = await first.tokens.getSession();
+		const second = provider([jsonResponse({ ...token, access_token: 'access-token-2' }), jsonResponse(validation)], {
+			cache,
+			refreshToken: 'refresh-token-1',
+		});
+
+		expect(await second.tokens.getSession()).toEqual(refused);
+
+		second.tokens.invalidate(refused);
+
+		expect((await second.tokens.getSession()).accessToken).toBe('access-token-2');
+		expect(second.requests).toHaveLength(2);
+	});
+
 	it('refreshes a session that is about to expire', async () => {
 		const cache = mapCache();
 		const { tokens, requests } = provider([jsonResponse(token), jsonResponse(validation)], { cache });

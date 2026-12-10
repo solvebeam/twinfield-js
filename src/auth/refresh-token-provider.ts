@@ -41,6 +41,8 @@ export class RefreshTokenProvider implements AccessTokenProvider {
 	#refreshToken: string;
 	#session: Session | undefined;
 	#pending: Promise<Session> | undefined;
+	/** The access token Twinfield refused: not taken from the cache again. */
+	#rejected: string | undefined;
 
 	constructor(options: RefreshTokenProviderOptions) {
 		if (options.refreshToken === '') {
@@ -75,13 +77,22 @@ export class RefreshTokenProvider implements AccessTokenProvider {
 		return this.#pending;
 	}
 
+	/** Forgets the refused access token of `session`; the next `getSession()` refreshes, unless another process did. */
+	invalidate(session: Session): void {
+		this.#rejected = session.accessToken;
+
+		if (this.#session?.accessToken === session.accessToken) {
+			this.#session = undefined;
+		}
+	}
+
 	async #load(): Promise<Session> {
 		const usedRefreshToken = this.#refreshToken;
 
 		if (this.#cache) {
 			const cached = await this.#cache.get(await cacheKey(usedRefreshToken));
 
-			if (this.#isValid(cached)) {
+			if (this.#isValid(cached) && cached.accessToken !== this.#rejected) {
 				this.#session = cached;
 
 				return cached;

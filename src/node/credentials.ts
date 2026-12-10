@@ -90,6 +90,7 @@ export class ProfileTokenProvider implements AccessTokenProvider {
 	readonly #fetch: typeof fetch | undefined;
 	#current: Profile | undefined;
 	#pending: Promise<Session> | undefined;
+	#rejected: string | undefined;
 
 	constructor(store: CredentialStore, profile = 'default', fetch?: typeof globalThis.fetch) {
 		this.#store = store;
@@ -109,6 +110,15 @@ export class ProfileTokenProvider implements AccessTokenProvider {
 		return this.#pending;
 	}
 
+	/** Forgets the refused access token of `session`; the next `getSession()` refreshes it in the file. */
+	invalidate(session: Session): void {
+		this.#rejected = session.accessToken;
+
+		if (this.#current?.accessToken === session.accessToken) {
+			this.#current = undefined;
+		}
+	}
+
 	async #load(): Promise<Session> {
 		let profile = await this.#store.profile(this.#profile);
 
@@ -116,8 +126,8 @@ export class ProfileTokenProvider implements AccessTokenProvider {
 			throw CredentialsError.notLoggedIn(this.#profile);
 		}
 
-		if (!hasValidAccessToken(profile)) {
-			profile = await this.#store.refresh(this.#profile, this.#fetch);
+		if (!hasValidAccessToken(profile) || profile.accessToken === this.#rejected) {
+			profile = await this.#store.refresh(this.#profile, this.#fetch, this.#rejected);
 		}
 
 		this.#current = profile;

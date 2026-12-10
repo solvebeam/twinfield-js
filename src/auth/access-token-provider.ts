@@ -19,4 +19,10 @@ export interface Session {
  */
 export interface AccessTokenProvider {
 	getSession(signal?: AbortSignal): Promise<Session>;
+	/**
+	 * Twinfield refused the access token of `session` before it expired, e.g. because it was revoked: forget it, so
+	 * the next `getSession()` gets a new one. {@link Twinfield} then tries the request once more. Leave it out when
+	 * the provider cannot get another token.
+	 */
+	invalidate?(session: Session): void | Promise<void>;
 }

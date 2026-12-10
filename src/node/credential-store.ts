@@ -141,9 +141,10 @@ export class CredentialStore {
 
 	/**
 	 * Gets a new access token for a profile and stores it, with the new refresh token. When another process
-	 * refreshed the profile in the meantime, its access token is used.
+	 * refreshed the profile in the meantime, its access token is used, unless it is `rejectedAccessToken`: one that
+	 * Twinfield refused before it expired.
 	 */
-	async refresh(name: string, fetch?: typeof globalThis.fetch): Promise<Profile> {
+	async refresh(name: string, fetch?: typeof globalThis.fetch, rejectedAccessToken?: string): Promise<Profile> {
 		let profile: Profile | undefined;
 
 		await this.#update(async (data) => {
@@ -155,7 +156,8 @@ export class CredentialStore {
 
 			profile = profileFromJson(stored);
 
-			if (hasValidAccessToken(profile)) {
+			// Another process may have refreshed it in the meantime; not when Twinfield refused this access token.
+			if (hasValidAccessToken(profile) && profile.accessToken !== rejectedAccessToken) {
 				return;
 			}
 

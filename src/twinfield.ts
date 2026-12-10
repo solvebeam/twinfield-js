@@ -50,6 +50,8 @@ import { SalesArticleResource } from './sales-article/sales-article-resource.js'
 import { SalesInvoiceResource } from './sales-invoice/sales-invoice-resource.js';
 import { SalesTransactionResource } from './sales-transaction/sales-transaction-resource.js';
 import type { XmlFragment } from './soap/envelope.js';
+import { ErrorCode } from './soap/error-codes.js';
+import { AccessDeniedError, ClassicServiceFaultError } from './soap/errors.js';
 import type { RateLimit } from './soap/rate-limit.js';
 import { SoapClient, type SoapPayload } from './soap/soap-client.js';
 import { SpreadTransactionResource } from './spread-transaction/spread-transaction-resource.js';
@@ -79,6 +81,16 @@ interface SharedState {
 }
 
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Options of {@link Twinfield.rest}. */
+export interface RestRequestOptions {
+	readonly query?: Readonly<Record<string, RestQueryValue>> | undefined;
+	readonly body?: JsonBody | FormData | undefined;
+	readonly headers?: Readonly<Record<string, string>> | undefined;
+	readonly signal?: AbortSignal | undefined;
+	/** `manual` to get a redirect (3xx, or status 0 in a browser) instead of following it. */
+	readonly redirect?: RequestRedirect | undefined;
+}
 
 /**
  * The Twinfield client. Every call asks the token provider for a session, so a long-lived client keeps working
@@ -453,15 +465,15 @@ export class Twinfield {
 	 * the company of the client in the header. Low level: prefer the resources.
 	 */
 	async call(service: string, action: string, body: XmlFragment, signal?: AbortSignal): Promise<SoapPayload> {
-		const session = await this.#session(signal);
-
-		return this.#shared.soap.send({
-			url: `${session.clusterUrl.replace(/\/+$/, '')}/webservices/${service}.asmx`,
-			action,
-			body,
-			header: { accessToken: session.accessToken, companyCode: this.#companyCode },
-			signal,
-		});
+		return this.#authorized(signal, (session) =>
+			this.#shared.soap.send({
+				url: `${session.clusterUrl.replace(/\/+$/, '')}/webservices/${service}.asmx`,
+				action,
+				body,
+				header: { accessToken: session.accessToken, companyCode: this.#companyCode },
+				signal,
+			}),
+		);
 	}
 
 	/**
@@ -479,20 +491,14 @@ export class Twinfield {
 	 * @throws NotFoundError, ValidationError, VersionConflictError, RestError, AccessDeniedError,
 	 *   RateLimitExceededError
 	 */
-	async rest(
-		method: string,
-		path: string,
-		options: {
-			readonly query?: Readonly<Record<string, RestQueryValue>> | undefined;
-			readonly body?: JsonBody | FormData | undefined;
-			readonly headers?: Readonly<Record<string, string>> | undefined;
-			readonly signal?: AbortSignal | undefined;
-			/** `manual` to get a redirect (3xx, or status 0 in a browser) instead of following it. */
-			readonly redirect?: RequestRedirect | undefined;
-		} = {},
-	): Promise<RestResponse> {
+	async rest(method: string, path: string, options: RestRequestOptions = {}): Promise<RestResponse> {
 		const { signal } = options;
-		const session = await this.#session(signal);
+
+		return this.#authorized(signal, (session) => this.#restWith(session, method, path, options));
+	}
+
+	async #restWith(session: Session, method: string, path: string, options: RestRequestOptions): Promise<RestResponse> {
+		const { signal } = options;
 		let resolved = path.replaceAll('{organisationId}', session.organisation.id);
 
 		if (resolved.includes('{companyId}')) {
@@ -533,18 +539,45 @@ export class Twinfield {
 			throw new CompanyError("Command & Query web services need a company: use company('1000') first.");
 		}
 
-		const session = await this.#session(signal);
-		const envelope = buildCommandQueryEnvelope(service, kind, message, {
-			accessToken: session.accessToken,
-			companyCode,
-		});
+		return this.#authorized(signal, (session) =>
+			this.#shared.soap.exchange({
+				url: `${session.clusterUrl.replace(/\/+$/, '')}/webservices/${service}.svc`,
+				action: commandQueryAction(service, kind),
+				envelope: buildCommandQueryEnvelope(service, kind, message, {
+					accessToken: session.accessToken,
+					companyCode,
+				}),
+				signal,
+			}),
+		);
+	}
 
-		return this.#shared.soap.exchange({
-			url: `${session.clusterUrl.replace(/\/+$/, '')}/webservices/${service}.svc`,
-			action: commandQueryAction(service, kind),
-			envelope,
-			signal,
-		});
+	/**
+	 * Sends a request with the session. When Twinfield refuses the access token before it expired (HTTP 401 or fault
+	 * 354, e.g. a revoked token), the provider forgets it and the request is sent once more with a new one: a refused
+	 * token means Twinfield did nothing, so this is safe for changes too.
+	 */
+	async #authorized<T>(signal: AbortSignal | undefined, send: (session: Session) => Promise<T>): Promise<T> {
+		const session = await this.#session(signal);
+
+		try {
+			return await send(session);
+		} catch (error) {
+			const tokens = this.#shared.tokens;
+
+			if (!isRefusedToken(error) || tokens.invalidate === undefined) {
+				throw error;
+			}
+
+			await tokens.invalidate(session);
+			const fresh = await this.#session(signal);
+
+			if (fresh.accessToken === session.accessToken) {
+				throw error;
+			}
+
+			return send(fresh);
+		}
 	}
 
 	/** The session, after checking that the company of the client belongs to its organisation. */
@@ -620,4 +653,12 @@ async function untilAborted<T>(promise: Promise<T>, signal: AbortSignal | undefi
 			signal.removeEventListener('abort', onAbort);
 		}
 	}
+}
+
+/** Twinfield refused the access token itself, not the request: HTTP 401, or fault 354 `TokenInvalid`. */
+function isRefusedToken(error: unknown): boolean {
+	return (
+		(error instanceof AccessDeniedError && error.status === 401) ||
+		(error instanceof ClassicServiceFaultError && error.errorCode === ErrorCode.TokenInvalid)
+	);
 }

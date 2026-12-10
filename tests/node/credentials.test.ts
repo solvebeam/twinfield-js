@@ -105,6 +105,19 @@ describe('defaultCredentials', () => {
 		expect((await stat(store.path)).mode & 0o777).toBe(0o600);
 	});
 
+	it('refreshes a valid access token in the file after invalidate()', async () => {
+		await writeCredentials({ profiles: { default: phpProfile() } });
+		const { fetch, requests } = mockFetch(jsonResponse(token), jsonResponse(validation));
+		const tokens = await defaultCredentials({ store, env: {}, fetch });
+		const refused = await tokens.getSession();
+
+		await tokens.invalidate?.(refused);
+
+		expect((await tokens.getSession()).accessToken).toBe('access-token-1');
+		expect(requests).toHaveLength(2);
+		expect((await readCredentials()).profiles?.default?.access_token).toBe('access-token-1');
+	});
+
 	it('uses TWINFIELD_PROFILE', async () => {
 		await writeCredentials({ profiles: { acme: phpProfile({ organisation_code: 'ACME' }) } });
 

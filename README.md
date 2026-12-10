@@ -225,12 +225,17 @@ Cache keys are `twinfield.access_token.<SHA-256 of the refresh token>`.
 
 ### Your own token source
 
-`AccessTokenProvider` is a one-method interface. Implement it to get tokens from anywhere else.
+`AccessTokenProvider` is a small interface: `getSession()`, and optionally `invalidate()`. Implement it to get tokens from anywhere else.
 `StaticAccessTokenProvider` wraps a fixed token, which is useful for scripts and tests:
 
 ```ts
 const tokens = StaticAccessTokenProvider.fromValidation(accessToken, await oauth.validateAccessToken(accessToken));
 ```
+
+When Twinfield refuses an access token before it expires, e.g. because it was revoked (HTTP 401 or fault 354
+`TokenInvalid`), the client calls the optional `invalidate(session)` of the provider and sends the request once more
+with the next session. `RefreshTokenProvider` and the Node.js `ProfileTokenProvider` then refresh, also when a cache
+or the credentials file still holds the refused token. Without `invalidate()` the error is thrown as it is.
 
 ## Periods
 
