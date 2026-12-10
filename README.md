@@ -9,7 +9,7 @@ are parsed with [fast-xml-parser](https://github.com/NaturalIntelligence/fast-xm
 dependency.
 
 > **Status: early.** This version covers authentication, offices, periods, bank and cash books, budget totals,
-> budget lines (REST), electronic bank statements, transactions, browse data, pay and collect, matching, VAT codes, VAT returns, articles, deleted transactions, blocked values, the REST API, the company context, the Finder, the XML web services (ProcessXml) and the
+> budget lines (REST), electronic bank statements, transactions, browse data, pay and collect, matching, VAT codes, VAT returns, articles, sales invoices, deleted transactions, blocked values, the REST API, the company context, the Finder, the XML web services (ProcessXml) and the
 > Command & Query web services. See [PORTING.md](PORTING.md) for what is ported and what is still to come.
 
 ## Install
@@ -671,6 +671,42 @@ await articles.delete('BIKE'); // 'deleted', or 'hidden' when an invoice uses it
 
 `update()` keeps the sub-articles you leave out; one with the code of a deleted sub-article recovers it. Set the
 price excluding or including VAT: Twinfield calculates the other.
+
+## Sales invoices
+
+[Sales invoices](https://developers.twinfield.com/documentation/api/transaction-data/sales-invoices/) of the classic invoicing
+module. A concept invoice can be changed; a final invoice is booked as a sales transaction and can no longer be
+changed.
+
+```ts
+const invoices = twinfield.company('1000').salesInvoices;
+
+for await (const type of invoices.invoiceTypes()) console.log(type.code, type.name);
+
+const concept = await invoices.create({
+	invoiceType: 'FACTUUR',
+	customer: '1000',
+	paymentMethod: 'bank',
+	lines: [
+		{ article: 'BIKE', subArticle: 'BIKE.L', quantity: 2 },
+		{ article: '0', description: 'Delivery', unitPriceExcl: '25.00', vatCode: 'VH', dim1: '8020' },
+	],
+});
+console.log(concept.invoiceNumber, concept.totals.valueInc);
+
+const calculation = await invoices.calculate({
+	invoiceType: 'FACTUUR',
+	customer: '1000',
+	lines: [{ article: 'BIKE' }],
+});
+await invoices.update('FACTUUR', concept.invoiceNumber, { footerText: 'Thank you!' });
+
+const invoice = await invoices.finalize('FACTUUR', concept.invoiceNumber);
+const transaction = await invoices.salesTransaction(invoice); // the booked VRK transaction
+```
+
+`update()` keeps the lines you leave out of the changes; `lines` replaces them all. A line without `id` gets the
+next free line number. Article `0` (or `-`) is a one-off line with its own description and revenue account.
 
 ## Deleted transactions and blocked values
 

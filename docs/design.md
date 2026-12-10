@@ -648,3 +648,35 @@ const subArticles = await articles.subArticles('BIKE'); // Finder SAR
 - **`delete()` and `activate()` read first**: an `<article>` request creates an article that does not exist.
 - **The ledger account and cost center are `NamedReference`s** instead of PHP's code and name fields.
 - **`articleVat()` is on `CodeNameSearch`**, the Finder helper that waited for `ArticleVat`.
+
+# API design: phase 20 (sales invoices)
+
+## API
+
+```ts
+const invoices = twinfield.company('1000').salesInvoices;
+
+const concept = await invoices.create({ invoiceType: 'FACTUUR', customer: '1000', lines: [{ article: 'BIKE' }] });
+const calculation = await invoices.calculate({
+	invoiceType: 'FACTUUR',
+	customer: '1000',
+	lines: [{ article: 'BIKE' }],
+});
+await invoices.update('FACTUUR', concept.invoiceNumber, { footerText: 'Thank you!' });
+const invoice = await invoices.finalize('FACTUUR', concept.invoiceNumber);
+const transaction = await invoices.salesTransaction(invoice);
+for await (const type of invoices.invoiceTypes()) console.log(type.code);
+```
+
+## Decisions
+
+- **Plain inputs**: `SalesInvoiceInput` and `SalesInvoiceLineInput` are objects instead of PHP's immutable builders;
+  the checks are the same (at least one line, a description only for the one-off article, lengths, one price, a
+  performance date only for services).
+- **`update(type, number, changes)` reads once**: PHP reads the invoice for `edit()` and again in `save()`; here the
+  read invoice is merged with the changes and saved. `lines` replaces all lines.
+- **`PaymentMethod` has readable values**: the wire values `cashondelivery` and `da` are `cashOnDelivery` and
+  `documentsAgainstAcceptance`.
+- **Misuse throws `TypeError`** instead of PHP's `LogicException`: changing or finalizing a final invoice, creating
+  an input with a number, and asking the sales transaction of a concept invoice.
+- **`totals.vat` is computed** as `valueInc - valueExcl`, as PHP's `vat()` does.

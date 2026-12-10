@@ -297,7 +297,8 @@ export function requiredDimension(parent: XmlReader, name: string): DimensionRef
 	return dimension;
 }
 
-function performanceFromXml(line: XmlReader): Performance | null {
+/** @internal */
+export function performanceFromXml(line: XmlReader): Performance | null {
 	if (optionalChild(line, 'performancetype') === null) {
 		return null;
 	}
