@@ -24,7 +24,7 @@ import { DeletedTransactionResource } from './deleted-transaction/deleted-transa
 import { DimensionGroupResource } from './dimension-group/dimension-group-resource.js';
 import { DimensionTypeResource } from './dimension-type/dimension-type-resource.js';
 import { ElectronicBankStatementResource } from './electronic-bank-statement/electronic-bank-statement-resource.js';
-import { TwinfieldError } from './errors.js';
+import { UntrustedClusterUrlError } from './errors.js';
 import { FinderQuery } from './finder/finder.js';
 import type { FinderType } from './finder/finder-type.js';
 import { FixedAssetResource } from './fixed-asset/fixed-asset-resource.js';
@@ -616,7 +616,7 @@ export class Twinfield {
 		return session;
 	}
 
-	/** @throws TwinfieldError When the access token must not be sent to the cluster URL. */
+	/** @throws UntrustedClusterUrlError When the access token must not be sent to the cluster URL. */
 	#trustedClusterUrl(clusterUrl: string): string {
 		const normalized = clusterUrl.replace(/\/+$/, '');
 		const { isTrustedClusterUrl, trustedClusterUrls } = this.#shared;
@@ -626,10 +626,7 @@ export class Twinfield {
 		}
 
 		if (!URL.canParse(normalized) || !isTrustedClusterUrl(new URL(normalized))) {
-			throw new TwinfieldError(
-				`The access token is not sent to cluster URL "${clusterUrl}": not https on twinfield.com. ` +
-					'Pass isTrustedClusterUrl to new Twinfield() to allow it.',
-			);
+			throw new UntrustedClusterUrlError(clusterUrl);
 		}
 
 		trustedClusterUrls.add(normalized);

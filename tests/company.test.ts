@@ -173,7 +173,7 @@ describe('cluster URL', () => {
 			const { fetch, requests } = mockFetch();
 			const twinfield = new Twinfield({ tokens: tokens(clusterUrl), fetch });
 
-			await expect(twinfield.offices.list()).rejects.toThrow(`The access token is not sent to cluster URL`);
+			await expect(twinfield.offices.list()).rejects.toMatchObject({ name: 'UntrustedClusterUrlError', clusterUrl });
 			expect(requests).toHaveLength(0);
 		}
 	});

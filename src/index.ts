@@ -309,7 +309,7 @@ export {
 	type ElectronicBankStatementImportOptions,
 	ElectronicBankStatementResource,
 } from './electronic-bank-statement/electronic-bank-statement-resource.js';
-export { TwinfieldError, UnexpectedResponseError } from './errors.js';
+export { TwinfieldError, UnexpectedResponseError, UntrustedClusterUrlError } from './errors.js';
 export { CodeNameSearch, type CodeNameSearchResult, type RowMapper } from './finder/code-name-search.js';
 export { type CodeNameSummary, codeNameSummaryMapper } from './finder/code-name-summary.js';
 export { FinderQuery, type FinderResult } from './finder/finder.js';
