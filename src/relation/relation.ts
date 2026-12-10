@@ -1,3 +1,4 @@
+import { toMoment } from '../dates.js';
 import {
 	clearable,
 	type DimensionBase,
@@ -404,17 +405,13 @@ export function dimensionChangeFromJson(json: JsonReader, company: CompanyRefere
 /**
  * The search for the changes since a moment, e.g. `'2026-03-01T00:00:00Z'` or a `Date`.
  *
- * @throws TypeError For a moment without time zone.
+ * @throws TypeError For an invalid `Date`, or a moment without time zone.
  * @internal
  */
 export function dimensionChangeSearch(twinfield: Twinfield, path: string, since: string | Date): DimensionChangeSearch {
-	const moment = since instanceof Date ? since.toISOString() : since;
-
-	if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/.test(moment)) {
-		throw new TypeError(`Changes since must be a Date or yyyy-mm-ddThh:mm:ss with Z or an offset, "${moment}" given.`);
-	}
-
-	return new DimensionChangeSearch(twinfield, path, dimensionChangeFromJson, { modifiedSince: moment });
+	return new DimensionChangeSearch(twinfield, path, dimensionChangeFromJson, {
+		modifiedSince: toMoment(since, 'Changes since'),
+	});
 }
 
 /** @internal */

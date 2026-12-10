@@ -1,3 +1,4 @@
+import { toMoment } from '../dates.js';
 import { toGuid } from '../guid.js';
 import type { CompanyReference } from '../organisation.js';
 import type { JsonReader } from '../rest/json-reader.js';
@@ -35,8 +36,8 @@ export class SpreadingTemplateSearch extends RestSearch<SpreadingTemplate> {
 		return this.with('searchPattern', pattern);
 	}
 
-	modifiedSince(since: string): this {
-		return this.with('modifiedSince', since);
+	modifiedSince(since: Date | string): this {
+		return this.with('modifiedSince', toMoment(since, 'Modified since'));
 	}
 
 	/** Also read the weights of the periods. */

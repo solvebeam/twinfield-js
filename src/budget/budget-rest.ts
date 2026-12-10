@@ -1,3 +1,4 @@
+import { toMoment } from '../dates.js';
 import { toGuid } from '../guid.js';
 import type { CompanyReference } from '../organisation.js';
 import { type Period, type PeriodInput, periodOf, toPeriod } from '../period/period.js';
@@ -172,9 +173,9 @@ export class BudgetSearch extends RestSearch<Budget> {
 		return this.with('searchPattern', pattern);
 	}
 
-	/** `yyyy-mm-ddThh:mm:ssZ` or with an offset. */
-	modifiedSince(since: string): this {
-		return this.with('modifiedSince', since);
+	/** A `Date`, or `yyyy-mm-ddThh:mm:ss` with `Z` or an offset. @throws TypeError For anything else. */
+	modifiedSince(since: Date | string): this {
+		return this.with('modifiedSince', toMoment(since, 'Modified since'));
 	}
 
 	/** Sort by a field, e.g. `code` or `name`. */
@@ -189,8 +190,8 @@ export class AnnualBudgetSearch extends RestSearch<AnnualBudget> {
 		return this.with('searchPattern', pattern);
 	}
 
-	modifiedSince(since: string): this {
-		return this.with('modifiedSince', since);
+	modifiedSince(since: Date | string): this {
+		return this.with('modifiedSince', toMoment(since, 'Modified since'));
 	}
 
 	orderBy(field: string, ascending = true): this {
@@ -220,8 +221,8 @@ export class BudgetLineSearch extends RestSearch<BudgetLine> {
 		return this.with('projectId', toGuid(id, 'Project ID'));
 	}
 
-	modifiedSince(since: string): this {
-		return this.with('modifiedSince', since);
+	modifiedSince(since: Date | string): this {
+		return this.with('modifiedSince', toMoment(since, 'Modified since'));
 	}
 
 	orderBy(field: string, ascending = true): this {

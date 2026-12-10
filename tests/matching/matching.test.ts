@@ -272,6 +272,7 @@ describe('matching.auditTrail', () => {
 		await expect(matching.auditTrail(new Date(), 201)).rejects.toThrow(RangeError);
 		await expect(matching.auditTrail(new Date(), 0)).rejects.toThrow(RangeError);
 		await expect(matching.auditTrail('2026-08-01T00:00:00')).rejects.toThrow('with Z or an offset');
+		await expect(matching.auditTrail(new Date(Number.NaN))).rejects.toThrow('Since is not a valid moment.');
 		expect(requests).toEqual([]);
 	});
 

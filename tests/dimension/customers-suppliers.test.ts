@@ -333,6 +333,7 @@ describe('customers', () => {
 		});
 		expect(page.total).toBe(306);
 		expect(() => customers.changes('2026-03-01')).toThrow(TypeError);
+		expect(() => customers.changes(new Date(Number.NaN))).toThrow('Changes since is not a valid moment.');
 	});
 });
 

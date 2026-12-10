@@ -58,6 +58,20 @@ describe('budgets on the REST API', () => {
 		expect(requests[1]?.url).toBe(`${BASE}/budgets/${BUDGET_ID}`);
 	});
 
+	it('checks the moment of modifiedSince', async () => {
+		const { budgets, requests } = client(json(list));
+
+		await budgets
+			.list()
+			.modifiedSince(new Date(Date.UTC(2026, 0, 1)))
+			.get();
+
+		expect(requests[0]?.url).toContain('modifiedSince=2026-01-01T00%3A00%3A00.000Z');
+		expect(() => budgets.list().modifiedSince('2026-01-01')).toThrow(TypeError);
+		expect(() => budgets.annual().modifiedSince('yesterday')).toThrow(TypeError);
+		expect(() => budgets.lines(BUDGET_ID, 2026).modifiedSince(new Date(Number.NaN))).toThrow(TypeError);
+	});
+
 	it('creates, updates and deletes a budget', async () => {
 		const { budgets, requests } = client(
 			empty(201, { Location: `${BASE}/budgets/${BUDGET_ID.toUpperCase()}` }),

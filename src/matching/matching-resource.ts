@@ -1,5 +1,6 @@
 import { ResultReader } from '../command-query/result-reader.js';
 import { CompanyError } from '../company-error.js';
+import { toMoment } from '../dates.js';
 import type { DimensionTypeCode } from '../dimension-type/dimension-type.js';
 import { UnexpectedResponseError } from '../errors.js';
 import { localName } from '../process-xml/xml-node.js';
@@ -17,7 +18,6 @@ import {
 
 const AUDIT_TRAIL = '/organisations/{organisationId}/companies/{companyId}/bookkeeping/audittrails/matching';
 const MAX_LIMIT = 200;
-const MOMENT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/;
 
 /**
  * Match existing transaction lines with each other (afletteren), e.g. a sales invoice and its payment, and undo a
@@ -138,11 +138,7 @@ export class MatchingResource {
 			throw new RangeError(`Limit must be 1 to ${MAX_LIMIT}, ${limit} given.`);
 		}
 
-		const moment = since instanceof Date ? since.toISOString() : since;
-
-		if (!MOMENT.test(moment)) {
-			throw new TypeError(`Since must be a Date or yyyy-mm-ddThh:mm:ss with Z or an offset, "${moment}" given.`);
-		}
+		const moment = toMoment(since, 'Since');
 
 		const json = (await this.#twinfield.rest('GET', AUDIT_TRAIL, { query: { since: moment, limit }, signal })).json();
 		const company = await this.#twinfield.companyReference(signal);

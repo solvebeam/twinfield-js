@@ -1,4 +1,5 @@
 import type { ArticleVat } from '../article/article.js';
+import { toDateTime } from '../dates.js';
 import { UnexpectedResponseError } from '../errors.js';
 import type { CompanyReference, Organisation } from '../organisation.js';
 import type { RateType } from '../rate/rate.js';
@@ -142,18 +143,10 @@ export class CodeNameSearch<T> implements AsyncIterable<T> {
 	 * Only items changed on or after this moment, in the local time of Twinfield like the dates the SDK reads:
 	 * `modifiedSince('2026-01-01')` or `modifiedSince('2026-01-01T09:30:00')`.
 	 *
-	 * @throws TypeError For another format.
+	 * @throws TypeError For another format, or a date that does not exist.
 	 */
 	modifiedSince(since: string): CodeNameSearch<T> {
-		const match = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}):(\d{2}))?$/.exec(since);
-
-		if (match === null) {
-			throw new TypeError(`Modified since must be yyyy-mm-dd or yyyy-mm-ddThh:mm:ss, "${since}" given.`);
-		}
-
-		const [, year, month, day, hour = '00', minute = '00', second = '00'] = match;
-
-		return this.option('modifiedsince', `${year}${month}${day}${hour}${minute}${second}`);
+		return this.option('modifiedsince', toDateTime(since, 'Modified since').replaceAll(/[-T:]/g, ''));
 	}
 
 	/** Only dimensions in this dimension group; wildcards are allowed. Dimension searches only. */

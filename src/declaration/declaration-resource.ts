@@ -1,5 +1,6 @@
 import { ResultReader } from '../command-query/result-reader.js';
 import { CompanyError } from '../company-error.js';
+import { toMoment } from '../dates.js';
 import { UnexpectedResponseError } from '../errors.js';
 import { element, type XmlContent } from '../soap/envelope.js';
 import type { Twinfield } from '../twinfield.js';
@@ -26,7 +27,8 @@ export interface DeclarationListOptions {
 	readonly modifiedSince?: Date | string | undefined;
 }
 
-const MOMENT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
+/** `xs:dateTime` needs the seconds, which `toMoment()` leaves optional. */
+const WITH_SECONDS = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/;
 
 /**
  * VAT, ICT and tax group returns (`declarations.asmx`): list them, download them as XBRL or XML, get the payment
@@ -204,9 +206,9 @@ export class DeclarationResource {
 			throw new RangeError(`Year ${year} is not a valid year.`);
 		}
 
-		const moment = modifiedSince instanceof Date ? modifiedSince.toISOString() : modifiedSince;
+		const moment = modifiedSince === undefined ? undefined : toMoment(modifiedSince, 'Modified since');
 
-		if (moment !== undefined && !MOMENT.test(moment)) {
+		if (moment !== undefined && !WITH_SECONDS.test(moment)) {
 			throw new TypeError(
 				`Modified since must be a Date or yyyy-mm-ddThh:mm:ss with Z or an offset, "${moment}" given.`,
 			);

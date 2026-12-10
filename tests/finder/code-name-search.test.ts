@@ -163,6 +163,7 @@ describe('CodeNameSearch options', () => {
 			'<string>modifiedsince</string><string>20260131000000</string>',
 		);
 		expect(() => search.modifiedSince('31-01-2026')).toThrow(TypeError);
+		expect(() => search.modifiedSince('2026-02-31')).toThrow(TypeError);
 		expect(() => search.financialLevel(7)).toThrow(RangeError);
 		expect(() => search.company('')).toThrow('Company code must not be empty.');
 		expect(() => search.option('office', '1000').company('1001')).toThrow(/company and office cannot be used/);
