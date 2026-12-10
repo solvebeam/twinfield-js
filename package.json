@@ -12,7 +12,7 @@
 		"deno",
 		"bun"
 	],
-	"homepage": "https://github.com/solvebeam/twinfield-js#readme",
+	"homepage": "https://js.twinfield.solvebeam.com",
 	"bugs": "https://github.com/solvebeam/twinfield-js/issues",
 	"repository": {
 		"type": "git",

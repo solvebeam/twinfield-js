@@ -1,0 +1,94 @@
+---
+title: JavaScript Twinfield SDK
+description: Modern JavaScript SDK for the Twinfield API, built on web standards.
+template: splash
+editUrl: false
+lastUpdated: false
+# Without this, the title would be "JavaScript Twinfield SDK | JavaScript Twinfield SDK".
+head:
+  - tag: title
+    content: 'JavaScript Twinfield SDK: modern TypeScript SDK for the Twinfield API'
+hero:
+  tagline: A modern TypeScript SDK for the Twinfield accounting API. Only fetch and Web Crypto, so the same code runs on Cloudflare Workers, Node.js, Bun and Deno.
+  image:
+    file: ../../assets/brand/twinfield/twinfield-icon.svg
+    alt: Twinfield
+  actions:
+    - text: Get started
+      link: /getting-started/installation/
+      icon: right-arrow
+    - text: Browse examples
+      link: /examples/
+      variant: secondary
+    - text: GitHub
+      link: https://github.com/solvebeam/twinfield-js
+      icon: github
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import Brands from '../../components/Brands.astro';
+
+## Quick start
+
+```sh
+npm install @solvebeam/twinfield
+npx twf login
+```
+
+```ts
+import { Twinfield } from '@solvebeam/twinfield';
+import { defaultCredentials } from '@solvebeam/twinfield/node';
+
+const twinfield = new Twinfield({ tokens: await defaultCredentials() });
+
+for (const office of await twinfield.offices.list()) {
+	console.log(office.code, office.name);
+}
+
+const company = twinfield.company('1000');
+
+for await (const { code, name } of company.customers.search('*Example*').inName()) {
+	console.log(code, name);
+}
+```
+
+## Why this SDK
+
+<CardGrid>
+	<Card title="Runs everywhere" icon="rocket">
+		Built on web standards: `fetch`, `URL`, `TextEncoder` and Web Crypto. No SOAP library, one small runtime
+		dependency, and no `nodejs_compat` on Cloudflare Workers.
+	</Card>
+	<Card title="OAuth 2.0 built in" icon="padlock">
+		Log in with your own Twinfield client or through Twinfield Connect. Access tokens are refreshed and cached
+		for you, and the cluster URL of the organisation is found automatically.
+	</Card>
+	<Card title="Async iterators" icon="magnifier">
+		Search with `for await`: the next page of the Finder or the REST API is fetched only when your loop needs
+		it.
+	</Card>
+	<Card title="Strictly typed" icon="approve-check">
+		TypeScript types for every request and response. Unexpected responses throw with the path of the element,
+		instead of quietly turning into empty values. Amounts are strings, so no precision is lost.
+	</Card>
+</CardGrid>
+
+## Next steps
+
+<CardGrid>
+	<LinkCard title="Installation" description="Install from npm and check the supported runtimes." href="/getting-started/installation/" />
+	<LinkCard title="Log in (OAuth 2.0)" description="Log in from your own application and store the refresh token." href="/guides/oauth2/" />
+	<LinkCard title="Transactions" description="Create sales, purchase, journal, bank and cash transactions." href="/guides/transactions/" />
+	<LinkCard title="Coming from PHP" description="Every class of the PHP SDK and its JavaScript counterpart." href="/reference/porting/" />
+	<LinkCard title="Twinfield API documentation" description="The official documentation of the Twinfield web services, on developers.twinfield.com." href="https://developers.twinfield.com/documentation" />
+</CardGrid>
+
+## About
+
+This SDK is made and maintained by [SolveBeam](https://www.solvebeam.com/). It is the JavaScript counterpart of the
+[PHP Twinfield SDK](https://php.twinfield.solvebeam.com/), with the same coverage and the same wire format.
+[Twinfield](https://www.twinfield.com/) is the online accounting software of Wolters Kluwer. The official API
+documentation is on [developers.twinfield.com](https://developers.twinfield.com/documentation).
+
+<Brands />

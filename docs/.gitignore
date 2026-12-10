@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.astro/
+
+# Generated from ../examples by scripts/sync-examples.mjs
+src/content/docs/examples/
+
+# Generated from ../images by scripts/sync-images.mjs
+src/assets/brand/
+public/favicon.svg
+
+# Generated from ../PORTING.md by scripts/sync-examples.mjs
+src/content/docs/reference/porting.md

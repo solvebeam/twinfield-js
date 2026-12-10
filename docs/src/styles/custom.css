@@ -1,0 +1,51 @@
+/* Twinfield blue (#007bc1). Dark theme (default) */
+:root {
+	--sl-color-accent-low: #0a2940;
+	--sl-color-accent: #3ea6e3;
+	--sl-color-accent-high: #c7e6f8;
+	--sl-hue-accent: 202;
+	--sl-font: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--sl-font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+	--sl-content-width: 48rem;
+}
+
+/* Light theme */
+:root[data-theme='light'] {
+	--sl-color-accent-low: #d3eaf8;
+	--sl-color-accent: #007bc1;
+	--sl-color-accent-high: #003557;
+}
+
+/* Gradient title and soft glow on the home page */
+[data-has-hero] .hero h1 {
+	background: linear-gradient(120deg, #007bc1, #409bd2 55%, #fab816);
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+	letter-spacing: -0.03em;
+}
+
+[data-has-hero] .page {
+	background:
+		radial-gradient(60rem 30rem at 85% -10%, rgb(0 123 193 / 0.2), transparent 70%),
+		radial-gradient(40rem 25rem at 0% 10%, rgb(250 184 22 / 0.1), transparent 70%);
+}
+
+[data-has-hero] .hero > img {
+	filter: drop-shadow(0 1.5rem 3rem rgb(0 123 193 / 0.45));
+}
+
+/* Cards with a subtle lift */
+.card {
+	border-radius: 0.8rem;
+	transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.card:hover {
+	transform: translateY(-2px);
+	border-color: var(--sl-color-accent);
+}
+
+[data-has-hero] .hero > img {
+	width: min(16rem, 60vw);
+}

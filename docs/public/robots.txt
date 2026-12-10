@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://js.twinfield.solvebeam.com/sitemap-index.xml

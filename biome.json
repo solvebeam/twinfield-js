@@ -7,7 +7,7 @@
 	},
 	"files": {
 		"ignoreUnknown": true,
-		"includes": ["**", "!tests/fixtures", "!**/package-lock.json"]
+		"includes": ["**", "!tests/fixtures", "!**/package-lock.json", "!docs", "!images"]
 	},
 	"formatter": {
 		"enabled": true,
