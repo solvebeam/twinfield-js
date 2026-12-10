@@ -12,6 +12,8 @@ export interface FinderResult {
 	/** Column names, in the user's language: read values by position, not by name. */
 	columns: string[];
 	rows: string[][];
+	/** Messages of type `Warning` or `Informational`; empty when there are none. Errors throw a {@link FinderError}. */
+	messages: FinderMessage[];
 }
 
 interface FinderQueryState {
@@ -164,13 +166,14 @@ export class FinderQuery {
 			throw new UnexpectedResponseError(`Expected <SearchResponse>, got <${payload.name}>.`);
 		}
 
-		const errors = finderMessages(payload.value).filter((message) => message.type === 'Error');
+		const messages = finderMessages(payload.value);
+		const errors = messages.filter((message) => message.type === 'Error');
 
 		if (errors.length > 0) {
 			throw new FinderError(this.#state.type, errors);
 		}
 
-		return finderResult(payload.value);
+		return finderResult(payload.value, messages);
 	}
 
 	/** All rows from the offset on, page by page. */
@@ -209,7 +212,7 @@ export class FinderQuery {
 	}
 }
 
-function finderResult(response: XmlValue): FinderResult {
+function finderResult(response: XmlValue, messages: FinderMessage[]): FinderResult {
 	const data = child(response, 'data');
 
 	if (data === undefined) {
@@ -229,6 +232,7 @@ function finderResult(response: XmlValue): FinderResult {
 		rows: children(child(data, 'Items'), 'ArrayOfString').map((row) =>
 			children(row, 'string').map((value) => text(value)),
 		),
+		messages,
 	};
 }
 
