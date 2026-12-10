@@ -141,6 +141,15 @@ describe('salesInvoices', () => {
 		expect((await client(xmlResponse(readConcept)).invoices.find('FACTUUR', 12))?.invoiceNumber).toBe(12);
 	});
 
+	it('refuses an invoice number that is not a whole number of 1 or more', async () => {
+		const { invoices, requests } = client();
+
+		await expect(invoices.get('FACTUUR', 0)).rejects.toThrow('Sales invoice number must be 1 or more, 0 given.');
+		await expect(invoices.find('FACTUUR', 1.5)).rejects.toThrow(RangeError);
+		await expect(invoices.finalize('FACTUUR', Number.NaN)).rejects.toThrow(RangeError);
+		expect(requests).toHaveLength(0);
+	});
+
 	it('passes on other refusals from get and find', async () => {
 		await expect(client(xmlResponse(saveError)).invoices.get('FACTUUR', 12)).rejects.toBeInstanceOf(ProcessXmlError);
 		await expect(client(xmlResponse(saveError)).invoices.find('FACTUUR', 12)).rejects.toBeInstanceOf(ProcessXmlError);

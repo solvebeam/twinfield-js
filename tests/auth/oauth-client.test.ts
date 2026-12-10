@@ -52,6 +52,17 @@ describe('OAuthClient', () => {
 		expect(url.searchParams.get('code_challenge')).toBe(await codeChallenge(request.codeVerifier ?? ''));
 	});
 
+	it('uses the default lifetime for an empty, zero or negative expires_in', async () => {
+		for (const expiresIn of ['', 0, -5]) {
+			const { fetch } = mockFetch(jsonResponse({ ...token, expires_in: expiresIn }));
+			const before = Date.now();
+
+			const tokens = await OAuthClient.connect({ ...options, fetch }).exchangeCode('code-1', { codeVerifier: 'v' });
+
+			expect(tokens.expiresAt).toBeGreaterThanOrEqual(before + 3_600_000);
+		}
+	});
+
 	it('computes the RFC 7636 S256 code challenge', async () => {
 		expect(await codeChallenge('dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk')).toBe(
 			'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM',

@@ -53,8 +53,15 @@ export class SalesInvoiceResource {
 		this.#twinfield = twinfield;
 	}
 
-	/** @throws SalesInvoiceNotFoundError When there is no such invoice, or no such invoice type. */
+	/**
+	 * @throws RangeError When the invoice number is not a whole number of 1 or more.
+	 * @throws SalesInvoiceNotFoundError When there is no such invoice, or no such invoice type.
+	 */
 	async get(invoiceType: string, invoiceNumber: number, signal?: AbortSignal): Promise<SalesInvoice> {
+		if (!Number.isSafeInteger(invoiceNumber) || invoiceNumber < 1) {
+			throw new RangeError(`Sales invoice number must be 1 or more, ${invoiceNumber} given.`);
+		}
+
 		const request = element(
 			'read',
 			element('type', 'salesinvoice'),

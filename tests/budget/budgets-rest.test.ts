@@ -99,6 +99,19 @@ describe('budgets on the REST API', () => {
 		await expect(client(empty(201)).budgets.create({ code: '1', name: 'X' })).rejects.toThrow(
 			'Twinfield created the budget (HTTP 201) without its GUID in Location: "".',
 		);
+		await expect(
+			client(empty(201, { Location: `${BASE}/budgets/${'-'.repeat(36)}` })).budgets.create({ code: '1', name: 'X' }),
+		).rejects.toThrow('without its GUID in Location');
+	});
+
+	it('reads a file name leniently, and never a path', async () => {
+		const file = (disposition: string) =>
+			client(new Response('', { headers: { 'Content-Disposition': disposition } })).budgets.importTemplate();
+
+		expect((await file('attachment; filename="100%.csv"')).fileName).toBe('100%.csv');
+		expect((await file("attachment; filename=plain.csv; filename*=UTF-8''%C3%A9t%C3%A9.csv")).fileName).toBe('été.csv');
+		expect((await file('attachment; filename="../../etc/passwd"')).fileName).toBe('passwd');
+		expect((await file('attachment; filename=".."')).fileName).toBe('Budgets.csv');
 	});
 
 	it('lists annual budgets and periods', async () => {

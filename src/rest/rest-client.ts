@@ -1,4 +1,5 @@
 import { UnexpectedResponseError } from '../errors.js';
+import { isGuid } from '../guid.js';
 import { AccessDeniedError, RateLimitExceededError } from '../soap/errors.js';
 import { intHeader, isRateLimitKnown, type RateLimit, rateLimitFromHeaders } from '../soap/rate-limit.js';
 import { JsonReader } from './json-reader.js';
@@ -146,13 +147,13 @@ export class RestClient {
 /** The GUID at the end of the `Location` of a created resource, in lower case. */
 export function idFromLocation(response: RestResponse, what: string): string {
 	const location = response.headers.get('Location') ?? '';
-	const match = /\/([0-9a-fA-F-]{36})\/?(?:\?.*)?$/.exec(location);
+	const id = /\/([^/?]+)\/?(?:\?.*)?$/.exec(location)?.[1];
 
-	if (match?.[1] === undefined) {
+	if (id === undefined || !isGuid(id)) {
 		throw new UnexpectedResponseError(
 			`Twinfield created the ${what} (HTTP ${response.status}) without its GUID in Location: "${location}".`,
 		);
 	}
 
-	return match[1].toLowerCase();
+	return id.toLowerCase();
 }

@@ -34,7 +34,8 @@ export function tokenSetFromResponse(body: unknown, now: number = Date.now()): T
 	return {
 		accessToken: data.access_token,
 		tokenType: typeof data.token_type === 'string' ? data.token_type : 'Bearer',
-		expiresAt: now + (Number.isFinite(expiresIn) ? expiresIn : DEFAULT_EXPIRES_IN) * 1000,
+		// An empty, negative or zero `expires_in` would make every call refresh the token again.
+		expiresAt: now + (Number.isFinite(expiresIn) && expiresIn > 0 ? expiresIn : DEFAULT_EXPIRES_IN) * 1000,
 		refreshToken: typeof data.refresh_token === 'string' && data.refresh_token !== '' ? data.refresh_token : undefined,
 		idToken: typeof data.id_token === 'string' ? data.id_token : undefined,
 	};
