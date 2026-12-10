@@ -23,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The client only sends the access token to a cluster URL with `https` on `twinfield.com` or a subdomain of it, and throws an `UntrustedClusterUrlError` for another one, e.g. from a tampered token cache. Pass `isTrustedClusterUrl` to allow a proxy.
 - Requests refuse text with a character that XML does not allow, such as U+0001 from a copied text, with a `TypeError` that names the element or attribute. Twinfield refused the whole (bulk) request.
 - `rateLimitRetryFetch()` adds up to 10% jitter to its wait, so clients that hit the rate limit at the same time do not retry at the same time.
-- Invalid whole numbers throw a `RangeError` that names the value, e.g. `Limit must be a whole number of 1 or more, 0 given.` Three checks threw a `TypeError`: the budget year and period, and the child validation level of a general ledger account.
+- Invalid whole numbers throw a `RangeError` that names the value, e.g. `Limit must be a whole number of 1 or more, 0 given.` Some checks threw a `TypeError`, e.g. for the budget year, the ID of an address or bank account, discount and due days, the number of periods of a fixed asset, and the offset and limit of a REST search.
 - The resources of a client are made on first use: `company()` made 44 of them, and a SOAP and REST client, for every new client.
 - The type definitions no longer need the `DOM` library of TypeScript; the web APIs the SDK uses are in `WebWorker` too.
 
