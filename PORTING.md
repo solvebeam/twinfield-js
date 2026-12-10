@@ -262,9 +262,6 @@ Node.js processes from each other, but not from a PHP process that refreshes the
 twinfield-connect hands out a new refresh token on every refresh, but the old one keeps working, so the worst case
 is one lost write of an access token.
 
-The not-yet-ported commands of the PHP CLI are `process-xml` and `deleted-transaction list`.
-
 ## Still to port
 
-Nothing of the SDK: every resource and helper of twinfield-php has a counterpart. Only the CLI commands above are
-left.
+Nothing: every resource and helper of twinfield-php has a counterpart. The PHP CLI is not part of this repository.
