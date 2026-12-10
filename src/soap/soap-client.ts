@@ -24,6 +24,8 @@ export interface SoapExchange {
 export interface SoapPayload {
 	name: string;
 	value: XmlValue;
+	/** The whole response as received, e.g. to read it in order and with attributes with `ResultReader.fromSoapPayload()`. */
+	xml: string;
 }
 
 export interface SoapClientOptions {
@@ -113,7 +115,7 @@ export class SoapClient {
 
 		for (const [name, value] of Object.entries(soapBody)) {
 			if (name !== '#text') {
-				return { payload: { name, value: Array.isArray(value) ? (value[0] ?? '') : value }, xml: body };
+				return { payload: { name, value: Array.isArray(value) ? (value[0] ?? '') : value, xml: body }, xml: body };
 			}
 		}
 

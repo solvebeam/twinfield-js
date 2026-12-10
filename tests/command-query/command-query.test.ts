@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { CommandQueryFaultError, CompanyError, Nil, Twinfield, UnexpectedResponseError } from '../../src/index.js';
+import {
+	CommandQueryFaultError,
+	CompanyError,
+	Nil,
+	ResultReader,
+	Twinfield,
+	UnexpectedResponseError,
+} from '../../src/index.js';
 import periodFault from '../fixtures/soap/period-fault-year-not-found.xml?raw';
 import periodProcess from '../fixtures/soap/period-process.xml?raw';
 import periodYears from '../fixtures/soap/period-years.xml?raw';
@@ -162,5 +169,32 @@ describe('ResultReader', () => {
 		expect(() => result.dateTime('BadDate')).toThrow('R/BadDate is not a date and time');
 		expect(() => result.enum('E', ['Hidden'] as const)).toThrow('R/E is not one of Hidden: "Active".');
 		expect(() => result.list('M', 'Item')).toThrow('R/M contains <Other>, expected <Item>.');
+	});
+});
+
+describe('ResultReader.fromSoapPayload', () => {
+	const envelope = (body: string): string =>
+		'<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" ' +
+		`xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><soap:Body>${body}</soap:Body></soap:Envelope>`;
+
+	it('reads the payload in order and with nil', () => {
+		const xml = envelope(
+			'<GetRunsResponse xmlns="http://www.twinfield.com/"><a>1</a><b xsi:nil="true"/></GetRunsResponse>',
+		);
+		const reader = ResultReader.fromSoapPayload({ name: 'GetRunsResponse', value: '', xml });
+
+		expect(reader.path).toBe('GetRunsResponse');
+		expect(reader.int('a')).toBe(1);
+		expect(reader.nullableChild('b')).toBeNull();
+		expect(reader.isNil()).toBe(false);
+	});
+
+	it('throws when the payload is not there', () => {
+		expect(() => ResultReader.fromSoapPayload({ name: 'X', value: '', xml: 'not xml' })).toThrow(
+			new UnexpectedResponseError('The SOAP response is not valid XML.'),
+		);
+		expect(() => ResultReader.fromSoapPayload({ name: 'X', value: '', xml: envelope('<Y/>') })).toThrow(
+			new UnexpectedResponseError('The SOAP response has no <X>.'),
+		);
 	});
 });

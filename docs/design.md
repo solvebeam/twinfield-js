@@ -517,3 +517,32 @@ const fields = await company.browseDefinitions.fields();
   `sameTransactionLine()` for PHP's methods.
 - **The definition files are test fixtures**: each one is read with `browseDefinitions.get()`, so a change by
   Twinfield shows up in the tests. They are not shipped; the README points to twinfield-php for them.
+
+# API design: phase 15 (pay and collect)
+
+## API
+
+```ts
+const payAndCollect = twinfield.company('1000').payAndCollect;
+
+const { run } = await payAndCollect.create({ payType: 'SEPANLCT', payDate: '2026-11-12', period: '2026/11' });
+let version = await payAndCollect.modify(run, { summaries: [{ id: 1, details: [{ id: 2, value: '50.00' }] }] });
+version = await payAndCollect.authorise(run, version);
+const runs = await payAndCollect.list(); // PayRunOverview[]
+```
+
+## Decisions
+
+- **Plain objects instead of PHP's builders**: `PayRunInput` and `PayRunModification` are objects, as all other
+  inputs. A modification names the summaries and details it changes; the SDK still sends every summary and detail of
+  the run, with the current values for the rest, and checks the same rules as PHP.
+- **A step takes the run and an optional version**: a `PayRun`, a `PayRunOverview`, or `{ payType, id }` with
+  `{ touched, modified }` kept from an earlier step. Without a version the run must carry one.
+- **`modified` is one string**, exactly as Twinfield sent it: PHP keeps a `DateTimeImmutable` and the original
+  string, but only the string goes back.
+- **Files are `Uint8Array`**: a payment file is usually SEPA XML, but bytes are what the service returns.
+- **`SoapPayload` carries the response XML**, and `ResultReader.fromSoapPayload()` reads it in order and with
+  `xsi:nil`: Pay & Collect is the first classic web service whose responses need that.
+- **Misuse throws before sending**: an unknown summary or detail, a zero value or one over the original, and a
+  negative discount throw a `RangeError`; empty codes and invalid dates a `TypeError`.
+

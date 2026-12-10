@@ -9,7 +9,7 @@ are parsed with [fast-xml-parser](https://github.com/NaturalIntelligence/fast-xm
 dependency.
 
 > **Status: early.** This version covers authentication, offices, periods, bank and cash books, budget totals,
-> budget lines (REST), electronic bank statements, transactions, browse data, deleted transactions, blocked values, the REST API, the company context, the Finder, the XML web services (ProcessXml) and the
+> budget lines (REST), electronic bank statements, transactions, browse data, pay and collect, deleted transactions, blocked values, the REST API, the company context, the Finder, the XML web services (ProcessXml) and the
 > Command & Query web services. See [PORTING.md](PORTING.md) for what is ported and what is still to come.
 
 ## Install
@@ -512,6 +512,33 @@ a column only selects. For the transactions changed since the last download, use
 `browseDefinitions.fields()` the data type of every field and, for fields with a fixed list, the values. The
 definitions of all browse codes are also in
 [twinfield-php](https://github.com/solvebeam/twinfield-php/tree/main/browse-definitions).
+
+## Pay and collect
+
+[Pay & Collect](https://developers.twinfield.com/documentation/api/miscellaneous/pay-and-collect/) creates payment
+runs (paying suppliers) and direct debit runs (collecting from customers) from the open invoices, and their SEPA
+files:
+
+```ts
+const payAndCollect = twinfield.company('1000').payAndCollect;
+
+const { run, messages } = await payAndCollect.create({
+	payType: 'SEPANLCT',
+	payDate: '2026-11-12',
+	period: '2026/11',
+	method: 'SummariseAndDeduct',
+	maxDueDate: '2026-11-30',
+});
+let version = await payAndCollect.modify(run, { summaries: [{ id: 3, included: false }] });
+version = await payAndCollect.authorise(run, version);
+version = await payAndCollect.post(run, version); // can't be undone
+const files = await payAndCollect.createFiles(run, version); // files.files: a Uint8Array per file, e.g. SEPA XML
+await payAndCollect.finish(run, files.version);
+```
+
+Every step that changes a run needs its version (`touched` and `modified`) and returns the new one, with its
+warnings; without a version, the version the run was read with is used. Twinfield refuses a step on a run that
+someone else changed in between: error messages throw a `PayAndCollectError`.
 
 ## Deleted transactions and blocked values
 

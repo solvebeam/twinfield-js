@@ -62,7 +62,8 @@ describe('SoapClient', () => {
 
 		const payload = await new SoapClient({ fetch }).send(call);
 
-		expect(payload).toEqual({ name: 'SearchResponse', value: { data: { TotalRows: '0' } } });
+		expect(payload).toMatchObject({ name: 'SearchResponse', value: { data: { TotalRows: '0' } } });
+		expect(payload.xml).toContain('<SearchResponse xmlns="http://www.twinfield.com/">');
 		expect(requests[0]?.method).toBe('POST');
 		expect(requests[0]?.url).toBe(call.url);
 		expect(requests[0]?.headers.get('SOAPAction')).toBe('http://www.twinfield.com/Search');

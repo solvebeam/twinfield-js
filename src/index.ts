@@ -352,6 +352,33 @@ export { OfficeResource } from './office/office-resource.js';
 export { type OfficeSummary, officeReference, officeSummaryFromFinderRow } from './office/office-summary.js';
 export { type CompanyReference, type Organisation, sameOrganisation } from './organisation.js';
 export {
+	type CreatedPayRun,
+	PayAndCollectError,
+	type PayAndCollectMessage,
+	type PayAndCollectMessageType,
+	type PayRun,
+	type PayRunBank,
+	type PayRunDetail,
+	type PayRunDetailModification,
+	type PayRunFiles,
+	type PayRunInput,
+	type PayRunMethod,
+	type PayRunModification,
+	type PayRunOverview,
+	type PayRunPhase,
+	type PayRunStatus,
+	type PayRunSummary,
+	type PayRunSummaryModification,
+	type PayRunType,
+	type PayRunVersion,
+	payRunSummaryValue,
+} from './pay-and-collect/pay-and-collect.js';
+export {
+	PayAndCollectResource,
+	type PayRunKey,
+	type PayRunVersionInput,
+} from './pay-and-collect/pay-and-collect-resource.js';
+export {
 	formatPeriod,
 	isPeriodBefore,
 	type Period,

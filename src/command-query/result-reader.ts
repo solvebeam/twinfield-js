@@ -1,6 +1,7 @@
 import { isValidDateTime } from '../dates.js';
 import { UnexpectedResponseError } from '../errors.js';
 import { childElements, localName, parseXmlDocument, textContent, type XmlNode } from '../process-xml/xml-node.js';
+import type { SoapPayload } from '../soap/soap-client.js';
 import { XSI_NAMESPACE } from './command-query.js';
 
 /** Namespace URIs by prefix, from the `xmlns:…` attributes in scope. */
@@ -84,6 +85,38 @@ export class ResultReader {
 		}
 
 		return result;
+	}
+
+	/**
+	 * The payload of a SOAP response of a classic web service, e.g. `<GetRunsResponse>` from `twinfield.call()`, read
+	 * in document order and with `xsi:nil`.
+	 *
+	 * @throws UnexpectedResponseError When the response has no such payload.
+	 */
+	static fromSoapPayload(payload: SoapPayload): ResultReader {
+		let envelope: XmlNode;
+
+		try {
+			envelope = parseXmlDocument(payload.xml);
+		} catch (error) {
+			throw new UnexpectedResponseError('The SOAP response is not valid XML.', { cause: error });
+		}
+
+		const root = new ResultReader(envelope, localName(envelope), new Map());
+		const body = root.nullableChild('Body');
+		const element =
+			body === null ? undefined : childElements(body.node).find((child) => localName(child) === payload.name);
+
+		if (body === null || element === undefined) {
+			throw new UnexpectedResponseError(`The SOAP response has no <${payload.name}>.`);
+		}
+
+		return new ResultReader(element, payload.name, body.#scope);
+	}
+
+	/** Whether this element is nil (`xsi:nil="true"`). */
+	isNil(): boolean {
+		return this.#isNil();
 	}
 
 	/** A child element that must be there and not nil. */

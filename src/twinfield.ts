@@ -27,6 +27,7 @@ import { GeneralLedgerAccountResource } from './general-ledger-account/general-l
 import { JournalTransactionResource } from './journal-transaction/journal-transaction-resource.js';
 import { OfficeResource } from './office/office-resource.js';
 import { type CompanyReference, type Organisation, sameOrganisation } from './organisation.js';
+import { PayAndCollectResource } from './pay-and-collect/pay-and-collect-resource.js';
 import { PeriodResource } from './period/period-resource.js';
 import { ProcessXmlResult } from './process-xml/process-xml.js';
 import { processXmlString } from './process-xml/process-xml-string.js';
@@ -133,6 +134,8 @@ export class Twinfield {
 	readonly reversalTransactions: ReversalTransactionResource;
 	/** Spreads of sales and purchase transactions over periods: read, spread and undo. */
 	readonly spreadTransactions: SpreadTransactionResource;
+	/** Payment and direct debit runs: select open invoices, modify, authorise, post, and create the SEPA files. */
+	readonly payAndCollect: PayAndCollectResource;
 	/** Browse definitions (the fields of a browse code) and browse fields, to design a {@link browse} query. */
 	readonly browseDefinitions: BrowseDefinitionResource;
 	/** Transactions deleted in the company, to keep a copy in sync. */
@@ -185,6 +188,7 @@ export class Twinfield {
 		this.reversalTransactions = new ReversalTransactionResource(this);
 		this.spreadTransactions = new SpreadTransactionResource(this);
 		this.browseDefinitions = new BrowseDefinitionResource(this);
+		this.payAndCollect = new PayAndCollectResource(this);
 		this.deletedTransactions = new DeletedTransactionResource(this);
 		this.transactionBlockedValues = new TransactionBlockedValueResource(this);
 	}
