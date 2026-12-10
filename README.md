@@ -997,6 +997,22 @@ Every error extends `TwinfieldError`:
 
 `OAuthClient` and `Twinfield` take a `fetch` option, for logging, retries, proxies or tests.
 
+### Retrying on rate limits
+
+```ts
+import { rateLimitRetryFetch, Twinfield } from '@solvebeam/twinfield';
+
+const twinfield = new Twinfield({ tokens, fetch: rateLimitRetryFetch() });
+const patient = new Twinfield({ tokens, fetch: rateLimitRetryFetch(myFetch, { maxAttempts: 8, maxWaitSeconds: 600 }) });
+```
+
+`rateLimitRetryFetch()` wraps a `fetch` (default the global one). On HTTP 429 it waits and sends the request again,
+with the backoff Twinfield recommends: first `Retry-After` (1 second without it), then double on every next attempt.
+That is safe for every request, also one that creates something: Twinfield does not process a request it answers
+with 429. By default a request is sent at most 5 times and waits at most 120 seconds in total; after that the 429 is
+returned, so the SDK throws `RateLimitExceededError`. Other errors are never retried, and aborting the signal of a
+request stops the wait.
+
 ## Examples
 
 - [`examples/cloudflare-worker`](examples/cloudflare-worker): log in, store the refresh token in KV, and list

@@ -908,3 +908,25 @@ const maybe = await ledgerAccounts.find('71106920-53fc-46d6-9e7f-f6d388454455');
   the same values in both APIs. PHP has a separate `Subanalysis` enum.
 - **`find()`** is new, as for the sales articles: `undefined` on a `NotFoundError`.
 - **`toMoment()` is shared**: the moment check of the bank feeds moved to `dates.ts`, and `modifiedSince()` uses it.
+
+# API design: phase 29 (rate-limit retries)
+
+## API
+
+```ts
+const twinfield = new Twinfield({ tokens, fetch: rateLimitRetryFetch() });
+const patient = new Twinfield({ tokens, fetch: rateLimitRetryFetch(myFetch, { maxAttempts: 8, maxWaitSeconds: 600 }) });
+```
+
+## Decisions
+
+- **A `fetch` wrapper**: PHP wraps a PSR-18 client; the SDK takes a `fetch` option, so the port is a function that
+  takes a `fetch` and returns one. It composes with other wrappers, e.g. for logging, and works for `OAuthClient`
+  too.
+- **The same backoff and limits**: `Retry-After` (1 second without it) doubled on every next attempt, at most 5
+  attempts and 120 seconds of waiting by default; a wait that no longer fits is not started, and the last 429 is
+  returned so the SDK throws `RateLimitExceededError`.
+- **Abortable waits**: `sleep(seconds, signal)` is async; the default timer rejects with the reason of the signal of
+  the request, so aborting stops the wait as well as the request.
+- **Bodies**: a `Request` object is cloned for every attempt; a `ReadableStream` body is sent once, as PHP does with
+  a body that cannot be rewound. The SDK itself sends strings and `FormData`, which can be sent again.

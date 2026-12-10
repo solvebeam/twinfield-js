@@ -534,6 +534,7 @@ export {
 } from './rate/rate.js';
 export { RateAlreadyExistsError, RateNotFoundError } from './rate/rate-errors.js';
 export { RateResource } from './rate/rate-resource.js';
+export { type RateLimitRetryOptions, rateLimitRetryFetch } from './rate-limit-retry-fetch.js';
 export type { Address, AddressInput, AddressType } from './relation/address.js';
 export type { Bank, BankInput, PayAddress, WayOfPayment } from './relation/bank.js';
 export type { PostingRule, PostingRuleInput, PostingRuleLine, PostingRuleLineInput } from './relation/posting-rule.js';
