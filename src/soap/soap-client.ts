@@ -113,6 +113,13 @@ export class SoapClient {
 			throw faultToError(fault);
 		}
 
+		// An HTTP error without fault is no answer, even with a SOAP body.
+		if (!response.ok) {
+			throw new UnexpectedResponseError(
+				`Twinfield answered HTTP ${`${response.status} ${response.statusText}`.trim()} without SOAP fault.`,
+			);
+		}
+
 		for (const [name, value] of Object.entries(soapBody)) {
 			if (name !== '#text') {
 				return { payload: { name, value: Array.isArray(value) ? (value[0] ?? '') : value, xml: body }, xml: body };

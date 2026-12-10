@@ -180,6 +180,18 @@ describe('SoapClient', () => {
 		expect(error).toMatchObject({ concurrencyLimitExceeded: true, retryAfterSeconds: undefined });
 	});
 
+	it('throws an UnexpectedResponseError for an HTTP error with a SOAP body but without fault', async () => {
+		const error = await sendExpectingError(
+			xmlResponse(
+				'<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><SearchResponse/></soap:Body></soap:Envelope>',
+				{ status: 500, statusText: 'Internal Server Error' },
+			),
+		);
+
+		expect(error).toBeInstanceOf(UnexpectedResponseError);
+		expect((error as Error).message).toBe('Twinfield answered HTTP 500 Internal Server Error without SOAP fault.');
+	});
+
 	it('throws an UnexpectedResponseError for a non-XML response', async () => {
 		const error = await sendExpectingError(
 			new Response('<html><body>Oops</body>', { status: 500, statusText: 'Internal Server Error' }),
