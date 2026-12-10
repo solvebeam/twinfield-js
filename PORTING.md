@@ -1,6 +1,6 @@
 # From twinfield-php to JavaScript
 
-This SDK is a port of [solvebeam/twinfield-php](https://github.com/solvebeam/twinfield-php) and
+This SDK is the JavaScript counterpart of [solvebeam/twinfield-php](https://github.com/solvebeam/twinfield-php) and
 [solvebeam/twinfield-oauth2-php](https://github.com/solvebeam/twinfield-oauth2-php). It keeps the wire format,
 the names and the checks, but uses idiomatic JS:
 
