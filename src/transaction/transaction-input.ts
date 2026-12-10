@@ -169,8 +169,8 @@ export interface TransactionKind<TInput> {
 	defaultSide(input: TInput): DebitCreditSide | undefined;
 	/** Checks the input before the XML is built, with the signed sum of the lines (credit positive). */
 	validate(input: TInput, linesTotal: bigint, lineCount: number): void;
-	/** Header elements after the date and before the free text fields. */
-	header(input: TInput): XmlContent[];
+	/** Header elements after the date and before the free text fields, with the signed sum of the lines. */
+	header(input: TInput, linesTotal: bigint): XmlContent[];
 	/** The total line with ID 1, or `undefined` when the kind has none. */
 	totalLine(input: TInput, linesTotal: bigint): XmlFragment | undefined;
 }
@@ -466,7 +466,7 @@ export function transactionXml<TInput extends TransactionInputBase & { readonly 
 			{ raisewarning: input.ignoreDateWarning === true ? 'false' : undefined },
 			toXmlDate(input.date, 'Transaction date'),
 		),
-		...kind.header(input),
+		...kind.header(input, linesTotal),
 		optionalElement('freetext1', present(input.freeText1)),
 		optionalElement('freetext2', present(input.freeText2)),
 		optionalElement('freetext3', present(input.freeText3)),

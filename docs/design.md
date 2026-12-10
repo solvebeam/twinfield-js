@@ -444,4 +444,38 @@ const result = await sales.saveMany([input1, input2]); // result.saved, result.f
 - **No `VatCode` object for lines**: PHP calculates the VAT amount from a `VatCode` read model, which the SDK does not
   have yet; give `vatValue`.
 - **`DebitCreditSide`**, because `DebitCredit` is already the pair of accounts of an office.
-- **Cash, bank, reversal and spread transactions** (and the `TransactionReference` types) follow in phase 13.
+
+# API design: phase 13 (bank, cash, reversal and spread transactions)
+
+## API
+
+```ts
+const company = twinfield.company('1000');
+
+await company.cashTransactions.create({
+	dayBook: 'KAS',
+	account: '1000',
+	date: '2026-11-03',
+	lines: [{ debitCredit: 'credit', dim1: '8000', value: '41.32', vatCode: 'VH', vatValue: '8.68' }],
+});
+const reversal = await company.reversalTransactions.get('MEMO', 202600003); // { original, reversed, … }
+await company.spreadTransactions.postProvisional('INK', 202600001, {
+	intermediateAccount: '2500',
+	lines: [{ lineId: 2, startPeriod: '2026/01', endPeriod: '2026/06' }],
+});
+```
+
+## Decisions
+
+- **Bank and cash share one model**, `StatementTransaction`; `BankTransaction` and `CashTransaction` are aliases,
+  and their resources reuse `TransactionResource`. PHP's `receive()` and `pay()` are lines with `debitCredit`
+  `credit` and `debit`, which is required, as in a journal.
+- **`account` is the total line's `dim1`**; PHP's `forBankBook()` is `account: bankBook.generalLedgerAccount`.
+- **The closing balance is calculated** from `startValue` and the lines, as in PHP; without `startValue` both are
+  left out.
+- **One `postFinal()` and `postProvisional()` per spread**: settings with `lines` choose the `…bylines` action,
+  instead of PHP's four methods. The read settings have the same shape, so they can be sent again.
+- **A missing original throws `TransactionNotFoundError`** for reversals and spreads too: one error, on
+  `<original>`. PHP throws its generic ProcessXml exception there.
+- **`TransactionReference` is a plain object**; `sameTransaction()` is PHP's `equals()`.
+  `TransactionLineReference` waits for browse data.

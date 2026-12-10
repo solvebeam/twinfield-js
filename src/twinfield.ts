@@ -1,9 +1,11 @@
 import { ActivityResource } from './activity/activity-resource.js';
 import type { AccessTokenProvider, Session } from './auth/access-token-provider.js';
 import { BankBookResource } from './bank-book/bank-book-resource.js';
+import { BankTransactionResource } from './bank-transaction/bank-transaction-resource.js';
 import { BudgetResource } from './budget/budget-resource.js';
 import { SpreadingTemplateResource } from './budget/spreading-template.js';
 import { CashBookResource } from './cash-book/cash-book-resource.js';
+import { CashTransactionResource } from './cash-transaction/cash-transaction-resource.js';
 import { AssetMethodResource } from './classic-fixed-asset/asset-method-resource.js';
 import { ClassicFixedAssetResource } from './classic-fixed-asset/classic-fixed-asset-resource.js';
 import { buildCommandQueryEnvelope, type CommandQuery, commandQueryAction } from './command-query/command-query.js';
@@ -30,11 +32,13 @@ import { PurchaseTransactionResource } from './purchase-transaction/purchase-tra
 import { encodeJsonBody, type JsonBody } from './rest/json-body.js';
 import { RestClient, type RestResponse } from './rest/rest-client.js';
 import type { RestQueryValue } from './rest/rest-search.js';
+import { ReversalTransactionResource } from './reversal-transaction/reversal-transaction-resource.js';
 import { SalesTransactionResource } from './sales-transaction/sales-transaction-resource.js';
 import { element, type XmlFragment } from './soap/envelope.js';
 import type { RateLimit } from './soap/rate-limit.js';
 import { SoapClient, type SoapPayload } from './soap/soap-client.js';
 import { child, text } from './soap/xml.js';
+import { SpreadTransactionResource } from './spread-transaction/spread-transaction-resource.js';
 import { SupplierResource } from './supplier/supplier-resource.js';
 import { TransactionBlockedValueResource } from './transaction-blocked-value/transaction-blocked-value-resource.js';
 
@@ -119,6 +123,14 @@ export class Twinfield {
 	readonly salesTransactions: SalesTransactionResource;
 	/** Purchase transactions (invoices and credit notes): read, create, change, post, delete and open invoices. */
 	readonly purchaseTransactions: PurchaseTransactionResource;
+	/** Bank transactions (statements) of the company: read, create, change, post and delete. */
+	readonly bankTransactions: BankTransactionResource;
+	/** Cash transactions (statements) of the company: read, create, change, post and delete. */
+	readonly cashTransactions: CashTransactionResource;
+	/** Reversals of journal transactions: read, reverse and undo. */
+	readonly reversalTransactions: ReversalTransactionResource;
+	/** Spreads of sales and purchase transactions over periods: read, spread and undo. */
+	readonly spreadTransactions: SpreadTransactionResource;
 	/** Transactions deleted in the company, to keep a copy in sync. */
 	readonly deletedTransactions: DeletedTransactionResource;
 	/** Register and unregister blocked values of transaction lines. */
@@ -164,6 +176,10 @@ export class Twinfield {
 		this.journalTransactions = new JournalTransactionResource(this);
 		this.salesTransactions = new SalesTransactionResource(this);
 		this.purchaseTransactions = new PurchaseTransactionResource(this);
+		this.bankTransactions = new BankTransactionResource(this);
+		this.cashTransactions = new CashTransactionResource(this);
+		this.reversalTransactions = new ReversalTransactionResource(this);
+		this.spreadTransactions = new SpreadTransactionResource(this);
 		this.deletedTransactions = new DeletedTransactionResource(this);
 		this.transactionBlockedValues = new TransactionBlockedValueResource(this);
 	}

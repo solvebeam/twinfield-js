@@ -139,6 +139,19 @@ export interface InvoiceTotalLine extends LineBase {
 	readonly matches: readonly MatchSet[];
 }
 
+/**
+ * The total line (`type="total"`) of a bank or cash transaction: the bank or cash account, with the total of all
+ * other lines including VAT. Debit when money came in on balance, credit when it went out.
+ */
+export interface TotalLine extends LineBase {
+	/** `dim1`: the bank or cash account, e.g. `1010`. */
+	readonly dim1: DimensionReference;
+	readonly invoiceNumber: string | null;
+	readonly vatTotal: string | null;
+	readonly vatBaseTotal: string | null;
+	readonly vatRepTotal: string | null;
+}
+
 /** The header values every transaction has, as Twinfield returns them. */
 export interface TransactionBase {
 	/** The company (office) with its organisation. */
@@ -455,6 +468,23 @@ export function requireInvoiceTotal(transaction: XmlReader, lines: TransactionLi
 	}
 
 	return invoiceTotalLineFromXml(lines.total);
+}
+
+/** The total line of a bank or cash transaction. @internal */
+export function requireTotal(transaction: XmlReader, lines: TransactionLines): TotalLine {
+	if (lines.total === null) {
+		throw new UnexpectedResponseError(`${transaction.path}/lines has no total line.`);
+	}
+
+	const total = lines.total;
+
+	return {
+		...lineBase(total),
+		invoiceNumber: optionalString(total, 'invoicenumber'),
+		vatTotal: optionalAmount(total, 'vattotal'),
+		vatBaseTotal: optionalAmount(total, 'vatbasetotal'),
+		vatRepTotal: optionalAmount(total, 'vatreptotal'),
+	};
 }
 
 /** Checks that there is no total line, as for a journal transaction. @internal */

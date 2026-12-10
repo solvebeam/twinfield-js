@@ -48,6 +48,13 @@ export {
 export { BankBookAlreadyExistsError, BankBookNotFoundError } from './bank-book/bank-book-errors.js';
 export { BankBookResource } from './bank-book/bank-book-resource.js';
 export {
+	type BankTransaction,
+	type BankTransactionChanges,
+	type BankTransactionInput,
+	bankTransactionToInput,
+} from './bank-transaction/bank-transaction.js';
+export { BankTransactionResource } from './bank-transaction/bank-transaction-resource.js';
+export {
 	type BudgetAmounts,
 	BudgetServiceFaultCode,
 	type BudgetSummary,
@@ -91,6 +98,13 @@ export {
 } from './cash-book/cash-book.js';
 export { CashBookAlreadyExistsError, CashBookNotFoundError } from './cash-book/cash-book-errors.js';
 export { CashBookResource } from './cash-book/cash-book-resource.js';
+export {
+	type CashTransaction,
+	type CashTransactionChanges,
+	type CashTransactionInput,
+	cashTransactionToInput,
+} from './cash-transaction/cash-transaction.js';
+export { CashTransactionResource } from './cash-transaction/cash-transaction-resource.js';
 export type {
 	AssetMethod,
 	AssetMethodAccount,
@@ -378,6 +392,7 @@ export { RestResponse } from './rest/rest-client.js';
 export { NotFoundError, RestError, ValidationError, VersionConflictError } from './rest/rest-errors.js';
 export type { FileType, RestFile } from './rest/rest-file.js';
 export { type RestItemMapper, type RestPage, type RestQueryValue, RestSearch } from './rest/rest-search.js';
+export { type Reversal, ReversalTransactionResource } from './reversal-transaction/reversal-transaction-resource.js';
 export {
 	type SalesTransaction,
 	type SalesTransactionChanges,
@@ -397,6 +412,14 @@ export {
 export type { RateLimit } from './soap/rate-limit.js';
 export type { SoapPayload } from './soap/soap-client.js';
 export type { XmlElement, XmlValue } from './soap/xml.js';
+export {
+	type Spread,
+	type SpreadLine,
+	type SpreadLineInput,
+	type SpreadSettings,
+	type SpreadSettingsInput,
+	SpreadTransactionResource,
+} from './spread-transaction/spread-transaction-resource.js';
 export type {
 	Supplier,
 	SupplierChanges,
@@ -409,6 +432,11 @@ export { SupplierResource, type SupplierSummary } from './supplier/supplier-reso
 export type { InvoiceTransactionBase, InvoiceTransactionInputBase } from './transaction/invoice-transaction.js';
 export { type OpenInvoice, OpenInvoiceSearch } from './transaction/open-invoice.js';
 export type {
+	StatementLineInput,
+	StatementTransaction,
+	StatementTransactionInput,
+} from './transaction/statement-transaction.js';
+export type {
 	DebitCreditSide,
 	DetailLine,
 	InvoiceTotalLine,
@@ -417,6 +445,7 @@ export type {
 	MatchStatus,
 	Performance,
 	PerformanceType,
+	TotalLine,
 	TransactionBase,
 	TransactionStatus,
 	VatLine,
@@ -435,6 +464,7 @@ export type {
 	TransactionInputBase,
 	VatLineInput,
 } from './transaction/transaction-input.js';
+export { sameTransaction, type TransactionReference } from './transaction/transaction-reference.js';
 export { TransactionResource } from './transaction/transaction-resource.js';
 export {
 	TransactionBlockedValueResource,

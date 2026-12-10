@@ -456,6 +456,29 @@ purchase), and the other side with `creditNote: true`. New transactions are prov
 gives a result per transaction, `saved` or `failed`. A transaction that does not exist, or was deleted, throws
 `TransactionNotFoundError`.
 
+Bank and cash transactions are one statement each. A line is `credit` when money comes in and `debit` when it goes
+out; the SDK calculates the total line on the bank or cash account and, with `startValue`, the closing balance:
+
+```ts
+await company.bankTransactions.create({
+	dayBook: 'BNK',
+	account: '1010', // the generalLedgerAccount of the bank book
+	date: '2026-11-03',
+	statementNumber: 245,
+	startValue: '1000.00',
+	lines: [{ debitCredit: 'credit', dim1: '1300', dim2: '1000', value: '121.00', invoiceNumber: '2026-0042' }],
+});
+
+const reversed = await company.reversalTransactions.postFinal('MEMO', 202600003); // a TransactionReference
+const spread = await company.spreadTransactions.postFinal('INK', 202600001, {
+	intermediateAccount: '2500',
+	startPeriod: '2026/01',
+	endPeriod: '2026/12',
+});
+```
+
+Spread settings with `lines` (`[{ lineId: 2, startPeriod, endPeriod }]`) spread per detail line.
+
 ## Deleted transactions and blocked values
 
 ```ts
@@ -505,7 +528,7 @@ Every error extends `TwinfieldError`:
 | `DimensionTypeNotFoundError`       | The dimension type does not exist.                                                                                                             |
 | `DimensionGroupNotFoundError`      | The dimension group does not exist or is deleted.                                                                                              |
 | `DimensionGroupAlreadyExistsError` | `create()` of a dimension group with a code that is in use.                                                                                    |
-| `TransactionNotFoundError`         | The transaction does not exist, its day book does not exist, or it was deleted (`deleted`).                                                    |
+| `TransactionNotFoundError`         | The transaction does not exist, its day book does not exist, or it was deleted (`deleted`). Also for reversals and spreads.                    |
 | `RestError`                        | The REST API refused a request; `status` and `body` say why. Subclasses below.                                                                 |
 | `NotFoundError`                    | HTTP 404 from the REST API: the budget, line or template does not exist.                                                                       |
 | `ValidationError`                  | HTTP 400 or 422 from the REST API: invalid parameters or data.                                                                                 |
