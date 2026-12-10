@@ -1,9 +1,9 @@
-import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, stat, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { RefreshTokenProvider } from '../../src/index.js';
-import { CredentialStore, CredentialsError, defaultCredentials } from '../../src/node/index.js';
+import { CredentialStore, CredentialsError, defaultCredentials, type Profile } from '../../src/node/index.js';
 import validation from '../fixtures/oauth/access-token-validation.json';
 import token from '../fixtures/oauth/token.json';
 import { jsonResponse, mockFetch } from '../helpers.js';
@@ -197,5 +197,84 @@ describe('CredentialStore', () => {
 		await writeFile(store.path, '{');
 
 		await expect(store.profile('default')).rejects.toThrow('is not valid JSON');
+	});
+
+	it('reports a file that is no JSON object', async () => {
+		await writeFile(store.path, '[1]');
+
+		await expect(store.profiles()).rejects.toThrow('is not a JSON object');
+	});
+
+	it('reads an empty file, and the empty maps PHP writes as []', async () => {
+		await writeFile(store.path, ' \n');
+
+		expect(await store.profiles()).toEqual(new Map());
+
+		await writeCredentials({ profiles: [], connect_clients: [] });
+
+		expect(await store.profiles()).toEqual(new Map());
+		expect(await store.connectClient(CONNECT_URL)).toBeUndefined();
+	});
+
+	it('lists the profiles, skipping entries that are no object', async () => {
+		await writeCredentials({ profiles: { default: phpProfile(), acme: phpProfile({ user_code: 'ACME' }), broken: 1 } });
+
+		const profiles = await store.profiles();
+
+		expect([...profiles.keys()]).toEqual(['default', 'acme']);
+		expect(profiles.get('acme')?.userCode).toBe('ACME');
+	});
+
+	it('ignores a twinfield-connect client without secret or redirect URI', async () => {
+		await writeCredentials({ connect_clients: { [CONNECT_URL]: { client_id: 'id', client_secret: 'secret' } } });
+
+		expect(await store.connectClient(CONNECT_URL)).toBeUndefined();
+	});
+
+	it('saves a profile that only its owner can read, and keeps the rest of the file', async () => {
+		await writeCredentials({ profiles: { acme: phpProfile() }, other: true });
+
+		await store.saveProfile('default', (await store.profile('acme')) as Profile);
+
+		const data = await readCredentials();
+
+		expect(Object.keys(data.profiles ?? {})).toEqual(['acme', 'default']);
+		expect(data.other).toBe(true);
+
+		if (process.platform !== 'win32') {
+			expect((await stat(store.path)).mode & 0o777).toBe(0o600);
+		}
+	});
+
+	it('takes over a lock that a process left behind', async () => {
+		await writeCredentials({ profiles: { default: phpProfile() } });
+		await writeFile(`${store.path}.lock`, '');
+		const old = new Date(Date.now() - 60_000);
+		await utimes(`${store.path}.lock`, old, old);
+
+		expect(await store.removeProfile('default')).toBe(true);
+		await expect(stat(`${store.path}.lock`)).rejects.toThrow();
+	});
+
+	it('refuses to refresh a profile that does not exist', async () => {
+		await expect(store.refresh('default')).rejects.toThrow(CredentialsError);
+	});
+
+	it('does not refresh a valid access token that Twinfield did not refuse', async () => {
+		await writeCredentials({ profiles: { default: phpProfile() } });
+		const { fetch, requests } = mockFetch();
+
+		expect((await store.refresh('default', fetch)).accessToken).toBe('access-token-0');
+		expect(requests).toHaveLength(0);
+	});
+
+	it('reports another refresh failure without asking to log in again', async () => {
+		await writeCredentials({ profiles: { default: phpProfile({ expires: 1 }) } });
+		const { fetch } = mockFetch(new Response('<html>Forbidden</html>', { status: 403 }));
+
+		const error = await store.refresh('default', fetch).catch((error: unknown) => error);
+
+		expect(error).toBeInstanceOf(CredentialsError);
+		expect((error as Error).message).toMatch(/^Refreshing the Twinfield login failed/);
 	});
 });
