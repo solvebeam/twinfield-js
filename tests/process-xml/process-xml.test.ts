@@ -7,6 +7,8 @@ import {
 	UnexpectedResponseError,
 	type XmlReader,
 } from '../../src/index.js';
+import { normalizeProcessXmlRequest } from '../../src/process-xml/process-xml.js';
+import { parseXmlDocument, textContent } from '../../src/process-xml/xml-node.js';
 import listOffices from '../fixtures/soap/processxml-list-offices.xml?raw';
 import missingResult from '../fixtures/soap/processxml-missing-result.xml?raw';
 import noResultElement from '../fixtures/soap/processxml-no-result-element.xml?raw';
@@ -157,6 +159,16 @@ describe('processXml', () => {
 		const { twinfield } = client(processXmlResponse('<office result="1"><name>Caf&#233; &#x263A;</name></office>'));
 
 		expect((await twinfield.processXml('<read/>')).reader().string('name')).toBe('Café ☺');
+	});
+});
+
+describe('parseXmlDocument', () => {
+	it('decodes the XML entities and character references, and refuses HTML entities', () => {
+		expect(textContent(parseXmlDocument('<a>&amp;&lt;&gt;&quot;&apos;&#233;&#xE9;<![CDATA[&nbsp;]]></a>'))).toBe(
+			'&<>"\'éé&nbsp;',
+		);
+		expect(() => parseXmlDocument('<a>x&nbsp;y</a>')).toThrow('entity &nbsp; is not defined in XML');
+		expect(() => normalizeProcessXmlRequest('<a b="&eacute;"/>')).toThrow(TypeError);
 	});
 });
 

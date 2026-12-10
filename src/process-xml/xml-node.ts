@@ -38,12 +38,12 @@ export function childElements(node: XmlNode): XmlNode[] {
 	return node.children.filter(isXmlNode);
 }
 
-/** Serializes the element, without XML declaration. Text and attribute values are escaped. */
 /** Whether `node` is `ancestor` or one of its descendants. */
 export function containsNode(ancestor: XmlNode, node: XmlNode): boolean {
 	return ancestor === node || childElements(ancestor).some((child) => containsNode(child, node));
 }
 
+/** Serializes the element, without XML declaration. Text and attribute values are escaped. */
 export function serializeXml(node: XmlNode): string {
 	const attributes = Object.entries(node.attributes)
 		.map(([name, value]) => ` ${name}="${escapeXml(value)}"`)
@@ -66,7 +66,8 @@ const orderedParser = new XMLParser({
 	parseAttributeValue: false,
 	trimValues: false,
 	processEntities: true,
-	// Also decodes numeric character references such as `&#233;`.
+	// Also decodes numeric character references such as `&#233;`; `parseXmlDocument()` refuses the HTML entities
+	// this would decode too, such as `&nbsp;`.
 	htmlEntities: true,
 	commentPropName: '#comment',
 	cdataPropName: '#cdata',
@@ -87,6 +88,15 @@ export function parseXmlDocument(xml: string): XmlNode {
 
 	if (validation !== true) {
 		throw new SyntaxError(`${validation.err.msg} (line ${validation.err.line}, column ${validation.err.col})`);
+	}
+
+	// XML only knows five named entities; like libxml in twinfield-php, refuse others instead of decoding `&nbsp;`.
+	const entity = /&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[\da-fA-F]+);)[^;\s<]*;?/.exec(
+		xml.replaceAll(/<!\[CDATA\[[\s\S]*?\]\]>/g, ''),
+	);
+
+	if (entity !== null) {
+		throw new SyntaxError(`entity ${entity[0]} is not defined in XML`);
 	}
 
 	const parsed: unknown = orderedParser.parse(xml);
