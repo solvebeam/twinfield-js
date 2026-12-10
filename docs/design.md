@@ -598,3 +598,28 @@ const details = await vatCodes.searchDetails('V*').type('sales').get(); // REST
   replaces all of them, because Twinfield replaces them on save.
 - **The response has no office**: the company of a `VatCode` is the company of the request.
 - **`vatType()` is on `CodeNameSearch`**, the Finder helper that waited for `VatCodeType`.
+
+# API design: phase 18 (VAT returns)
+
+## API
+
+```ts
+const declarations = twinfield.company('1000').declarations;
+
+const returns = await declarations.list({ year: 2026, modifiedSince: '2026-10-01T00:00:00Z' });
+const xbrl = await declarations.vatReturnXbrl(returns[0].id);
+const reference = await declarations.vatReturnPaymentReference(returns[0].id); // string or null
+await declarations.setToRejected(2909, 'Wrong period');
+```
+
+## Decisions
+
+- **`list()` takes an options object** instead of PHP's named arguments; it picks one of the four
+  GetRangeOfSummaries operations, as PHP does.
+- **`modifiedSince` is a `Date` or an ISO string with `Z` or an offset**, like the matching audit trail; a time
+  without zone is refused, because Twinfield would read it as UTC.
+- **Downloads are standalone XML documents** with an XML declaration: the root of `<vatReturn>` with the namespaces
+  it uses from the SOAP envelope declared on it, as PHP's `importNode()` does. Nothing of the SOAP response is left.
+- **`DeclarationStatusStep` is a string union** (`created` … `authorized`) instead of PHP's int enum;
+  `DeclarationType` is an `as const` object with the wire codes, like `MatchCode`.
+- **Error messages throw a `DeclarationError`**, warnings and informational messages are ignored, as in PHP.

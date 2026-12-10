@@ -184,6 +184,18 @@ export type {
 } from './customer/customer.js';
 export { CustomerResource, type CustomerSummary } from './customer/customer-resource.js';
 export {
+	DeclarationError,
+	type DeclarationLoadMessage,
+	type DeclarationMessage,
+	type DeclarationMessageType,
+	type DeclarationStatus,
+	type DeclarationStatusMessage,
+	type DeclarationStatusStep,
+	type DeclarationSummary,
+	DeclarationType,
+} from './declaration/declaration.js';
+export { type DeclarationListOptions, DeclarationResource } from './declaration/declaration-resource.js';
+export {
 	type DeletedTransaction,
 	type DeletedTransactionFilter,
 	DeletedTransactionsServiceFaultCode,

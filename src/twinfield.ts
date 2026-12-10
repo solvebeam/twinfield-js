@@ -16,6 +16,7 @@ import { ResultReader } from './command-query/result-reader.js';
 import { CompanyError } from './company-error.js';
 import { CostCenterResource } from './cost-center/cost-center-resource.js';
 import { CustomerResource } from './customer/customer-resource.js';
+import { DeclarationResource } from './declaration/declaration-resource.js';
 import { DeletedTransactionResource } from './deleted-transaction/deleted-transaction-resource.js';
 import { DimensionGroupResource } from './dimension-group/dimension-group-resource.js';
 import { DimensionTypeResource } from './dimension-type/dimension-type-resource.js';
@@ -114,6 +115,8 @@ export class Twinfield {
 	readonly classicAssetMethods: AssetMethodResource;
 	/** VAT codes of the company: `company('1000').vatCodes.get('VH')`. */
 	readonly vatCodes: VatCodeResource;
+	/** VAT, ICT and tax group returns: list, download (XBRL, XML), payment reference and status. */
+	readonly declarations: DeclarationResource;
 	/** Bank books of the company: search, read, create and change. */
 	readonly bankBooks: BankBookResource;
 	/** Cash books of the company: search, read, create and change. */
@@ -182,6 +185,7 @@ export class Twinfield {
 		this.classicFixedAssets = new ClassicFixedAssetResource(this);
 		this.classicAssetMethods = new AssetMethodResource(this);
 		this.vatCodes = new VatCodeResource(this);
+		this.declarations = new DeclarationResource(this);
 		this.bankBooks = new BankBookResource(this);
 		this.cashBooks = new CashBookResource(this);
 		this.budgets = new BudgetResource(this);

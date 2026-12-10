@@ -9,7 +9,7 @@ are parsed with [fast-xml-parser](https://github.com/NaturalIntelligence/fast-xm
 dependency.
 
 > **Status: early.** This version covers authentication, offices, periods, bank and cash books, budget totals,
-> budget lines (REST), electronic bank statements, transactions, browse data, pay and collect, matching, VAT codes, deleted transactions, blocked values, the REST API, the company context, the Finder, the XML web services (ProcessXml) and the
+> budget lines (REST), electronic bank statements, transactions, browse data, pay and collect, matching, VAT codes, VAT returns, deleted transactions, blocked values, the REST API, the company context, the Finder, the XML web services (ProcessXml) and the
 > Command & Query web services. See [PORTING.md](PORTING.md) for what is ported and what is still to come.
 
 ## Install
@@ -608,6 +608,32 @@ const page = await vatCodes.searchDetails('V*').type('sales').orderByCode().get(
 Percentages are strings without trailing zeros (`'21'`, `'5.5'`); `applyPercentage()` calculates exactly, rounded
 half away from zero to cents. Twinfield replaces all percentages on save, so send them all: `vatCodeInput()` gives
 them for a VAT code you read.
+
+## VAT returns
+
+[Declarations](https://developers.twinfield.com/documentation/api/miscellaneous/declarations/): VAT, ICT and tax
+group returns. List them, download them as XBRL or XML, get the payment reference, and set their status:
+
+```ts
+import { DeclarationType } from '@solvebeam/twinfield';
+
+const declarations = twinfield.company('1000').declarations;
+
+for (const declaration of await declarations.list({ year: 2026 })) {
+	console.log(declaration.id, declaration.name, declaration.status.step);
+
+	if (declaration.type === DeclarationType.VatTurnover) {
+		const xbrl = await declarations.vatReturnXbrl(declaration.id); // a standalone XML document
+		const reference = await declarations.vatReturnPaymentReference(declaration.id); // or null
+	}
+}
+
+await declarations.setToSent(2909);
+const all = await declarations.allForOrganisation(); // every company the user has access to
+```
+
+Twinfield's error messages throw a `DeclarationError` with the messages and their codes, e.g. `InvalidDocumentType`
+for the payment reference of an ICT return; an unknown document ID throws a `ClassicServiceFaultError`.
 
 ## Deleted transactions and blocked values
 
