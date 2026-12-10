@@ -1,7 +1,7 @@
 import type { Organisation } from '../organisation.js';
 import type { XmlReader } from '../process-xml/xml-reader.js';
 import { element, elementWithAttributes, optionalElement, type XmlFragment } from '../soap/envelope.js';
-import { amountToCents, centsToAmount, toAmount } from '../values.js';
+import { amountToCents, centsToAmount, checkInteger, toAmount } from '../values.js';
 import {
 	type DebitCreditSide,
 	type DetailLine,
@@ -124,8 +124,8 @@ export function statementTransactionXml(input: StatementTransactionInput, compan
 	const account = checkDimension('Account (dim1 of the total line)', input.account);
 	const statementNumber = input.statementNumber ?? undefined;
 
-	if (statementNumber !== undefined && (!Number.isInteger(statementNumber) || statementNumber < 0)) {
-		throw new RangeError(`Statement number must be 0 or more, ${statementNumber} given.`);
+	if (statementNumber !== undefined) {
+		checkInteger(statementNumber, 'Statement number', 0);
 	}
 
 	const startValue =

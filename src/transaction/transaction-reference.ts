@@ -6,7 +6,7 @@ import { localName } from '../process-xml/xml-node.js';
 import type { XmlReader } from '../process-xml/xml-reader.js';
 import { element, elementWithAttributes, type XmlContent } from '../soap/envelope.js';
 import type { Twinfield } from '../twinfield.js';
-import { checkCode } from '../values.js';
+import { checkCode, checkInteger } from '../values.js';
 import { TransactionNotFoundError } from './transaction-errors.js';
 
 /**
@@ -72,9 +72,7 @@ export async function sendOnOriginal(
 
 	checkCode(dayBook);
 
-	if (!Number.isInteger(number) || number < 1) {
-		throw new RangeError(`Transaction number must be 1 or more, ${number} given.`);
-	}
+	checkInteger(number, 'Transaction number', 1);
 
 	const company = await twinfield.companyReference(signal);
 	const request = elementWithAttributes(

@@ -469,7 +469,7 @@ describe('hierarchies', () => {
 			() => client().hierarchies.bind(1, [{ type: 'BAS', code: '1100', balanceType: 'saldo' as never }]),
 			'Balance type must be',
 		],
-		['an invalid node', () => client().hierarchies.unbind(1.5, []), 'A node ID must be a whole number'],
+		['an invalid node', () => client().hierarchies.unbind(1.5, []), 'Node ID must be a whole number'],
 		[
 			'an empty user code',
 			() => client().hierarchies.save({ ...MGMT, accessRights: [{ type: 'edit', userCode: '' }] }),

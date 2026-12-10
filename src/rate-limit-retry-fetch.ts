@@ -1,4 +1,5 @@
 import { retryAfterSeconds } from './soap/rate-limit.js';
+import { checkInteger } from './values.js';
 
 export interface RateLimitRetryOptions {
 	/** How often a request is sent at most, the first time included. Default 5. */
@@ -40,9 +41,7 @@ export function rateLimitRetryFetch(fetcher?: typeof fetch, options: RateLimitRe
 	const sleep = options.sleep ?? wait;
 	const random = options.random ?? Math.random;
 
-	if (!Number.isInteger(maxAttempts) || maxAttempts < 1) {
-		throw new RangeError(`The maximum number of attempts must be at least 1, ${maxAttempts} given.`);
-	}
+	checkInteger(maxAttempts, 'The maximum number of attempts', 1);
 
 	if (!Number.isFinite(maxWaitSeconds) || maxWaitSeconds < 0) {
 		throw new RangeError(`The maximum wait must be 0 seconds or more, ${maxWaitSeconds} given.`);

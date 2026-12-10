@@ -8,6 +8,7 @@ import { idFromLocation } from '../rest/rest-client.js';
 import { FILE_CONTENT_TYPES, type FileType, type RestFile, restFileFromResponse } from '../rest/rest-file.js';
 import { CommandQueryFaultError } from '../soap/errors.js';
 import type { Twinfield } from '../twinfield.js';
+import { checkInteger } from '../values.js';
 import {
 	type BudgetServiceFaultCode,
 	type BudgetSummary,
@@ -106,9 +107,7 @@ export class BudgetResource {
 			throw new TypeError('Budget code must not be empty.');
 		}
 
-		if (!Number.isInteger(year) || year < 1000 || year > 9999) {
-			throw new TypeError(`Year must have 4 digits, ${year} given.`);
-		}
+		checkInteger(year, 'Year', 1000, 9999);
 
 		const periods = periodRange(options.periods);
 		const accounts = codeRange(options.generalLedgerAccounts);
@@ -434,9 +433,7 @@ function periodRange(periods: BudgetTotalsOptions['periods']): { from: number; t
 				: periods;
 
 	for (const period of [range.from, range.to]) {
-		if (!Number.isInteger(period) || period < 0 || period > LAST_PERIOD) {
-			throw new TypeError(`Period must be from 0 to ${LAST_PERIOD}, ${period} given.`);
-		}
+		checkInteger(period, 'Period', 0, LAST_PERIOD);
 	}
 
 	if (range.from > range.to) {

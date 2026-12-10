@@ -232,7 +232,9 @@ describe('child validations', () => {
 	it('refuses invalid validations', () => {
 		expect(() => dimensionTypeValidation('XYZ')).toThrow(/Unknown dimension type "XYZ"/);
 		expect(() => dimensionValidation('00100', 0)).toThrow('only allowed for a dimension group');
-		expect(() => dimensionValidation('00100', 5)).toThrow('Child validation level must be 0 to 4, 5 given.');
+		expect(() => dimensionValidation('00100', 5)).toThrow(
+			'Child validation level must be a whole number from 0 to 4, 5 given.',
+		);
 		expect(() => dimensionGroupValidation('marketing')).toThrow(TypeError);
 	});
 });

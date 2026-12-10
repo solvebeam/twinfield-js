@@ -92,8 +92,11 @@ describe('matching.match', () => {
 			[set([kas ?? fail()]), 'A match set needs at least two lines.'],
 			[set([kas ?? fail(), kas ?? fail()]), 'Line 2 of KAS 202600014 is already in the match set.'],
 			[set([kas ?? fail(), { dayBook: 'vrk', number: 1, line: 1 }]), TypeError],
-			[set([kas ?? fail(), { dayBook: 'VRK', number: -1, line: 1 }]), 'Transaction number must be 1 or more'],
-			[set([kas ?? fail(), { dayBook: 'VRK', number: 1, line: 0 }]), 'Line number must be 1 or more'],
+			[
+				set([kas ?? fail(), { dayBook: 'VRK', number: -1, line: 1 }]),
+				'Transaction number must be a whole number of 1 or more',
+			],
+			[set([kas ?? fail(), { dayBook: 'VRK', number: 1, line: 0 }]), 'Line number must be a whole number of 1 or more'],
 			[set([kas ?? fail(), { dayBook: 'VRK', number: 1, line: 1, matchValue: '0.00' }]), 'must not be zero'],
 			[
 				set([kas ?? fail(), { dayBook: 'VRK', number: 1, line: 1, writeOff: { type: 'writeoff', amount: '0' } }]),

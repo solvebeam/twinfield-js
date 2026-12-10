@@ -2,6 +2,7 @@ import { parseIsoDate } from '../dates.js';
 import { orUndefined } from '../errors.js';
 import { CommandQueryFaultError } from '../soap/errors.js';
 import type { Twinfield } from '../twinfield.js';
+import { checkInteger } from '../values.js';
 import {
 	type PeriodDetails,
 	type PeriodInput,
@@ -163,9 +164,7 @@ export class PeriodResource {
 }
 
 function positive(numberOfPeriods: number): number {
-	if (!Number.isInteger(numberOfPeriods) || numberOfPeriods < 1) {
-		throw new RangeError('Number of periods must be at least 1.');
-	}
+	checkInteger(numberOfPeriods, 'Number of periods', 1);
 
 	return numberOfPeriods;
 }

@@ -126,7 +126,7 @@ describe('reversalTransactions', () => {
 	it('checks the input and the company before sending', async () => {
 		const { reversals, requests, twinfield } = client();
 
-		await expect(reversals.get('MEMO', 0)).rejects.toThrow('Transaction number must be 1 or more');
+		await expect(reversals.get('MEMO', 0)).rejects.toThrow('Transaction number must be a whole number of 1 or more');
 		await expect(reversals.get('memo', 1)).rejects.toThrow('is not a code');
 		await expect(twinfield.reversalTransactions.get('MEMO', 1)).rejects.toBeInstanceOf(CompanyError);
 		expect(requests).toHaveLength(0);
@@ -231,7 +231,7 @@ describe('spreadTransactions', () => {
 		);
 		await expect(
 			spreads.postFinal('INK', 1, { intermediateAccount: '2500', lines: [{ ...line, lineId: 0 }] }),
-		).rejects.toThrow('Line ID must be 1 or more');
+		).rejects.toThrow('Line ID must be a whole number of 1 or more');
 		await expect(
 			spreads.postFinal('INK', 1, { intermediateAccount: '2500', lines: [{ ...line, endPeriod: '2025/12' }] }),
 		).rejects.toThrow('End period 2025/12 of line 2 is before start period 2026/01.');
@@ -260,7 +260,9 @@ describe('spreadTransactions', () => {
 		await expect(spreads.get('INK', 202600001)).rejects.toThrow(
 			'spread/settings is not valid: End period 2026/02 is before start period 2026/03.',
 		);
-		await expect(spreads.get('INK', 202600001)).rejects.toThrow('Line ID must be 1 or more, 0 given.');
+		await expect(spreads.get('INK', 202600001)).rejects.toThrow(
+			'Line ID must be a whole number of 1 or more, 0 given.',
+		);
 	});
 
 	it('passes other refusals on', async () => {

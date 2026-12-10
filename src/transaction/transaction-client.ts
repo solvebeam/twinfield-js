@@ -6,7 +6,7 @@ import { containsNode, localName } from '../process-xml/xml-node.js';
 import type { XmlReader } from '../process-xml/xml-reader.js';
 import { element, elementWithAttributes, type XmlFragment } from '../soap/envelope.js';
 import type { Twinfield } from '../twinfield.js';
-import { checkCode } from '../values.js';
+import { checkCode, checkInteger } from '../values.js';
 import { TransactionNotFoundError } from './transaction-errors.js';
 
 /** A transaction of `saveMany()` that Twinfield saved. */
@@ -242,9 +242,7 @@ export class TransactionClient<TTransaction, TInput> {
 }
 
 function checkNumber(number: number): number {
-	if (!Number.isInteger(number) || number < 1) {
-		throw new RangeError(`Transaction number must be 1 or more, ${number} given.`);
-	}
+	checkInteger(number, 'Transaction number', 1);
 
 	return number;
 }

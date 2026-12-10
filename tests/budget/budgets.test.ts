@@ -102,8 +102,12 @@ describe('budgets', () => {
 		const resource = twinfield.company('1000').budgets;
 
 		await expect(resource.totals('', 2025)).rejects.toThrow('Budget code must not be empty.');
-		await expect(resource.totals('001', 25)).rejects.toThrow('Year must have 4 digits, 25 given.');
-		await expect(resource.totals('001', 2025, { periods: 56 })).rejects.toThrow('Period must be from 0 to 55');
+		await expect(resource.totals('001', 25)).rejects.toThrow(
+			'Year must be a whole number from 1000 to 9999, 25 given.',
+		);
+		await expect(resource.totals('001', 2025, { periods: 56 })).rejects.toThrow(
+			'Period must be a whole number from 0 to 55',
+		);
 		await expect(resource.totals('001', 2025, { periods: { from: 6, to: 1 } })).rejects.toThrow(
 			'First period 6 is after last period 1.',
 		);

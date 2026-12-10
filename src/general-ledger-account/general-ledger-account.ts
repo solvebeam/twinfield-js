@@ -11,7 +11,7 @@ import type { CompanyReference, Organisation } from '../organisation.js';
 import type { Period, PeriodInput } from '../period/period.js';
 import type { XmlReader } from '../process-xml/xml-reader.js';
 import { element, elementWithAttributes, type XmlFragment } from '../soap/envelope.js';
-import { checkCode, checkMaxLength, checkVatCode, emptyToNull } from '../values.js';
+import { checkCode, checkInteger, checkMaxLength, checkVatCode, emptyToNull } from '../values.js';
 import { type VatCodeReference, vatCodeReferenceFromXml } from '../vat-code/vat-code-reference.js';
 
 /** The two dimension types of general ledger accounts: balance sheet (`BAS`) and profit and loss (`PNL`). */
@@ -93,9 +93,7 @@ export function dimensionGroupValidation(group: string, level = 0): ChildValidat
 function checkChildValidation(validation: ChildValidation): ChildValidation {
 	const { type, level, value } = validation;
 
-	if (!Number.isInteger(level) || level < 0 || level > 4) {
-		throw new TypeError(`Child validation level must be 0 to 4, ${level} given.`);
-	}
+	checkInteger(level, 'Child validation level', 0, 4);
 
 	if (level === 0 && type !== 'group') {
 		throw new TypeError('Child validation level 0 is only allowed for a dimension group.');

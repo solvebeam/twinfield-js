@@ -357,7 +357,9 @@ describe('journalTransactions', () => {
 			}),
 		).rejects.toThrow('Line 1 has a VAT amount without VAT code');
 		await expect(journal.save({ ...INPUT, dayBook: 'memo' })).rejects.toThrow('is not a code');
-		await expect(journal.save({ ...INPUT, number: 0 })).rejects.toThrow('Transaction number must be 1 or more');
+		await expect(journal.save({ ...INPUT, number: 0 })).rejects.toThrow(
+			'Transaction number must be a whole number of 1 or more',
+		);
 		await expect(journal.save({ ...INPUT, date: '2026-02-30' })).rejects.toThrow('Transaction date');
 		await expect(journal.save({ ...INPUT, period: '2026-11' })).rejects.toThrow('is not a period');
 		await expect(
@@ -419,7 +421,7 @@ describe('journalTransactions', () => {
 					line,
 				],
 			}),
-		).rejects.toThrow('transaction number must be positive');
+		).rejects.toThrow('transaction number must be a whole number of 1 or more');
 		await expect(
 			journal.save({
 				...INPUT,
@@ -431,7 +433,7 @@ describe('journalTransactions', () => {
 					line,
 				],
 			}),
-		).rejects.toThrow('Match line ID must be positive');
+		).rejects.toThrow('Match line ID must be a whole number of 1 or more');
 		await expect(
 			journal.save({
 				...INPUT,
@@ -452,7 +454,7 @@ describe('journalTransactions', () => {
 		).rejects.toThrow('A VAT line needs a VAT code');
 		await expect(
 			journal.save({ ...INPUT, vatLines: [{ debitCredit: 'debit', vatCode: 'IH', value: '1.00', baseline: 0 }] }),
-		).rejects.toThrow('Baseline must be a line ID of 1 or more');
+		).rejects.toThrow('Baseline line ID must be a whole number of 1 or more');
 		await expect(
 			journal.save({
 				...INPUT,
@@ -583,7 +585,7 @@ describe('journalTransactions', () => {
 		const { journal, requests } = client();
 
 		await expect(journal.delete('MEMO', 202600004, ' ')).rejects.toThrow('needs a reason');
-		await expect(journal.post('MEMO', 0)).rejects.toThrow('Transaction number must be 1 or more');
+		await expect(journal.post('MEMO', 0)).rejects.toThrow('Transaction number must be a whole number of 1 or more');
 		expect(requests).toHaveLength(0);
 	});
 

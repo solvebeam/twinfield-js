@@ -5,7 +5,7 @@ import { TwinfieldError } from '../errors.js';
 import type { CompanyReference } from '../organisation.js';
 import type { JsonReader } from '../rest/json-reader.js';
 import { element, elementWithAttributes, type XmlFragment } from '../soap/envelope.js';
-import { amountToCents, checkCode, toAmount } from '../values.js';
+import { amountToCents, checkCode, checkInteger, toAmount } from '../values.js';
 
 /**
  * The kind of lines a match set matches (`matchcode`): lines on suspense accounts (070), of a customer (170), of a
@@ -252,13 +252,9 @@ function lineXml(line: MatchInputLine, company: CompanyReference): XmlFragment {
 
 	checkCode(line.dayBook);
 
-	if (!Number.isInteger(line.number) || line.number < 1) {
-		throw new RangeError(`Transaction number must be 1 or more, ${line.number} given.`);
-	}
+	checkInteger(line.number, 'Transaction number', 1);
 
-	if (!Number.isInteger(line.line) || line.line < 1) {
-		throw new RangeError(`Line number must be 1 or more, ${line.line} given.`);
-	}
+	checkInteger(line.line, 'Line number', 1);
 
 	const matchValue =
 		line.matchValue === undefined

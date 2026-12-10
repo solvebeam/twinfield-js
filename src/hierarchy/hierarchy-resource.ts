@@ -5,6 +5,7 @@ import { CodeNameSearch } from '../finder/code-name-search.js';
 import { FinderType } from '../finder/finder-type.js';
 import { element, type XmlFragment } from '../soap/envelope.js';
 import type { Twinfield } from '../twinfield.js';
+import { checkInteger } from '../values.js';
 import {
 	type Hierarchy,
 	type HierarchyNode,
@@ -187,9 +188,7 @@ export class HierarchyResource {
 	#bindContent(node: HierarchyNode | number, accounts: readonly HierarchyAccountInput[]): XmlFragment[] {
 		const id = typeof node === 'number' ? node : node.id;
 
-		if (!Number.isInteger(id) || id < 1) {
-			throw new RangeError(`A node ID must be a whole number from 1, ${id} given.`);
-		}
+		checkInteger(id, 'Node ID', 1);
 
 		return [element('node', String(id)), element('office', this.#companyCode()), accountsXml('accounts', accounts)];
 	}

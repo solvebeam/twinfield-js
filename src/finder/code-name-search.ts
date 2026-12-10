@@ -3,6 +3,7 @@ import { toDateTime } from '../dates.js';
 import { UnexpectedResponseError } from '../errors.js';
 import type { CompanyReference, Organisation } from '../organisation.js';
 import type { RateType } from '../rate/rate.js';
+import { checkInteger } from '../values.js';
 import type { VatCodeType } from '../vat-code/vat-code-reference.js';
 import type { FinderQuery } from './finder.js';
 import { FinderType } from './finder-type.js';
@@ -172,9 +173,7 @@ export class CodeNameSearch<T> implements AsyncIterable<T> {
 	 * type searches only.
 	 */
 	financialLevel(level: number): CodeNameSearch<T> {
-		if (!Number.isInteger(level) || level < 1 || level > 6) {
-			throw new RangeError(`Financial level must be 1 to 6, ${level} given.`);
-		}
+		checkInteger(level, 'Financial level', 1, 6);
 
 		return this.option('finlevel', String(level));
 	}

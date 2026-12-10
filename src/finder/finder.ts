@@ -4,6 +4,7 @@ import type { CompanyReference, Organisation } from '../organisation.js';
 import { arrayOfString, element, type XmlFragment } from '../soap/envelope.js';
 import { child, children, text, type XmlValue } from '../soap/xml.js';
 import type { Twinfield } from '../twinfield.js';
+import { checkInteger } from '../values.js';
 import { FinderError, type FinderMessage, type FinderMessageType } from './finder-error.js';
 import type { FinderType } from './finder-type.js';
 
@@ -63,17 +64,13 @@ export class FinderQuery {
 	}
 
 	limit(limit: number): FinderQuery {
-		if (!Number.isInteger(limit) || limit < 1) {
-			throw new RangeError('Limit must be at least 1.');
-		}
+		checkInteger(limit, 'Limit', 1);
 
 		return this.#with({ limit });
 	}
 
 	offset(offset: number): FinderQuery {
-		if (!Number.isInteger(offset) || offset < 0) {
-			throw new RangeError('Offset must be 0 or more.');
-		}
+		checkInteger(offset, 'Offset', 0);
 
 		return this.#with({ offset });
 	}

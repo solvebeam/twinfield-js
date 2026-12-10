@@ -149,7 +149,9 @@ describe('bankTransactions', () => {
 		const { bank, requests } = client();
 
 		await expect(bank.save({ ...INPUT, account: '' })).rejects.toThrow('Account (dim1 of the total line)');
-		await expect(bank.save({ ...INPUT, statementNumber: -1 })).rejects.toThrow('Statement number must be 0 or more');
+		await expect(bank.save({ ...INPUT, statementNumber: -1 })).rejects.toThrow(
+			'Statement number must be a whole number of 0 or more',
+		);
 		await expect(bank.save({ ...INPUT, startValue: '1,00' })).rejects.toThrow('is not an amount');
 		await expect(bank.create({ ...INPUT, number: 202600046 })).rejects.toThrow('use update()');
 		expect(requests).toHaveLength(0);

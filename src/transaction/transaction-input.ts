@@ -7,7 +7,15 @@ import {
 	type XmlContent,
 	type XmlFragment,
 } from '../soap/envelope.js';
-import { amountToCents, centsToAmount, checkCode, checkMaxLength, checkVatCode, toAmount } from '../values.js';
+import {
+	amountToCents,
+	centsToAmount,
+	checkCode,
+	checkInteger,
+	checkMaxLength,
+	checkVatCode,
+	toAmount,
+} from '../values.js';
 import {
 	type DebitCreditSide,
 	type DetailLine,
@@ -273,13 +281,8 @@ function matchSetXml(set: MatchSetInput): XmlFragment {
 
 	let total = 0n;
 	const lines = set.lines.map((line) => {
-		if (!Number.isInteger(line.number) || line.number < 1) {
-			throw new RangeError(`Match line transaction number must be positive, ${line.number} given.`);
-		}
-
-		if (!Number.isInteger(line.line) || line.line < 1) {
-			throw new RangeError(`Match line ID must be positive, ${line.line} given.`);
-		}
+		checkInteger(line.number, 'Match line transaction number', 1);
+		checkInteger(line.line, 'Match line ID', 1);
 
 		const matchValue = toAmount(line.matchValue);
 
@@ -385,8 +388,8 @@ function resolveVatLine(line: VatLineInput): { cents: bigint; xml(id: number): X
 
 	const baseline = line.baseline ?? undefined;
 
-	if (baseline !== undefined && (!Number.isInteger(baseline) || baseline < 1)) {
-		throw new RangeError(`Baseline must be a line ID of 1 or more, ${baseline} given.`);
+	if (baseline !== undefined) {
+		checkInteger(baseline, 'Baseline line ID', 1);
 	}
 
 	const content: XmlContent[] = [
@@ -422,8 +425,8 @@ export function transactionXml<TInput extends TransactionInputBase & { readonly 
 	const dayBook = checkCode(input.dayBook);
 	const number = input.number ?? undefined;
 
-	if (number !== undefined && (!Number.isInteger(number) || number < 1)) {
-		throw new RangeError(`Transaction number must be 1 or more, ${number} given.`);
+	if (number !== undefined) {
+		checkInteger(number, 'Transaction number', 1);
 	}
 
 	if (input.lines.length === 0) {

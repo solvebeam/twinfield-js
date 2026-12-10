@@ -16,7 +16,7 @@ import {
 	transactionReferenceFromXml,
 } from '../transaction/transaction-reference.js';
 import type { Twinfield } from '../twinfield.js';
-import { checkCode } from '../values.js';
+import { checkCode, checkInteger } from '../values.js';
 
 /** The periods one detail line of a sales or purchase transaction is spread over. */
 export interface SpreadLine {
@@ -178,9 +178,7 @@ function checkPeriods(start: Period, end: Period, what: string): void {
 }
 
 function checkLineId(lineId: number): void {
-	if (!Number.isInteger(lineId) || lineId < 1) {
-		throw new RangeError(`Line ID must be 1 or more, ${lineId} given.`);
-	}
+	checkInteger(lineId, 'Line ID', 1);
 }
 
 function settingsXml(settings: SpreadSettingsInput): XmlFragment {

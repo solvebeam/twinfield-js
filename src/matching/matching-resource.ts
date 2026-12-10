@@ -6,6 +6,7 @@ import { UnexpectedResponseError } from '../errors.js';
 import { localName } from '../process-xml/xml-node.js';
 import { element } from '../soap/envelope.js';
 import type { Twinfield } from '../twinfield.js';
+import { checkInteger } from '../values.js';
 import {
 	auditTrailEventFromJson,
 	type MatchInput,
@@ -83,9 +84,7 @@ export class MatchingResource {
 			throw new TypeError('Dimension type and dimension must not be empty.');
 		}
 
-		if (!Number.isInteger(matchNumber) || matchNumber < 1) {
-			throw new RangeError(`Match number must be 1 or more, ${matchNumber} given.`);
-		}
+		checkInteger(matchNumber, 'Match number', 1);
 
 		const office = requireCompanyCode(this.#twinfield, 'Matching needs a company');
 
@@ -130,9 +129,7 @@ export class MatchingResource {
 	 * @see https://api.accounting.twinfield.com/Api/swagger/ui/index#!/Bookkeeping32Audit32Trails
 	 */
 	async auditTrail(since: Date | string, limit = MAX_LIMIT, signal?: AbortSignal): Promise<MatchingAuditTrailEvent[]> {
-		if (!Number.isInteger(limit) || limit < 1 || limit > MAX_LIMIT) {
-			throw new RangeError(`Limit must be 1 to ${MAX_LIMIT}, ${limit} given.`);
-		}
+		checkInteger(limit, 'Limit', 1, MAX_LIMIT);
 
 		const moment = toMoment(since, 'Since');
 

@@ -6,7 +6,7 @@ import type { CompanyReference } from '../organisation.js';
 import { formatPeriod, type Period, type PeriodInput, periodOf, toPeriod } from '../period/period.js';
 import { childElements, localName, textContent } from '../process-xml/xml-node.js';
 import { element, optionalElement, type XmlContent, type XmlFragment } from '../soap/envelope.js';
-import { amountToCents, centsToAmount, toAmount } from '../values.js';
+import { amountToCents, centsToAmount, checkInteger, toAmount } from '../values.js';
 
 /** Type of a pay run: paying suppliers (`Payment`, e.g. `SEPANLCT`) or collecting from customers (`DirectDebit`). */
 export type PayRunType = 'Payment' | 'DirectDebit';
@@ -483,9 +483,7 @@ export function createRunRequestXml(name: string, input: PayRunInput, office: st
 
 	const days = input.discountDaysTolerance ?? 0;
 
-	if (!Number.isInteger(days) || days < 0) {
-		throw new RangeError(`Discount days tolerance must be a whole number of 0 or more, ${days} given.`);
-	}
+	checkInteger(days, 'Discount days tolerance', 0);
 
 	return element(
 		name,

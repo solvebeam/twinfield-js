@@ -88,6 +88,19 @@ export function emptyToNull(value: string | null | undefined): string | null {
 	return value === undefined || value === '' ? null : value;
 }
 
+/**
+ * Checks a whole number in a range.
+ *
+ * @throws RangeError E.g. `Limit must be a whole number of 1 or more, 0 given.`
+ */
+export function checkInteger(value: number, label: string, min: number, max = Number.POSITIVE_INFINITY): void {
+	if (!Number.isInteger(value) || value < min || value > max) {
+		const range = max === Number.POSITIVE_INFINITY ? `of ${min} or more` : `from ${min} to ${max}`;
+
+		throw new RangeError(`${label} must be a whole number ${range}, ${value} given.`);
+	}
+}
+
 /** Leaves out the properties that are `undefined`, so a spread does not overwrite a current value with them. */
 export function definedOnly<T extends object>(changes: T): Partial<T> {
 	return Object.fromEntries(Object.entries(changes).filter(([, value]) => value !== undefined)) as Partial<T>;

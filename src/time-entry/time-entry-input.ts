@@ -1,6 +1,6 @@
 import { toXmlDate } from '../dates.js';
 import { element, elementWithAttributes, type XmlFragment } from '../soap/envelope.js';
-import { checkCode } from '../values.js';
+import { checkCode, checkInteger } from '../values.js';
 import type { TimeEntryType } from './time-entry.js';
 
 /** A time line (`<line type="TIME">`) to send. */
@@ -116,9 +116,7 @@ function lineXml(line: TimeLineInput | QuantityLineInput): XmlFragment {
 
 	switch (line.type) {
 		case 'time':
-			if (!Number.isInteger(line.duration) || line.duration < 1) {
-				throw new RangeError(`Duration must be a whole number of 1 or more, ${line.duration} given.`);
-			}
+			checkInteger(line.duration, 'Duration', 1);
 
 			return elementWithAttributes(
 				'line',

@@ -3,6 +3,7 @@ import { requireCompanyCode } from '../company-error.js';
 import { UnexpectedResponseError } from '../errors.js';
 import { element, type XmlContent } from '../soap/envelope.js';
 import type { Twinfield } from '../twinfield.js';
+import { checkInteger } from '../values.js';
 import {
 	type CreatedPayRun,
 	createRunRequestXml,
@@ -78,9 +79,7 @@ export class PayAndCollectResource {
 			throw new TypeError('Pay type must not be empty.');
 		}
 
-		if (!Number.isInteger(id) || id < 1) {
-			throw new RangeError(`Pay run ID must be 1 or more, ${id} given.`);
-		}
+		checkInteger(id, 'Pay run ID', 1);
 
 		const response = await this.#send(
 			'GetRunInfo',
@@ -264,9 +263,7 @@ function stepVersion(run: PayRunKey, version: PayRunVersionInput | undefined): P
 		throw new TypeError(`Pay run ${run.id} has no version: pass the version of the last step, or a run you read.`);
 	}
 
-	if (!Number.isInteger(step.touched) || step.touched < 0) {
-		throw new RangeError(`Touched must be 0 or more, ${step.touched} given.`);
-	}
+	checkInteger(step.touched, 'Touched', 0);
 
 	if (step.modified === '') {
 		throw new TypeError('The modified value of a pay run version must not be empty.');

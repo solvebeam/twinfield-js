@@ -1,5 +1,6 @@
 import type { GeneralLedgerAccountType } from '../general-ledger-account/general-ledger-account.js';
 import { element, type XmlFragment } from '../soap/envelope.js';
+import { checkInteger } from '../values.js';
 import {
 	ACCESS_TYPES,
 	BALANCE_TYPES,
@@ -259,8 +260,8 @@ function nodeXml(node: HierarchyNodeInput, depth = 0): XmlFragment {
 		throw new TypeError(`The name of reporting structure node ${node.code} must not be empty.`);
 	}
 
-	if (node.id !== undefined && (!Number.isInteger(node.id) || node.id < 1)) {
-		throw new RangeError(`The ID of node ${node.code} must be a whole number from 1, ${node.id} given.`);
+	if (node.id !== undefined) {
+		checkInteger(node.id, `The ID of node ${node.code}`, 1);
 	}
 
 	return element(
@@ -311,8 +312,8 @@ function description(value: string | null | undefined): XmlFragment | undefined 
 }
 
 function touched(value: number | undefined): string {
-	if (value !== undefined && (!Number.isInteger(value) || value < 0)) {
-		throw new RangeError(`Touched must be a whole number from 0, ${value} given.`);
+	if (value !== undefined) {
+		checkInteger(value, 'Touched', 0);
 	}
 
 	return String(value ?? 0);
