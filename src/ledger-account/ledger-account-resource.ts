@@ -1,3 +1,4 @@
+import { orUndefined } from '../errors.js';
 import { toGuid } from '../guid.js';
 import { NotFoundError } from '../rest/rest-errors.js';
 import type { Twinfield } from '../twinfield.js';
@@ -50,14 +51,6 @@ export class LedgerAccountResource {
 
 	/** The account, or `undefined` when the company has no account with this GUID. */
 	async find(id: string, signal?: AbortSignal): Promise<LedgerAccount | undefined> {
-		try {
-			return await this.get(id, signal);
-		} catch (error) {
-			if (error instanceof NotFoundError) {
-				return undefined;
-			}
-
-			throw error;
-		}
+		return orUndefined(this.get(id, signal), NotFoundError);
 	}
 }

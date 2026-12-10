@@ -1,5 +1,5 @@
 import { requireCompanyCode } from '../company-error.js';
-import { UnexpectedResponseError } from '../errors.js';
+import { orUndefined, UnexpectedResponseError } from '../errors.js';
 import type { Organisation } from '../organisation.js';
 import { ProcessXmlError, type ProcessXmlMessage, type ProcessXmlResult } from '../process-xml/process-xml.js';
 import { containsNode, localName } from '../process-xml/xml-node.js';
@@ -109,15 +109,7 @@ export class TransactionClient<TTransaction, TInput> {
 	}
 
 	async find(dayBook: string, number: number, signal?: AbortSignal): Promise<TTransaction | undefined> {
-		try {
-			return await this.get(dayBook, number, signal);
-		} catch (error) {
-			if (error instanceof TransactionNotFoundError) {
-				return undefined;
-			}
-
-			throw error;
-		}
+		return orUndefined(this.get(dayBook, number, signal), TransactionNotFoundError);
 	}
 
 	async save(input: TInput, signal?: AbortSignal): Promise<TTransaction> {

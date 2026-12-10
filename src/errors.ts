@@ -25,3 +25,23 @@ export class UntrustedClusterUrlError extends TwinfieldError {
 export class UnexpectedResponseError extends TwinfieldError {
 	override name = 'UnexpectedResponseError';
 }
+
+/**
+ * The value of `promise`, or `undefined` when it rejects with a `notFound` error: the `find()` of a `get()`.
+ *
+ * @internal
+ */
+export async function orUndefined<T>(
+	promise: Promise<T>,
+	notFound: abstract new (...args: never[]) => Error,
+): Promise<T | undefined> {
+	try {
+		return await promise;
+	} catch (error) {
+		if (error instanceof notFound) {
+			return undefined;
+		}
+
+		throw error;
+	}
+}

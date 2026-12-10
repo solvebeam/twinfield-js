@@ -1,4 +1,5 @@
 import { parseIsoDate } from '../dates.js';
+import { orUndefined } from '../errors.js';
 import { CommandQueryFaultError } from '../soap/errors.js';
 import type { Twinfield } from '../twinfield.js';
 import {
@@ -99,15 +100,7 @@ export class PeriodResource {
 
 	/** The period, or `undefined` when the year does not exist or has no period with this number. */
 	async find(period: PeriodInput, signal?: AbortSignal): Promise<PeriodDetails | undefined> {
-		try {
-			return await this.get(period, signal);
-		} catch (error) {
-			if (error instanceof PeriodNotFoundError) {
-				return undefined;
-			}
-
-			throw error;
-		}
+		return orUndefined(this.get(period, signal), PeriodNotFoundError);
 	}
 
 	/** Creates a new year with this number of periods, e.g. 12. */

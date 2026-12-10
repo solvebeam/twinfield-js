@@ -1,6 +1,6 @@
 import { CompanyError } from '../company-error.js';
 import type { DeleteResult } from '../dimension/dimension.js';
-import { UnexpectedResponseError } from '../errors.js';
+import { orUndefined, UnexpectedResponseError } from '../errors.js';
 import { CodeNameSearch } from '../finder/code-name-search.js';
 import { FinderType } from '../finder/finder-type.js';
 import type { Organisation } from '../organisation.js';
@@ -77,15 +77,7 @@ export class UserResource {
 
 	/** The user, or `undefined` when there is no user with this code. */
 	async find(code: string, signal?: AbortSignal): Promise<User | undefined> {
-		try {
-			return await this.get(code, signal);
-		} catch (error) {
-			if (error instanceof UserNotFoundError) {
-				return undefined;
-			}
-
-			throw error;
-		}
+		return orUndefined(this.get(code, signal), UserNotFoundError);
 	}
 
 	/** The user of the access token: who the client works as. */

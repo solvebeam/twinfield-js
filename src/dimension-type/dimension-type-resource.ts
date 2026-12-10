@@ -1,4 +1,5 @@
 import { requireCompanyCode } from '../company-error.js';
+import { orUndefined } from '../errors.js';
 import { CodeNameSearch } from '../finder/code-name-search.js';
 import { codeNameSummaryMapper } from '../finder/code-name-summary.js';
 import { FinderType } from '../finder/finder-type.js';
@@ -80,15 +81,7 @@ export class DimensionTypeResource {
 
 	/** The dimension type, or `undefined` when there is no dimension type with this code. */
 	async find(code: DimensionTypeCode, signal?: AbortSignal): Promise<DimensionType | undefined> {
-		try {
-			return await this.get(code, signal);
-		} catch (error) {
-			if (error instanceof DimensionTypeNotFoundError) {
-				return undefined;
-			}
-
-			throw error;
-		}
+		return orUndefined(this.get(code, signal), DimensionTypeNotFoundError);
 	}
 
 	/**

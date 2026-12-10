@@ -1,5 +1,6 @@
 import type { CommandQueryFields } from '../command-query/command-query.js';
 import { Nil } from '../command-query/command-query.js';
+import { orUndefined } from '../errors.js';
 import { CodeNameSearch } from '../finder/code-name-search.js';
 import { codeNameSummaryMapper } from '../finder/code-name-summary.js';
 import { FinderType } from '../finder/finder-type.js';
@@ -71,15 +72,7 @@ export class BankBookResource {
 
 	/** The bank book, or `undefined` when there is no bank book with this code. */
 	async find(code: string, signal?: AbortSignal): Promise<BankBook | undefined> {
-		try {
-			return await this.get(code, signal);
-		} catch (error) {
-			if (error instanceof BankBookNotFoundError) {
-				return undefined;
-			}
-
-			throw error;
-		}
+		return orUndefined(this.get(code, signal), BankBookNotFoundError);
 	}
 
 	/**

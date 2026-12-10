@@ -1,6 +1,6 @@
 import { requireCompanyCode } from '../company-error.js';
 import type { DeleteResult } from '../dimension/dimension.js';
-import { UnexpectedResponseError } from '../errors.js';
+import { orUndefined, UnexpectedResponseError } from '../errors.js';
 import { CodeNameSearch } from '../finder/code-name-search.js';
 import { codeNameSummaryMapper } from '../finder/code-name-summary.js';
 import { FinderType } from '../finder/finder-type.js';
@@ -67,15 +67,7 @@ export class AssetMethodResource {
 
 	/** The asset method, or `undefined` when there is no asset method with this code. */
 	async find(code: string, signal?: AbortSignal): Promise<AssetMethod | undefined> {
-		try {
-			return await this.get(code, signal);
-		} catch (error) {
-			if (error instanceof AssetMethodNotFoundError) {
-				return undefined;
-			}
-
-			throw error;
-		}
+		return orUndefined(this.get(code, signal), AssetMethodNotFoundError);
 	}
 
 	/**

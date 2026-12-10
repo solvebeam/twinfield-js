@@ -1,5 +1,6 @@
 import { type DeleteResult, DimensionRequests } from '../dimension/dimension.js';
 import { DimensionAlreadyExistsError, DimensionNotFoundError } from '../dimension/dimension-errors.js';
+import { orUndefined } from '../errors.js';
 import type { CodeNameSearch } from '../finder/code-name-search.js';
 import { codeNameSummaryMapper } from '../finder/code-name-summary.js';
 import type { Twinfield } from '../twinfield.js';
@@ -61,15 +62,7 @@ export class ClassicFixedAssetResource {
 
 	/** The fixed asset, or `undefined` when there is no fixed asset with this code. */
 	async find(code: string, signal?: AbortSignal): Promise<ClassicFixedAsset | undefined> {
-		try {
-			return await this.get(code, signal);
-		} catch (error) {
-			if (error instanceof DimensionNotFoundError) {
-				return undefined;
-			}
-
-			throw error;
-		}
+		return orUndefined(this.get(code, signal), DimensionNotFoundError);
 	}
 
 	/**

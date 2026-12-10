@@ -1,4 +1,5 @@
 import { CompanyError } from '../company-error.js';
+import { orUndefined } from '../errors.js';
 import { CodeNameSearch } from '../finder/code-name-search.js';
 import { FinderType } from '../finder/finder-type.js';
 import { ProcessXmlError, type ProcessXmlResult } from '../process-xml/process-xml.js';
@@ -85,15 +86,7 @@ export class OfficeResource {
 
 	/** The office, or `undefined` when there is no office with this code. */
 	async find(code: string, signal?: AbortSignal): Promise<Office | undefined> {
-		try {
-			return await this.get(code, signal);
-		} catch (error) {
-			if (error instanceof OfficeNotFoundError) {
-				return undefined;
-			}
-
-			throw error;
-		}
+		return orUndefined(this.get(code, signal), OfficeNotFoundError);
 	}
 
 	/**

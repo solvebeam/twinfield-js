@@ -1,6 +1,6 @@
 import { ResultReader } from '../command-query/result-reader.js';
 import { requireCompanyCode } from '../company-error.js';
-import { UnexpectedResponseError } from '../errors.js';
+import { orUndefined, UnexpectedResponseError } from '../errors.js';
 import { CodeNameSearch } from '../finder/code-name-search.js';
 import { FinderType } from '../finder/finder-type.js';
 import { element, type XmlFragment } from '../soap/envelope.js';
@@ -108,15 +108,7 @@ export class HierarchyResource {
 
 	/** The reporting structure, or `undefined` when there is none with this code. */
 	async find(code: string, signal?: AbortSignal): Promise<Hierarchy | undefined> {
-		try {
-			return await this.get(code, signal);
-		} catch (error) {
-			if (error instanceof HierarchyNotFoundError) {
-				return undefined;
-			}
-
-			throw error;
-		}
+		return orUndefined(this.get(code, signal), HierarchyNotFoundError);
 	}
 
 	/**

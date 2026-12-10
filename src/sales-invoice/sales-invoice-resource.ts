@@ -1,4 +1,5 @@
 import { requireCompanyCode } from '../company-error.js';
+import { orUndefined } from '../errors.js';
 import { CodeNameSearch } from '../finder/code-name-search.js';
 import { codeNameSummaryMapper } from '../finder/code-name-summary.js';
 import { FinderType } from '../finder/finder-type.js';
@@ -85,15 +86,7 @@ export class SalesInvoiceResource {
 
 	/** The invoice, or `undefined` when it does not exist. */
 	async find(invoiceType: string, invoiceNumber: number, signal?: AbortSignal): Promise<SalesInvoice | undefined> {
-		try {
-			return await this.get(invoiceType, invoiceNumber, signal);
-		} catch (error) {
-			if (error instanceof SalesInvoiceNotFoundError) {
-				return undefined;
-			}
-
-			throw error;
-		}
+		return orUndefined(this.get(invoiceType, invoiceNumber, signal), SalesInvoiceNotFoundError);
 	}
 
 	/**
