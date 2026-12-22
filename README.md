@@ -1,6 +1,6 @@
 <p align="center">
 	<a href="https://js.twinfield.solvebeam.com/">
-		<img src="https://raw.githubusercontent.com/solvebeam/twinfield-js/main/images/twinfield/twinfield-icon.svg" alt="Twinfield" width="96" height="96">
+		<img src="https://raw.githubusercontent.com/solvebeam/twinfield-js/main/images/twinfield/twinfield-icon.svg" alt="Twinfield" width="96">
 	</a>
 </p>
 
