@@ -39,7 +39,7 @@ import { type CompanyReference, type Organisation, sameOrganisation } from './or
 import { PayAndCollectResource } from './pay-and-collect/pay-and-collect-resource.js';
 import { PeriodResource } from './period/period-resource.js';
 import { PostingRuleResource } from './posting-rule/posting-rule-resource.js';
-import { ProcessXmlResult } from './process-xml/process-xml.js';
+import { type ProcessXmlMessage, ProcessXmlResult } from './process-xml/process-xml.js';
 import { processXmlString } from './process-xml/process-xml-string.js';
 import { ProjectResource } from './project/project-resource.js';
 import { PurchaseTransactionResource } from './purchase-transaction/purchase-transaction-resource.js';
@@ -79,7 +79,17 @@ export interface TwinfieldOptions {
 	 * `DOMException` named `TimeoutError`. No timeout by default: a large ProcessXml request can take minutes.
 	 */
 	timeout?: number | undefined;
+	/**
+	 * Called with the warnings of a ProcessXml request that Twinfield processed, e.g. that the date of a saved
+	 * transaction is in another period: the resources return what was saved, without the warnings. Called before
+	 * the result is returned; an error it throws is ignored, so a saved change is never reported as failed. Warnings
+	 * of a refused request are in the {@link ProcessXmlError}. See also {@link Twinfield.withWarningHandler}.
+	 */
+	onWarnings?: WarningHandler | undefined;
 }
+
+/** Receives the warnings of a ProcessXml request that Twinfield processed, with the whole result. */
+export type WarningHandler = (warnings: readonly ProcessXmlMessage[], result: ProcessXmlResult) => void;
 
 /** `https` on `twinfield.com` or a subdomain of it. */
 function isTwinfieldUrl(url: URL): boolean {
@@ -358,8 +368,12 @@ export class Twinfield {
 	#companyCode: string | undefined;
 	/** The organisation of the office or company reference given to `company()`, checked on every call. */
 	#companyOrganisation: Organisation | undefined;
+	/** Of this client only, not shared: `company()` and `withoutCompany()` pass it on. */
+	#onWarnings: WarningHandler | undefined;
 
 	constructor(options: TwinfieldOptions) {
+		this.#onWarnings = options.onWarnings;
+
 		if (inheritedState !== undefined) {
 			this.#shared = inheritedState;
 			inheritedState = undefined;
@@ -434,6 +448,24 @@ export class Twinfield {
 	/** A client without company, e.g. to list all offices. */
 	withoutCompany(): Twinfield {
 		return this.#with(undefined, undefined);
+	}
+
+	/**
+	 * The same client with another {@link TwinfieldOptions.onWarnings} handler, e.g. to collect the warnings of one
+	 * call when clients run calls at the same time. It shares the token provider, the HTTP clients and the company;
+	 * `undefined` turns the handler off.
+	 *
+	 * ```ts
+	 * const warnings: ProcessXmlMessage[] = [];
+	 * const company = twinfield.company('1000').withWarningHandler((messages) => warnings.push(...messages));
+	 * const transaction = await company.journalTransactions.create(input);
+	 * ```
+	 */
+	withWarningHandler(handler: WarningHandler | undefined): Twinfield {
+		const client = this.#with(this.#companyCode, this.#companyOrganisation);
+		client.#onWarnings = handler;
+
+		return client;
 	}
 
 	/** The current session: access token, cluster URL, user code and organisation. */
@@ -545,7 +577,22 @@ export class Twinfield {
 	 * @see https://developers.twinfield.com/documentation/api/types/xml-web-services/
 	 */
 	async processXml(request: string | XmlFragment, signal?: AbortSignal): Promise<ProcessXmlResult> {
-		return ProcessXmlResult.fromXml(await processXmlString(this, request, signal)).throwIfFailed();
+		const result = ProcessXmlResult.fromXml(await processXmlString(this, request, signal)).throwIfFailed();
+		const handler = this.#onWarnings;
+
+		if (handler !== undefined) {
+			const warnings = result.warnings();
+
+			if (warnings.length > 0) {
+				try {
+					handler(warnings, result);
+				} catch {
+					// Twinfield saved it: an error of the handler must not make it look failed, or it would be sent again.
+				}
+			}
+		}
+
+		return result;
 	}
 
 	/**
@@ -766,6 +813,7 @@ export class Twinfield {
 		const client = new Twinfield({ tokens: this.#shared.tokens });
 		client.#companyCode = companyCode;
 		client.#companyOrganisation = companyOrganisation;
+		client.#onWarnings = this.#onWarnings;
 
 		return client;
 	}

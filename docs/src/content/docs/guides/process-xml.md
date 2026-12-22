@@ -53,6 +53,33 @@ give `null` for an empty value; `nullableChild()` gives `null` for a missing ele
 `messages()`, `errors()` and `warnings()` give the messages of Twinfield in the response, each with the path of the
 element it is about.
 
+## Warnings of saved changes
+
+Twinfield can save a change and still warn, e.g. that the date of a transaction is in another period. The resources
+return what was saved, without the warnings. To get them, pass `onWarnings`: it is called with the warnings of every
+ProcessXml request that Twinfield processed, before the result is returned. The warnings of a refused request are in
+the `ProcessXmlError`.
+
+```ts
+const twinfield = new Twinfield({
+	tokens,
+	onWarnings: (warnings) => {
+		for (const warning of warnings) console.warn(warning.path, warning.text);
+	},
+});
+```
+
+`company()` and `withoutCompany()` keep the handler. `withWarningHandler()` gives a client with its own handler, e.g.
+to collect the warnings of one call while other calls run at the same time:
+
+```ts
+const warnings: ProcessXmlMessage[] = [];
+const company = twinfield.company('1000').withWarningHandler((messages) => warnings.push(...messages));
+const transaction = await company.journalTransactions.create(input);
+```
+
+An error the handler throws is ignored: Twinfield saved the change, so it must not look failed and be sent again.
+
 ## Dates and amounts
 
 Dates are ISO 8601 strings without time zone (`2026-01-31`, `2026-01-31T09:30:00`), in the local time of

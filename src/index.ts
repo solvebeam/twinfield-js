@@ -694,7 +694,7 @@ export {
 	TransactionBlockedValueResource,
 	TransactionBlockedValueServiceFaultCode,
 } from './transaction-blocked-value/transaction-blocked-value-resource.js';
-export { type RestRequestOptions, Twinfield, type TwinfieldOptions } from './twinfield.js';
+export { type RestRequestOptions, Twinfield, type TwinfieldOptions, type WarningHandler } from './twinfield.js';
 export {
 	type CompanyAccess,
 	type ExpenseDefaults,

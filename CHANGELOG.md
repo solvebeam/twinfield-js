@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The option `onWarnings` of `new Twinfield()` and `twinfield.withWarningHandler()`: the warnings of ProcessXml requests that Twinfield processed, e.g. that the date of a saved transaction is in another period. The resources return what was saved, without the warnings.
+
 ## [0.2.0] - 2026-12-10
 
 ### Added
