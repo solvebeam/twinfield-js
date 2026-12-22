@@ -1,6 +1,10 @@
 ---
 title: "Fixed assets"
-description: "The fixed assets module on the REST API, and the classic fixed assets with their asset methods."
+description: Read Twinfield fixed assets in JavaScript on the REST API, and use the classic fixed assets with their asset methods.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield fixed assets in JavaScript'
 ---
 
 The new fixed assets module is on the REST API (scope `readFixedAssets`) and read-only:

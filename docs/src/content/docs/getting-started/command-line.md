@@ -1,6 +1,10 @@
 ---
 title: Command line and scripts
-description: Log in once with npx twf login, and use that login in scripts, tests and CI with defaultCredentials().
+description: Log in to Twinfield once with npx twf login, and use that login in Node.js scripts, tests and CI with defaultCredentials().
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield login in Node.js scripts, tests and CI'
 ---
 
 Log in once from the command line. You need a Twinfield account, but no client ID of your own: the login goes

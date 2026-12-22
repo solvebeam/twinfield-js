@@ -1,6 +1,10 @@
 ---
 title: Keeping a shadow database with transactions
-description: "Twinfield knowledge base: download the transactions once with browse code 030_3, then only the changes, and check the result with 040_1, with this SDK."
+description: Download Twinfield transactions once with browse code 030_3, then only the changes, and check with 040_1, in JavaScript.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Shadow database with Twinfield data in JavaScript'
 ---
 
 When your software needs the transactions of a company, Twinfield asks you to keep a copy in your own database (a shadow database) instead of downloading them again and again: download everything once, then only the changes, and check the copy now and then. This article from the Twinfield community describes the three steps.

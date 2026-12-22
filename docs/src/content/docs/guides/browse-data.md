@@ -1,6 +1,10 @@
 ---
 title: "Browse data"
-description: "Read general ledger transaction lines, open items and balances with browse codes, columns and criteria."
+description: Read Twinfield transaction lines, open items and balances in JavaScript with browse codes, columns and criteria.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield browse data in JavaScript and TypeScript'
 ---
 
 Financial data such as general ledger transaction lines, open items and balances comes from

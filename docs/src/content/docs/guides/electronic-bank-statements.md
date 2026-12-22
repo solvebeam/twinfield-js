@@ -1,6 +1,10 @@
 ---
 title: "Electronic bank statements"
-description: "Import electronic bank statements and list them by date."
+description: Import electronic bank statements into Twinfield by IBAN with JavaScript, one or several at a time, and list them by date.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Import bank statements into Twinfield with JavaScript'
 ---
 
 [Electronic bank statements](https://developers.twinfield.com/documentation/api/transaction-data/electronic-bank-statements/) are imported by IBAN. Twinfield books them on the bank book of that account and allocates the lines, e.g. to a customer.

@@ -1,6 +1,10 @@
 ---
 title: "VAT returns"
-description: "List VAT, ICT and tax group returns, download them as XBRL or XML, and set their status."
+description: List Twinfield VAT, ICT and tax group returns in JavaScript, download them as XBRL or XML, and set their status.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield VAT returns in JavaScript: XBRL and status'
 ---
 
 [Declarations](https://developers.twinfield.com/documentation/api/miscellaneous/declarations/): VAT, ICT and tax

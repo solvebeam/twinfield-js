@@ -1,6 +1,10 @@
 ---
 title: "Time entries"
-description: "Save time and quantity entries, one at a time or in bulk."
+description: Save hours and quantities on projects in Twinfield Time & Expenses with JavaScript, one entry at a time or many at once.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield time entries in JavaScript'
 ---
 
 [Time entries](https://developers.twinfield.com/documentation/api/transaction-data/time/) of Time & Expenses: hours and quantities of a user on a project and activity.

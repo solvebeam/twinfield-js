@@ -1,6 +1,10 @@
 ---
 title: "Sales invoices"
-description: "Create, calculate, update and finalize sales invoices of the classic invoicing module."
+description: Create, calculate, update and finalize Twinfield sales invoices of the classic invoicing module in JavaScript.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield sales invoices in JavaScript'
 ---
 
 [Sales invoices](https://developers.twinfield.com/documentation/api/transaction-data/sales-invoices/) of the classic invoicing

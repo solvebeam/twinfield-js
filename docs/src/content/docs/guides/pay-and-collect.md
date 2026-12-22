@@ -1,6 +1,10 @@
 ---
 title: "Pay & Collect"
-description: "Create payment and direct debit runs from open invoices, take them through their steps and get the SEPA files."
+description: Create Twinfield payment and direct debit runs from open invoices in JavaScript, take them through their steps and get the SEPA files.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield Pay & Collect in JavaScript: SEPA files'
 ---
 
 [Pay & Collect](https://developers.twinfield.com/documentation/api/miscellaneous/pay-and-collect/) creates payment

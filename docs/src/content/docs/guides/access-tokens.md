@@ -1,6 +1,10 @@
 ---
 title: Access tokens
-description: Give the client its access tokens with a refresh token, share them in a cache, or bring your own token source.
+description: Give the Twinfield client its access tokens with a refresh token, share them in a cache, or bring your own token source.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield access tokens in JavaScript'
 ---
 
 A `Twinfield` client gets its access tokens from an `AccessTokenProvider`. Use `RefreshTokenProvider` with the

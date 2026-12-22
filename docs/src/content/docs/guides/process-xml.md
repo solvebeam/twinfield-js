@@ -1,6 +1,10 @@
 ---
 title: XML web services (ProcessXml)
-description: Send any request to the XML web services and read the response with a strict reader.
+description: Send any request to the Twinfield XML web services from JavaScript, and read the response with a strict reader.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield ProcessXml in JavaScript: XML web services'
 ---
 
 Most master data and transactions go through the [XML web services](https://developers.twinfield.com/documentation/api/types/xml-web-services/)

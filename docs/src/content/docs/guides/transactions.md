@@ -1,6 +1,10 @@
 ---
 title: "Transactions"
-description: "Create, update, post and read journal, sales, purchase, bank and cash transactions, reversals and spreads."
+description: Create, update, post and read Twinfield journal, sales, purchase, bank and cash transactions in JavaScript.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield transactions in JavaScript: create and post'
 ---
 
 Journal, sales and purchase transactions are plain objects. The SDK checks them before anything is sent, and

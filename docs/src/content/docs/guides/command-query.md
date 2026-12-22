@@ -1,6 +1,10 @@
 ---
 title: "Command & Query web services"
-description: "Send a query or command to a Command & Query web service that has no resource yet."
+description: Send a query or command from JavaScript to a Twinfield Command & Query web service that has no resource in the SDK yet.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield Command & Query services in JavaScript'
 ---
 
 For services that have no resource yet, `query()` and `process()` send a query or command. Give the fields in

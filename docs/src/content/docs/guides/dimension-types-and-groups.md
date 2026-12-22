@@ -1,6 +1,10 @@
 ---
 title: "Dimension types and groups"
-description: "Read and change dimension types, and manage dimension groups."
+description: Read Twinfield dimension types with their code mask and levels in JavaScript, and create, change and delete dimension groups.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield dimension types and groups in JavaScript'
 ---
 
 Dimension types (`BAS`, `PNL`, `DEB`, `CRD`, `KPL`, `PRJ`, …) have a code mask, levels and address labels. Dimension groups bundle dimensions, e.g. for reports.

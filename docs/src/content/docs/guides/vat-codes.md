@@ -1,6 +1,10 @@
 ---
 title: "VAT codes"
-description: "Read, create and change VAT codes with their percentages over time, and calculate VAT."
+description: Read, create and change Twinfield VAT codes in JavaScript with their percentages over time, and calculate VAT.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield VAT codes in JavaScript'
 ---
 
 [VAT codes](https://developers.twinfield.com/documentation/api/master-data/vat/) with their percentages over time and

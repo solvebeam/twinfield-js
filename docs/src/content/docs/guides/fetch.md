@@ -1,6 +1,10 @@
 ---
 title: Custom fetch and timeouts
-description: Pass your own fetch for logging, retries, proxies or tests, and set timeouts.
+description: Pass your own fetch to the Twinfield JavaScript SDK for logging, retries, a proxy or tests, and set timeouts.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Custom fetch and timeouts for the Twinfield API'
 ---
 
 `OAuthClient`, `Twinfield` and `registerConnectClient()` take a `fetch` option. Every request of the SDK goes through

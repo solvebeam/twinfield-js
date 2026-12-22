@@ -147,6 +147,11 @@ npm run build
 
 See [Development and testing](https://js.twinfield.solvebeam.com/reference/development/) for the other commands, the fixtures and the live tests.
 
+## Links
+
+- [Twinfield tools of SolveBeam](https://twinfield.solvebeam.com/): the SDKs, the command line tool and the MCP server
+- [Compare the Twinfield packages for JavaScript](https://twinfield.solvebeam.com/javascript/)
+
 ## License
 
 MIT

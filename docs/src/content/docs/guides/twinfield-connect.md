@@ -1,6 +1,10 @@
 ---
 title: Twinfield Connect
-description: Log in to Twinfield without a Twinfield client ID of your own, through the OAuth proxy of SolveBeam.
+description: Log in to Twinfield from JavaScript without a client ID of your own, through Twinfield Connect, the OAuth proxy of SolveBeam.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield login in JavaScript without a client ID'
 ---
 
 To log in to Twinfield your application needs a client ID from Twinfield, and to get one you have to pass Twinfield's

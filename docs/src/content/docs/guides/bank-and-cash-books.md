@@ -1,6 +1,10 @@
 ---
 title: "Bank books and cash books"
-description: "Search, read, create and update bank books and cash books."
+description: Search, read, create and update Twinfield bank books and cash books in JavaScript, the day books of bank and cash transactions.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield bank books and cash books in JavaScript'
 ---
 
 [Bank books](https://developers.twinfield.com/documentation/api/master-data/bank-book/) and [cash books](https://developers.twinfield.com/documentation/api/master-data/cash-book/) are the day books of the bank and cash transactions, each with its general ledger account.

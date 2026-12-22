@@ -1,6 +1,10 @@
 ---
 title: "Users"
-description: "Read, create, change and delete the users of the organisation."
+description: Read, create, change and delete the users of a Twinfield organisation in JavaScript, with their role and company access.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield users in JavaScript: roles and access'
 ---
 
 [Users](https://developers.twinfield.com/documentation/api/master-data/users/) of the organisation: who may log in,

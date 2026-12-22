@@ -1,6 +1,10 @@
 ---
 title: Development and testing
-description: Run the checks and tests, try the SDK against your own administration, and work on these docs.
+description: Run the checks and tests of the Twinfield JavaScript SDK, try it against your own administration, and work on these docs.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Develop and test the Twinfield JavaScript SDK'
 ---
 
 ## Commands

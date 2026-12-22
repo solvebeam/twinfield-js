@@ -1,6 +1,10 @@
 ---
 title: "Rates"
-description: "Rates of Time & Expenses with their prices per date range."
+description: Read, create and change the rates of Twinfield Time & Expenses in JavaScript, with their cost and selling prices per date range.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield Time & Expenses rates in JavaScript'
 ---
 
 [Rates](https://developers.twinfield.com/documentation/api/master-data/rates/) of Time & Expenses: the cost

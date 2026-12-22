@@ -1,6 +1,10 @@
 ---
 title: "Dimensions"
-description: "Search, read, create, update and delete general ledger accounts, cost centers, projects and activities."
+description: Search, read, create, update and delete Twinfield ledger accounts, cost centers, projects and activities in JavaScript.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield dimensions in JavaScript: ledger accounts'
 ---
 
 General ledger accounts, cost centers, projects and [activities](https://developers.twinfield.com/documentation/api/master-data/activities/) are dimensions of the XML web services. Each has its own resource on a company client.

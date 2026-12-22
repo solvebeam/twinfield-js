@@ -1,6 +1,10 @@
 ---
 title: "Posting rules"
-description: "Read the posting rules of customers and suppliers on the REST API."
+description: Read the posting rules of Twinfield customers and suppliers on the REST API in JavaScript, changed since a moment you choose.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield posting rules in JavaScript'
 ---
 
 Posting rules of customers and suppliers on the REST API, read-only.

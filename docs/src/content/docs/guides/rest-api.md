@@ -1,6 +1,10 @@
 ---
 title: "REST API"
-description: "Send a request to any endpoint of the Twinfield REST API."
+description: Send a request to any endpoint of the Twinfield REST API from JavaScript, with the right scope and the GUIDs filled in.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield REST API in JavaScript and TypeScript'
 ---
 
 For REST endpoints without a resource, `rest()` sends a request. `{organisationId}` and `{companyId}` become the

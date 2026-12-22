@@ -1,6 +1,10 @@
 ---
 title: "Sales articles"
-description: "Products and services with a price on the REST API, with import and export."
+description: "Create, change, import and export Twinfield sales articles in JavaScript: products and services with a price on the REST API."
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield sales articles on the REST API'
 ---
 
 [Sales articles](https://api.accounting.twinfield.com/Api/swagger/ui/index#!/Sales32Articles) of the REST API (scope `readArticles`, `writeArticles` to change them):

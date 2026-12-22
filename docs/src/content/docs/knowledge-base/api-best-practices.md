@@ -1,6 +1,10 @@
 ---
 title: API best practices
-description: "Twinfield knowledge base: the introduction to Twinfield's API Best Practices series, and where to find each topic in this SDK."
+description: Twinfield's API Best Practices series, and where to find each topic in the JavaScript SDK, from rate limits to a shadow database.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield API best practices for JavaScript'
 ---
 
 Twinfield has a series of articles with best practices for building an API integration. This introduction lists all articles in the series: what to know before you start, how to connect, common integrations, importing and retrieving data, and the API limits.

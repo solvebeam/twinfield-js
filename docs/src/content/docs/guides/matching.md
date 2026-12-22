@@ -1,6 +1,10 @@
 ---
 title: "Matching"
-description: "Match transaction lines with each other, undo a match and read the audit trail."
+description: Match Twinfield transaction lines, such as an invoice and its payment, in JavaScript, undo a match and read the audit trail.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield matching in JavaScript'
 ---
 
 [Matching](https://developers.twinfield.com/documentation/api/miscellaneous/matching/) (afletteren) links existing

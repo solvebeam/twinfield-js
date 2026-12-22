@@ -1,6 +1,10 @@
 ---
 title: "Periods"
-description: "Read the years and periods of a company, and open or close a period."
+description: Read the years and periods of a Twinfield company in JavaScript, check whether a period is open, and open or close it.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield periods in JavaScript: open and close'
 ---
 
 The [periods](https://developers.twinfield.com/documentation/api/miscellaneous/periods/) of a company per year, with their names, end dates and whether they are open. `periods` uses the Command & Query web service `PeriodService`.

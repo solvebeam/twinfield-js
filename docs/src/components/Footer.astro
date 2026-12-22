@@ -1,5 +1,5 @@
 ---
-// The default Starlight footer, with a credit line for SolveBeam and the trademark notice.
+// The default Starlight footer, with links to the other Twinfield sites, a credit line for SolveBeam and the trademark notice.
 import Default from '@astrojs/starlight/components/Footer.astro';
 import solveBeamIcon from '../assets/brand/solvebeam/solvebeam-icon.svg';
 ---
@@ -7,6 +7,12 @@ import solveBeamIcon from '../assets/brand/solvebeam/solvebeam-icon.svg';
 <Default><slot /></Default>
 
 <div class="credits">
+	<nav aria-label="Twinfield by SolveBeam">
+		<a href="https://twinfield.solvebeam.com/">Twinfield for developers</a>
+		<a href="https://php.twinfield.solvebeam.com/">PHP SDK</a>
+		<a href="https://cli.twinfield.solvebeam.com/">Command line</a>
+		<a href="https://twinfield.solvebeam.com/mcp/">MCP server for AI assistants</a>
+	</nav>
 	<a href="https://www.solvebeam.com/">
 		<img src={solveBeamIcon.src} alt="" width="20" height="20" />
 		Made by SolveBeam
@@ -29,6 +35,13 @@ import solveBeamIcon from '../assets/brand/solvebeam/solvebeam-icon.svg';
 		font-size: var(--sl-text-xs);
 		color: var(--sl-color-gray-3);
 		text-align: center;
+	}
+
+	.credits nav {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.5rem 1.25rem;
 	}
 
 	.credits a {

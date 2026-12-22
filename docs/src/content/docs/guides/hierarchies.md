@@ -1,6 +1,10 @@
 ---
 title: "Reporting structures"
-description: "Read and change reporting structures (hierarchies) and bind accounts to their nodes."
+description: Read and change Twinfield reporting structures (hierarchies), such as the RGS, in JavaScript and bind accounts to their nodes.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield reporting structures in JavaScript'
 ---
 
 [Reporting structures](https://developers.twinfield.com/documentation/api/miscellaneous/hierarchy/) (hierarchies) group accounts into a tree of nodes, e.g. for a management report or the RGS.

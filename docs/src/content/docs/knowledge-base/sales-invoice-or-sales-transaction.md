@@ -1,6 +1,10 @@
 ---
 title: Sales invoice or sales transaction?
-description: "Twinfield knowledge base: when to create a sales transaction and when a sales invoice through the web services, and how to do both with this SDK."
+description: When to create a sales transaction and when a sales invoice through the Twinfield web services, and how to do both in JavaScript.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield sales invoice or transaction in JavaScript'
 ---
 
 When your software sends sales to Twinfield, there are two options: book a **sales transaction** for an invoice you made yourself, or let Twinfield make the **sales invoice**. This article from the Twinfield community explains the difference.

@@ -1,6 +1,10 @@
 ---
 title: "Bank feeds"
-description: "Read the PSD2 bank feeds and when their consent expires."
+description: Read the PSD2 bank feeds of Twinfield in JavaScript, and find the bank accounts whose consent is about to expire.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield bank feeds in JavaScript: PSD2 consent'
 ---
 
 Bank feeds deliver the transactions of a bank account to Twinfield.

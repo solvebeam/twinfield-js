@@ -1,9 +1,13 @@
 ---
 title: Twinfield knowledge base
-description: Articles from the Twinfield community, quoted with their source, and how to do the same with this SDK.
+description: Articles from the Twinfield community about the API, quoted with their source, and how to do the same with the JavaScript SDK.
 sidebar:
   order: 0
   label: About
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield knowledge base for JavaScript developers'
 ---
 
 Twinfield (Wolters Kluwer) answers many API questions in articles on the [Twinfield community](https://wktaaeu.my.site.com/nlcommunity/s/). This section keeps the articles that matter for developers, so they are easy to find next to the SDK documentation.

@@ -1,6 +1,10 @@
 ---
 title: Installation
-description: Install the SDK from npm and check which runtimes it supports.
+description: Install the Twinfield JavaScript SDK from npm. It runs on Node.js 22, Bun, Deno and Cloudflare Workers, with TypeScript types.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Install the Twinfield JavaScript SDK from npm'
 ---
 
 ## Requirements

@@ -1,6 +1,10 @@
 ---
 title: "Articles"
-description: "Articles and sub-articles of the classic invoicing module."
+description: Search, create and update Twinfield articles and sub-articles of the classic invoicing module in JavaScript, with their prices.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield articles in JavaScript: classic invoicing'
 ---
 
 [Articles](https://developers.twinfield.com/documentation/api/master-data/articles/) (items) of the classic

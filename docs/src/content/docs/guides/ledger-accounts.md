@@ -1,6 +1,10 @@
 ---
 title: "Ledger accounts"
-description: "Read the ledger accounts of the REST API, with their GUIDs."
+description: Read Twinfield ledger accounts with their GUIDs on the REST API in JavaScript, to turn the GUIDs of other endpoints into codes.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield ledger accounts on the REST API'
 ---
 
 Ledger accounts on the REST API, read-only, by GUID.

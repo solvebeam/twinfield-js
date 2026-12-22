@@ -1,6 +1,10 @@
 ---
 title: "Budgets"
-description: "Budget totals on the XML web services, and budgets with their lines on the REST API."
+description: Read Twinfield budget totals per period and account in JavaScript, and write, copy and spread budget lines on the REST API.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield budgets in JavaScript: totals and lines'
 ---
 
 [Budgets](https://developers.twinfield.com/documentation/api/master-data/budget/) have totals per period and account on the XML web services, and lines that you can write on the REST API.

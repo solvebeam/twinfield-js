@@ -1,6 +1,10 @@
 ---
 title: Errors
-description: The errors the SDK throws, and when.
+description: "The errors the Twinfield JavaScript SDK throws and when: login, missing scopes, rate limits, SOAP faults and records not found."
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield API errors in JavaScript'
 ---
 
 Every error extends `TwinfieldError`:

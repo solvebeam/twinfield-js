@@ -1,6 +1,10 @@
 ---
 title: "Customers and suppliers"
-description: "Search, read, create and update customers and suppliers, with their addresses, bank accounts and changes."
+description: Search, read, create and update Twinfield customers and suppliers in JavaScript, with their addresses and bank accounts.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield customers and suppliers in JavaScript'
 ---
 
 [Customers](https://developers.twinfield.com/documentation/api/master-data/customers/) and [suppliers](https://developers.twinfield.com/documentation/api/master-data/suppliers/) are dimensions of type `DEB` and `CRD`, with financial settings, addresses, bank accounts and posting rules.

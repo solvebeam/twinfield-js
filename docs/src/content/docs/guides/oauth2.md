@@ -1,6 +1,10 @@
 ---
 title: Log in (OAuth 2.0)
-description: Log in with OpenID Connect at Wolters Kluwer Identity, exchange the code for tokens and request the right scopes.
+description: Log in to Twinfield from JavaScript with OpenID Connect, exchange the code for tokens and request the right scopes.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield OAuth 2.0 login in JavaScript'
 ---
 
 Twinfield uses OpenID Connect at Wolters Kluwer Identity. You can log in in two ways:

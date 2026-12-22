@@ -1,6 +1,10 @@
 ---
 title: Offices and companies
-description: List and search the offices you have access to, and get a client for one company.
+description: List and search the Twinfield offices you have access to in JavaScript, and get a client for one company.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield offices and companies in JavaScript'
 ---
 
 Twinfield calls an administration an office in the XML web services and a company in the newer APIs; they are the

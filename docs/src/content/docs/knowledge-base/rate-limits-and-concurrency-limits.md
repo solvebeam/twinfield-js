@@ -1,6 +1,10 @@
 ---
 title: Rate limits and concurrency limits
-description: "Twinfield knowledge base: how many requests per minute and how many concurrent requests the Twinfield API allows, and how to handle a 429 response with this SDK."
+description: What Twinfield writes about requests per minute and concurrent requests on its API, and how to handle a 429 in JavaScript.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield article on rate and concurrency limits (JS)'
 ---
 
 Since 1 October 2024, Twinfield limits how many requests an integration may send per minute, and how many it may send at the same time. Over a limit, Twinfield answers HTTP 429 Too Many Requests and does not process the request. This article from the Twinfield community gives the limits.

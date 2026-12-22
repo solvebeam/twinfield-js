@@ -1,6 +1,10 @@
 ---
 title: "Currencies"
-description: "Read, create and change currencies with their exchange rates."
+description: Read, create and change Twinfield currencies in JavaScript, add exchange rates and look up the rate on a date.
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield currencies and exchange rates in JavaScript'
 ---
 
 [Currencies](https://developers.twinfield.com/documentation/api/master-data/currencies/) of the company with their

@@ -1,6 +1,10 @@
 ---
 title: Twinfield web services manuals
-description: Old Twinfield web services manuals (PDF), kept for reference in twinfield-manuals.
+description: "The old Twinfield web services manuals as PDF, next to the JavaScript SDK: browse data, dimensions, transactions and matching."
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield web services manuals (PDF) for JavaScript'
 ---
 
 Old manuals of the Twinfield web services are in [`twinfield-manuals`](https://github.com/solvebeam/twinfield-manuals), kept for reference. They describe the XML web services ([ProcessXml](/guides/process-xml/)) and some classic SOAP services, often with more detail than the current documentation.

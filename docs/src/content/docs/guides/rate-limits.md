@@ -1,6 +1,10 @@
 ---
 title: Rate limits
-description: How many API credits per minute and how many concurrent requests Twinfield allows, which requests count as queries, and how to read the rate limit headers and handle a 429 response with this SDK.
+description: "Twinfield API rate limits: credits per minute, concurrent requests, and how to read the headers and retry after a 429 in JavaScript."
+# The title in search results; the heading of the page stays short.
+head:
+  - tag: title
+    content: 'Twinfield API rate limits in JavaScript: HTTP 429'
 ---
 
 Twinfield limits how many requests an integration may send per minute (the rate limit) and how many it may send at the same time (the concurrency limit). Over a limit, Twinfield answers HTTP 429 Too Many Requests and does not process the request. This page follows [Fair Use Policy and Limitations](https://developers.twinfield.com/documentation/getting-started/fair-use-policy#rate-limits) on the Twinfield developer portal, read on 9 November 2026. The developer portal is leading: the limits can change.
