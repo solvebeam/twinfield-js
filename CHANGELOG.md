@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-22
+
 ### Added
 
 - The option `onWarnings` of `new Twinfield()` and `twinfield.withWarningHandler()`: the warnings of ProcessXml requests that Twinfield processed, e.g. that the date of a saved transaction is in another period. The resources return what was saved, without the warnings.
@@ -53,6 +55,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 First release: a port of [twinfield-php](https://github.com/solvebeam/twinfield-php) on web standards, for Node.js, Deno, Bun and Cloudflare Workers.
 
-[unreleased]: https://github.com/solvebeam/twinfield-js/compare/v0.2.0...HEAD
+[unreleased]: https://github.com/solvebeam/twinfield-js/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/solvebeam/twinfield-js/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/solvebeam/twinfield-js/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/solvebeam/twinfield-js/releases/tag/v0.1.0
