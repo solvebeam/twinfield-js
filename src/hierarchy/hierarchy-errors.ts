@@ -43,11 +43,7 @@ export type HierarchyAccessMessage =
 
 /** Message codes of Bind (`HierarchyBindMessage` in the WSDL). */
 export type HierarchyBindMessage =
-	| 'BindingConflict'
-	| 'BindingNotUnique'
-	| 'InvalidNode'
-	| 'ReadOnly'
-	| 'BindingInvalid';
+	'BindingConflict' | 'BindingNotUnique' | 'InvalidNode' | 'ReadOnly' | 'BindingInvalid';
 
 /** Message codes of Unbind (`HierarchyUnbindMessage` in the WSDL). */
 export type HierarchyUnbindMessage = 'InvalidNode';

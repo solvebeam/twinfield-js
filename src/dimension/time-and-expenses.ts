@@ -68,9 +68,7 @@ export interface TimeAndExpensesSettings {
  * (fixed, may not be changed), or `null` to inherit it from another level.
  */
 export type CodeSettingInput =
-	| string
-	| null
-	| { readonly code?: string | null | undefined; readonly change?: ChangeMode | undefined };
+	string | null | { readonly code?: string | null | undefined; readonly change?: ChangeMode | undefined };
 
 /**
  * Whether hours are billable: `true`, `false`, `{ billable: true, change: 'disallow', forRatio: true }`, or `null`

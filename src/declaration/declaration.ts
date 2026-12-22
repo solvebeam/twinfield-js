@@ -21,14 +21,7 @@ export type DeclarationType = (typeof DeclarationType)[keyof typeof DeclarationT
 
 /** Status of a return, from `Status/StepIndex` 1 to 8. Live, only `created` and `approved` were seen. */
 export type DeclarationStatusStep =
-	| 'created'
-	| 'modified'
-	| 'sending'
-	| 'errorWhileSending'
-	| 'sent'
-	| 'rejected'
-	| 'approved'
-	| 'authorized';
+	'created' | 'modified' | 'sending' | 'errorWhileSending' | 'sent' | 'rejected' | 'approved' | 'authorized';
 
 const STEPS: readonly DeclarationStatusStep[] = [
 	'created',
