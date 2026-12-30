@@ -22,6 +22,30 @@ const pageForRepoFile = {
 	'PORTING.md': '/reference/porting/',
 };
 
+// Title and description in search results. A file without an entry gets its heading and first paragraph.
+const searchMeta = {
+	'examples/README.md': {
+		title: 'Twinfield API examples in JavaScript and TypeScript',
+		description:
+			'Example apps for the Twinfield API in JavaScript: a Node.js script and a Cloudflare Worker that log in and list your offices.',
+	},
+	'examples/node/README.md': {
+		title: 'Twinfield API example for Node.js: list offices',
+		description:
+			'Example Node.js script for the Twinfield API: log in once with npx twf login and list the offices you have access to.',
+	},
+	'examples/cloudflare-worker/README.md': {
+		title: 'Twinfield API example for Cloudflare Workers',
+		description:
+			'Example Cloudflare Worker for the Twinfield API: log in with OAuth 2.0, keep the refresh token in KV and list the offices as JSON.',
+	},
+	'PORTING.md': {
+		title: 'From twinfield-php to the Twinfield JavaScript SDK',
+		description:
+			'What changes when you move from the PHP Twinfield SDK to the JavaScript SDK: async calls, plain objects, error classes and fetch.',
+	},
+};
+
 async function findReadmes(dir) {
 	const found = [];
 
@@ -85,11 +109,13 @@ function toPage(markdown, filePath, { order, source } = {}) {
 	let body = markdown.replace(titleMatch[0], '');
 
 	const firstParagraph = body.split(/\n\s*\n/)[0];
-	const description = firstParagraph
+	const meta = searchMeta[relativeFile];
+	const firstParagraphText = firstParagraph
 		.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
 		.replace(/`/g, '')
 		.replace(/\s+/g, ' ')
 		.trim();
+	const description = meta?.description ?? firstParagraphText;
 
 	// Leave fenced code blocks alone, only rewrite links in the prose.
 	body = body
@@ -109,6 +135,7 @@ function toPage(markdown, filePath, { order, source } = {}) {
 		description ? `description: ${JSON.stringify(description)}` : null,
 		`editUrl: ${JSON.stringify(`${repoUrl}/edit/main/${relativeFile}`)}`,
 		order === undefined ? null : `sidebar:\n  order: ${order}`,
+		meta ? `head:\n  - tag: title\n    content: ${JSON.stringify(meta.title)}` : null,
 		'---',
 		'',
 		`<!-- Generated from ${relativeFile} by docs/scripts/sync-examples.mjs, do not edit. -->`,
